@@ -150,8 +150,11 @@ func Scale(img []byte, k float64) {
 
 // Scene is what one renderer draws per frame: moving brush models and anything drawn over the image.
 type Scene struct {
-	Dyn  func(t float64) map[int]renderer.Transform
-	Post func(img []byte, t float64)
+	Dyn func(t float64) map[int]renderer.Transform
+	// Sprites says which named env_sprites are on at t (targetname -> on); names it leaves out keep their state.
+	// Make it a function of t alone: chunks render in parallel, each from its own first frame.
+	Sprites func(t float64) map[string]bool
+	Post    func(img []byte, t float64)
 }
 
 // Film is one map's walkthrough.
@@ -208,6 +211,11 @@ func (f Film) renderChunk(p paths, ci, f0, f1 int, out string) error {
 		var dyn map[int]renderer.Transform
 		if sc.Dyn != nil {
 			dyn = sc.Dyn(t)
+		}
+		if sc.Sprites != nil {
+			for name, on := range sc.Sprites(t) {
+				r.SetSprite(name, on)
+			}
 		}
 		img := r.Frame(eye, tgt, t, Width, Height, FOV, dyn)
 		if sc.Post != nil {
