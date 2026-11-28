@@ -62,7 +62,13 @@ func holes() []hole {
 func inRect(r [4]float64, x, y float64) bool { return r[0] <= x && x <= r[2] && r[1] <= y && y <= r[3] }
 
 func surfaceTex(x, y float64) string {
-	if (inRect(road, x, y) && !inRect(park, x, y)) || inRect(wstreet, x, y) {
+	switch {
+	case inRect(wstreet, x, y):
+		return texSnowroadX
+	case inRect(road, x, y) && !inRect(park, x, y):
+		if math.Abs(y) >= park[3] { // north and south sides (and the corners) run along x
+			return texSnowroadX
+		}
 		return texSnowroad
 	}
 	return texSnow
