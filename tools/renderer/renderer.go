@@ -118,7 +118,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 	}
 	sprCache := map[string][]sprFrame{}
 	for _, e := range m.Entities {
-		if e.Get("classname") == "env_sprite" && e.Get("model") != "" {
+		if shownSprite(e) {
 			path := filepath.Join(assetRoot, e.Get("model"))
 			if _, err := os.Stat(path); err != nil {
 				continue
@@ -207,6 +207,15 @@ func modelIndex(s string) (int, bool) {
 	}
 	n, err := strconv.Atoi(rest)
 	return n, err == nil
+}
+
+// shownSprite is whether e is an env_sprite that shows when the map starts. A named one without "Start on"
+// (spawnflags 1) starts off in the game until something triggers it, so it isn't drawn.
+func shownSprite(e bspfile.Entity) bool {
+	if e.Get("classname") != "env_sprite" || e.Get("model") == "" {
+		return false
+	}
+	return !e.Has("targetname") || int(numOr(e, "spawnflags", 0))&1 != 0
 }
 
 func numOr(e bspfile.Entity, k string, def float64) float64 {
