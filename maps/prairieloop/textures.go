@@ -22,18 +22,59 @@ func seeded(seed uint64) *rand.Rand { return rand.New(rand.NewPCG(seed, 0)) } //
 func snow(seed uint64) tx.Draw {
 	return func() *paint.Canvas {
 		r := seeded(seed)
-		a := tx.Noise(128, 128, 3).Mul(0.5).Add(paint.Random(r, 128, 128).Mul(0.5))
-		return paint.Colorize(a, col{196, 204, 220}, col{240, 244, 252}).Canvas()
+		// fine grain plus broad wind-drift shading; the range stops short of white so lighting still shows
+		a := tx.Noise(128, 128, 3).Mul(0.35).Add(paint.Random(r, 128, 128).Mul(0.35)).Add(drifts(r, 128).Mul(0.3))
+		return paint.Colorize(a, col{150, 160, 184}, col{214, 222, 236}).Canvas()
 	}
 }
 
-func snowroad() *paint.Canvas {
-	a := tx.Noise(128, 128, 3).Mul(0.5).Add(paint.Random(prng, 128, 128).Mul(0.5))
-	c := paint.Colorize(a, col{170, 176, 190}, col{225, 230, 240})
-	for _, x0 := range []int{22, 40, 86, 104} { // tyre ruts
-		c.BlendRect(x0, 0, x0+8, 128, 0.72, col{40, 40, 44})
+// drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across
+// the tile, so it repeats without seams (a heavy blur would clamp at the edges and show the tile grid).
+func drifts(r *rand.Rand, n int) *paint.Field {
+	type ridge struct{ fx, fy, ph, amp float64 }
+	ridges := []ridge{{1, 2, 0, 0.45}, {3, -1, 0, 0.3}, {-2, 5, 0, 0.25}}
+	for i := range ridges {
+		ridges[i].ph = r.Float64() * 2 * math.Pi
 	}
-	return c.Canvas()
+	f := paint.NewField(n, n)
+	for y := range n {
+		for x := range n {
+			v := 0.5
+			for _, k := range ridges {
+				v += 0.5 * k.amp * math.Sin(2*math.Pi*(k.fx*float64(x)+k.fy*float64(y))/float64(n)+k.ph)
+			}
+			f.V[y*n+x] = v
+		}
+	}
+	return f
+}
+
+var roadTex *paint.Canvas
+
+// snowroad is packed road snow with two pairs of tyre ruts running along the image's y axis (world y on a floor).
+// It is drawn once: its noise comes from generators the later textures share, so a second draw would change them.
+func snowroad() *paint.Canvas {
+	if roadTex == nil {
+		a := tx.Noise(128, 128, 3).Mul(0.5).Add(paint.Random(prng, 128, 128).Mul(0.5))
+		c := paint.Colorize(a, col{140, 146, 164}, col{202, 208, 222})
+		for _, x0 := range []int{22, 40, 86, 104} { // tyre ruts
+			c.BlendRect(x0, 0, x0+8, 128, 0.72, col{40, 40, 44})
+		}
+		roadTex = c.Canvas()
+	}
+	return roadTex
+}
+
+// snowroadX is snowroad transposed: the ruts run along x, for the roads that do.
+func snowroadX() *paint.Canvas {
+	src := snowroad()
+	out := paint.NewCanvas(src.H, src.W, col{})
+	for y := range src.H {
+		for x := range src.W {
+			copy(out.Pix[4*(x*out.W+y):4*(x*out.W+y)+4], src.Pix[4*(y*src.W+x):4*(y*src.W+x)+4])
+		}
+	}
+	return out
 }
 
 func ice() *paint.Canvas {
@@ -510,6 +551,7 @@ func textureList() []mapkit.Texture {
 	add(texSnow, snow(1))
 	add(texRoofsnow, snow(2))
 	add(texSnowroad, snowroad)
+	add(texSnowroadX, snowroadX)
 	add(texIce, ice)
 	add(texRinkboard, rinkboard)
 	for _, s := range []struct {

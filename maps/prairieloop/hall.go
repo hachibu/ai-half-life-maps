@@ -546,7 +546,7 @@ func (g *gen) weather() {
 	}
 	// night sky fill: blue-grey storm light from above
 	for _, p := range [][2]float64{{-2500, 0}, {-1200, 900}, {-1200, -900}, {300, 1000}, {300, -1000}, {1500, 0}, {0, 0}} {
-		g.light(p[0], p[1], 950, [3]int{140, 155, 185}, 1700)
+		g.light(p[0], p[1], 950, [3]int{140, 155, 185}, 800)
 	}
 }
 
