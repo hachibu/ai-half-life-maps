@@ -38,6 +38,8 @@ jobs:
           install-only: true
       - name: Go lint (golangci-lint; config in tools/.golangci.yml)
         run: make lint
+      - name: Go unit tests
+        run: make unit
       - id: pick
         name: Pick maps to build
         run: |
