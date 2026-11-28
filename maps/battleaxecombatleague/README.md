@@ -12,6 +12,14 @@ sponsors).
   towers, press row, broadcast desk, camera crane, floor seats, lower bowl, concourse, and an upper deck
   reached by four corner stairways. The crowd is decoration (you can walk through it).
 
+- **Fight-night events:**
+  - **Walkout buttons:** each locker room has a lit WALKOUT button by its exit. Pressing it lines the
+    runway (red) or walkway (blue) with flames for 7 s and strobes the corner's lights. The crowd roars, the
+    floor shakes, and everyone sees "THE RED/BLUE CORNER IS WALKING OUT!" It works again after 20 s.
+  - **Lock the cage:** the LOCK CAGE button on the broadcast desk (the long desk on the north-east floor) rings
+    the bell and slides both cage gates shut for 15 s. The gates rest open, tucked inside the fence.
+  - **The jumbotron turns**, slowly, between its fixed logo base and the crown the light-tower cables hold.
+
 Console: `map battleaxecombatleague`
 
 ## Build it
@@ -41,5 +49,7 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/redroom.jpg?v=797afad" alt="redroom" width="400"><br>`redroom` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/bluetunnel.jpg?v=797afad" alt="bluetunnel" width="400"><br>`bluetunnel` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/blueroom.jpg?v=797afad" alt="blueroom" width="400"><br>`blueroom` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/stairs.jpg?v=797afad" alt="stairs" width="400"><br>`stairs` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/jumbotron.jpg?v=797afad" alt="jumbotron" width="400"><br>`jumbotron` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/aisleSteps.jpg?v=797afad" alt="aisleSteps" width="400"><br>`aisleSteps` |
-| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/balconyStairs.jpg?v=797afad" alt="balconyStairs" width="400"><br>`balconyStairs` |  |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/balconyStairs.jpg?v=797afad" alt="balconyStairs" width="400"><br>`balconyStairs` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/redButton.jpg?v=797afad" alt="redButton" width="400"><br>`redButton` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/blueButton.jpg?v=797afad" alt="blueButton" width="400"><br>`blueButton` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/lockButton.jpg?v=797afad" alt="lockButton" width="400"><br>`lockButton` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/cageGate.jpg?v=797afad" alt="cageGate" width="400"><br>`cageGate` |  |
 <!-- screenshots:end -->

@@ -119,6 +119,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Search open and recently merged PRs before starting; another session may be on it ([details](docs/lessons/2026-11-26-check-for-existing-work.md))
 - Never run two git-changing jobs in the same worktree at once ([details](docs/lessons/2026-11-26-one-job-per-worktree.md))
 - In a worktree, branch and rebase from FETCH_HEAD; origin/main can be stale ([details](docs/lessons/2026-11-26-rebase-onto-fetch-head.md))
+- Compare against main in a temporary worktree, never with git stash (battleaxecombatleague; [details](docs/lessons/2026-11-28-compare-main-in-a-worktree.md))
 
 **Geometry**
 

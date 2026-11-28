@@ -10,10 +10,13 @@
 package main
 
 import (
+	"errors"
 	"math"
 	"math/rand/v2"
+	"strconv"
 
 	"halflifemaps/tools/mapkit"
+	"halflifemaps/tools/renderer"
 	"halflifemaps/tools/video"
 )
 
@@ -79,12 +82,38 @@ func audio(string) ([]float64, error) {
 	return video.Finish(mix), nil
 }
 
+var errNoJumbotron = errors.New("no jumbotron (func_rotating) in the map")
+
+// spinning is the titled still world plus the jumbotron turning at its own speed, as it does in the game.
+func spinning(r *renderer.Renderer) (video.Scene, error) {
+	sc, err := video.Titled(path.End(), captions...)(r)
+	if err != nil {
+		return sc, err
+	}
+	for mi, kv := range r.MInfo {
+		if kv["targetname"] != "jumbotron" {
+			continue
+		}
+		speed, err := strconv.ParseFloat(kv["speed"], 64)
+		if err != nil {
+			return sc, err
+		}
+		sc.Dyn = func(t float64) map[int]renderer.Transform {
+			a := speed * t * math.Pi / 180
+			c, s := math.Cos(a), math.Sin(a)
+			return map[int]renderer.Transform{mi: {R: [3][3]float64{{c, -s, 0}, {s, c, 0}, {0, 0, 1}}, T: r.MOrigin[mi]}}
+		}
+		return sc, nil
+	}
+	return sc, errNoJumbotron
+}
+
 func main() {
 	video.Main(video.Film{
 		Map:      "battleaxecombatleague",
 		Duration: path.End(),
 		Camera:   func(t float64) (eye, target mapkit.V3) { return path.At(t) },
-		Setup:    video.Titled(path.End(), captions...),
+		Setup:    spinning,
 		Audio:    audio,
 	})
 }

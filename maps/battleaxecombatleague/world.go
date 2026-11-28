@@ -373,10 +373,7 @@ func (g *gen) rig() {
 		g.bent("func_illusionary", part, "rendermode", 5, "renderamt", 28)
 	}
 	g.light(0, 0, tz-60, [3]int{255, 255, 255}, 700)
-	g.w = append(g.w, g.box(-128, -128, jz0, 128, 128, jz1, texMetal, mapkit.Sides{
-		N: g.Fit(texJumbo2, -128, 128, jz0, jz1),
-		S: g.Fit(texJumbo1, -128, 128, jz0, jz1), E: g.Fit(texJumbo1, -128, 128, jz0, jz1), W: g.Fit(texJumbo2, -128, 128, jz0, jz1),
-	}))
+	// the screen between jz0 and jz1 turns: jumbotron() in interactive.go
 	g.w = append(g.w, g.box(-136, -136, jz0-24, 136, 136, jz0, texMetal, mapkit.Sides{
 		Bottom: g.Fit(texAxelogo, -136, 136, -136, 136).WithSV(272.0 / 64).WithOV(136 / (272.0 / 64)),
 		N:      ribbonSpec(texRibbon1, 1.0625, 0.75, jz0/0.75), S: ribbonSpec(texRibbon2, 1.0625, 0.75, jz0/0.75),
@@ -397,8 +394,8 @@ func (g *gen) rig() {
 			bank = mapkit.SetSide(bank, map[bool]string{true: "s", false: "n"}[sy > 0], tt(texLightbank))
 			g.w = append(g.w, g.box(bx-50, by-50, 1300, bx+50, by+50, 1320, texMetal, bank),
 				g.box(bx-6, by-6, 1320, bx+6, by+6, skyTop, texMetal),
-				g.Beam(mapkit.V3{bx, by, 1320}, mapkit.V3{sx * 120, sy * 120, jz1}, 6, texMetal),
-				g.Beam(mapkit.V3{sx * 120, sy * 120, jz1}, mapkit.V3{sx * 120, sy * 120, skyTop}, 3, texMetal))
+				g.Beam(mapkit.V3{bx, by, 1320}, mapkit.V3{sx * 120, sy * 120, jz1 + jumboCap}, 6, texMetal),
+				g.Beam(mapkit.V3{sx * 120, sy * 120, jz1 + jumboCap}, mapkit.V3{sx * 120, sy * 120, skyTop}, 3, texMetal))
 		}
 	}
 	const rz = skyTop - 60 // roof rigging

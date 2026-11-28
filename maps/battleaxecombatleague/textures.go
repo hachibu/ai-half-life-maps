@@ -494,6 +494,21 @@ func lightbank() *paint.Canvas {
 	return im
 }
 
+// button is a press-to-use panel: a lit push button and a label.
+func button(label string, c col) tx.Draw {
+	return func() *paint.Canvas {
+		im := paint.NewCanvas(128, 64, col{18, 18, 22})
+		im.Rect(0, 0, 127, 3, c)
+		im.Rect(0, 60, 127, 63, c)
+		im.Ellipse(6, 12, 46, 52, col{8, 8, 10})
+		im.Ellipse(10, 16, 42, 48, c)
+		im.Ellipse(17, 21, 28, 31, col{255, 255, 255})
+		im.Text(88, 24, label, col{235, 235, 240}, tx.Bold(13), "mm")
+		im.Text(88, 44, "PRESS", c, tx.Bold(12), "mm")
+		return im
+	}
+}
+
 // textureList is every texture in the map's WAD, in order.
 func textureList() []mapkit.Texture {
 	var t []mapkit.Texture
@@ -554,6 +569,10 @@ func textureList() []mapkit.Texture {
 	add(texBroadcast, broadcast)
 	add(texPress, press)
 	add(texLightbank, lightbank)
+	add(texBtnRed, button("WALKOUT", red))
+	add(texBtnBlue, button("WALKOUT", blue))
+	add(texBtnLock, button("LOCK CAGE", col{255, 200, 60}))
+	add("ORIGIN", tx.Solid(16, 16, col{255, 140, 0}))
 	// a smooth, untextured glow (any repeat pattern would show as stripes on a big cone)
 	add(texLightbeam, tx.Solid(16, 16, col{255, 245, 225}))
 	return t
