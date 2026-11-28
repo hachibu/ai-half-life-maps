@@ -1,7 +1,7 @@
 # Half-Life 1 map pipeline.  Every map lives in maps/<name>/ and builds into build/<name>/.
 #   make build MAP=prairieloop     generate (go run ./maps/<name>) + compile (SDHLT: full VIS + full lighting) + package -> build/prairieloop/prairieloop.zip
 #   make build MAP=x LIGHT=quick VIS=fast   a much faster draft compile while iterating locally
-#   make lint                      golangci-lint: gofmt, go vet, staticcheck, errcheck, unused (tools/.golangci.yml)
+#   make lint                      golangci-lint: gofumpt, go vet, staticcheck, errcheck, unused (tools/.golangci.yml)
 #   make test  MAP=prairieloop     structure/limits, placements, wiring, walk routes
 #   make views MAP=prairieloop     preview images  -> build/prairieloop/previews/
 #   make video MAP=prairieloop     walkthrough mp4 + Discord-size copy (maps with video/main.go)
@@ -110,7 +110,7 @@ readme: $(CI)
 	$(CI) readme $(if $(V),--version $(V))
 	$(CI) lessons
 
-# golangci-lint (config: tools/.golangci.yml) covers gofmt, go vet, staticcheck, errcheck, unused and ineffassign.
+# golangci-lint (config: tools/.golangci.yml) covers gofumpt (a stricter gofmt), go vet, staticcheck, errcheck, unused and ineffassign.
 # Go's ./... skips directories starting with _, so the template map is listed on its own.
 GO_PKGS = ./... ./maps/_template
 # Install v2.15.0, the version CI pins: https://golangci-lint.run/docs/welcome/install/local/

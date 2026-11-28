@@ -11,6 +11,7 @@ linters:
     - errorlint
     - gosec
     - nilerr
+    - noctx                     # subprocesses and requests take a context
     - unconvert
     - unparam
     # style and clarity
@@ -45,16 +46,16 @@ linters:
   # variable-length appends this code does (points per brush).
   settings:
     # Complexity ceiling. Each limit equals today's worst function, so no function may grow past it. Lower
-    # a limit when you split the function that sets it (worst now in brackets), and never raise one.
+    # a limit when you split the function that sets it, and never raise one.
     gocognit:
-      min-complexity: 130       # how hard a function is to follow (set when the old compiler lived here; lower to the worst function when convenient)
+      min-complexity: 56        # how hard a function is to follow
     cyclop:
-      max-complexity: 57        # branch paths (likewise)
+      max-complexity: 29        # branch paths
     nestif:
-      min-complexity: 9         # nested ifs; flags 9 and up (the limit sat at the old scorer's worst; lower it when convenient)
+      min-complexity: 5         # nested ifs; flags 5 and up (worst today is 4)
     funlen:
       lines: -1                 # statement count is the meaningful size measure
-      statements: 93            # (renderer drawFace 93, renderer New 73, renderer Frame 63)
+      statements: 88            # the worst function today
       ignore-comments: true
     gosec:
       excludes:
@@ -64,7 +65,10 @@ linters:
 
 formatters:
   enable:
-    - gofmt
+    - gofumpt                   # gofmt plus a few stricter rules; `golangci-lint fmt -c tools/.golangci.yml` applies it
+  settings:
+    gofumpt:
+      module-path: halflifemaps # keeps the repo's own imports in their own group after the standard library
 
 run:
   timeout: 5m

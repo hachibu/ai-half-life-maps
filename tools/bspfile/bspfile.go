@@ -243,9 +243,13 @@ func readVert(m *BSP, r []byte) {
 }
 
 func readNode(m *BSP, r []byte) {
-	m.Nodes = append(m.Nodes, Node{s32(r), [2]int16{s16(r[4:]), s16(r[6:])},
-		[3]int16{s16(r[8:]), s16(r[10:]), s16(r[12:])}, [3]int16{s16(r[14:]), s16(r[16:]), s16(r[18:])},
-		u16(r[20:]), u16(r[22:])})
+	m.Nodes = append(m.Nodes, Node{
+		s32(r),
+		[2]int16{s16(r[4:]), s16(r[6:])},
+		[3]int16{s16(r[8:]), s16(r[10:]), s16(r[12:])},
+		[3]int16{s16(r[14:]), s16(r[16:]), s16(r[18:])},
+		u16(r[20:]), u16(r[22:]),
+	})
 }
 
 func readTexInfo(m *BSP, r []byte) {
@@ -259,8 +263,11 @@ func readTexInfo(m *BSP, r []byte) {
 }
 
 func readFace(m *BSP, r []byte) {
-	m.Faces = append(m.Faces, Face{s16(r), s16(r[2:]), s32(r[4:]), s16(r[8:]), s16(r[10:]),
-		[4]byte{r[12], r[13], r[14], r[15]}, s32(r[16:])})
+	m.Faces = append(m.Faces, Face{
+		s16(r), s16(r[2:]), s32(r[4:]), s16(r[8:]), s16(r[10:]),
+		[4]byte{r[12], r[13], r[14], r[15]},
+		s32(r[16:]),
+	})
 }
 
 func readClip(m *BSP, r []byte) {
@@ -268,9 +275,13 @@ func readClip(m *BSP, r []byte) {
 }
 
 func readLeaf(m *BSP, r []byte) {
-	m.Leafs = append(m.Leafs, Leaf{s32(r), s32(r[4:]), [3]int16{s16(r[8:]), s16(r[10:]), s16(r[12:])},
-		[3]int16{s16(r[14:]), s16(r[16:]), s16(r[18:])}, u16(r[20:]), u16(r[22:]),
-		[4]byte{r[24], r[25], r[26], r[27]}})
+	m.Leafs = append(m.Leafs, Leaf{
+		s32(r), s32(r[4:]),
+		[3]int16{s16(r[8:]), s16(r[10:]), s16(r[12:])},
+		[3]int16{s16(r[14:]), s16(r[16:]), s16(r[18:])},
+		u16(r[20:]), u16(r[22:]),
+		[4]byte{r[24], r[25], r[26], r[27]},
+	})
 }
 
 func readModel(m *BSP, r []byte) {
@@ -511,9 +522,11 @@ func (m *BSP) addFaceExtent(f Face) {
 
 // checkLimits counts what the engine limits and checks each against its maximum.
 func (m *BSP) checkLimits() {
-	m.Counts = map[string]int{KeyLux: m.Lux, KeyClip: len(m.Clip), KeyNodes: len(m.Nodes), KeyLeafs: len(m.Leafs),
+	m.Counts = map[string]int{
+		KeyLux: m.Lux, KeyClip: len(m.Clip), KeyNodes: len(m.Nodes), KeyLeafs: len(m.Leafs),
 		KeyFaces: len(m.Faces), KeyMarks: len(m.Marks), KeyPlanes: len(m.Planes), KeyTexInfo: len(m.TexInfo),
-		KeyModels: len(m.Models), KeyVerts: len(m.Verts)}
+		KeyModels: len(m.Models), KeyVerts: len(m.Verts),
+	}
 	for _, l := range Limits {
 		m.chk(m.Counts[l.Key] < l.Max, "over engine limit: "+l.Label)
 	}

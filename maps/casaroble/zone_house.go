@@ -20,28 +20,47 @@ func init() {
 	mapkit.AddZone(mapkit.Zone{
 		Bounds: &[6]float64{-480, 256, -16, 272, 1216, 624},
 		Textures: []mapkit.Texture{
-			{Name: houseStucco, Draw: stuccoHouse}, {Name: housePlaster, Draw: plaster}, {Name: houseRooftile, Draw: rooftile},
-			{Name: houseTerra, Draw: terracotta}, {Name: houseCopper, Draw: copper}, {Name: houseWood, Draw: textures.Base("WOODFLOOR")},
-			{Name: "HOUSE_CEIL", Draw: textures.Base("CEILING")}, {Name: "HOUSE_ROOF", Draw: membrane},
-			{Name: houseBrick, Draw: textures.Base("BRICK")}, {Name: "HOUSE_GLASS", Draw: textures.Base("GLASS")},
-			{Name: houseCounter, Draw: textures.Base("COUNTER")}, {Name: "HOUSE_FRIDGE", Draw: textures.Base("FRIDGE")},
-			{Name: "HOUSE_METAL", Draw: textures.Base("METAL")}, {Name: houseTable, Draw: tables},
-			{Name: houseCouch, Draw: textures.Base("COUCH")}, {Name: houseRug, Draw: textures.Base("CARPET")},
-			{Name: "HOUSE_TV", Draw: textures.Base("TVBLACK")}, {Name: houseWhite, Draw: whitepaint},
+			{Name: houseStucco, Draw: stuccoHouse},
+			{Name: housePlaster, Draw: plaster},
+			{Name: houseRooftile, Draw: rooftile},
+			{Name: houseTerra, Draw: terracotta},
+			{Name: houseCopper, Draw: copper},
+			{Name: houseWood, Draw: textures.Base("WOODFLOOR")},
+			{Name: "HOUSE_CEIL", Draw: textures.Base("CEILING")},
+			{Name: "HOUSE_ROOF", Draw: membrane},
+			{Name: houseBrick, Draw: textures.Base("BRICK")},
+			{Name: "HOUSE_GLASS", Draw: textures.Base("GLASS")},
+			{Name: houseCounter, Draw: textures.Base("COUNTER")},
+			{Name: "HOUSE_FRIDGE", Draw: textures.Base("FRIDGE")},
+			{Name: "HOUSE_METAL", Draw: textures.Base("METAL")},
+			{Name: houseTable, Draw: tables},
+			{Name: houseCouch, Draw: textures.Base("COUCH")},
+			{Name: houseRug, Draw: textures.Base("CARPET")},
+			{Name: "HOUSE_TV", Draw: textures.Base("TVBLACK")},
+			{Name: houseWhite, Draw: whitepaint},
 			{Name: "HOUSE_BED", Draw: bedspread(col{60, 92, 120}, col{110, 148, 175})},
 			{Name: houseBed2, Draw: bedspread(col{150, 110, 60}, col{205, 165, 105})},
-			{Name: "HOUSE_SIDEYARD", Draw: gravel}, {Name: "HOUSE_FENCE", Draw: textures.Base("WOODFENCE")},
+			{Name: "HOUSE_SIDEYARD", Draw: gravel},
+			{Name: "HOUSE_FENCE", Draw: textures.Base("WOODFENCE")},
 		},
 		Routes: []mapkit.Route{
-			{Name: "house: porch through the front door, living and dining to the kitchen", FloorZ: floorZ,
-				Points: []mapkit.V2{{-144, 236}, {-144, 300}, {-100, 420}, {0, 500}, {0, 640}, {0, 760}}},
-			{Name: "house: kitchen down the hall to bedroom 2 and the hall bath", FloorZ: floorZ,
-				Points: []mapkit.V2{{0, 848}, {-288, 848}, {-288, 760}, {-288, 848}, {-144, 848}, {-144, 720}}},
+			{
+				Name: "house: porch through the front door, living and dining to the kitchen", FloorZ: floorZ,
+				Points: []mapkit.V2{{-144, 236}, {-144, 300}, {-100, 420}, {0, 500}, {0, 640}, {0, 760}},
+			},
+			{
+				Name: "house: kitchen down the hall to bedroom 2 and the hall bath", FloorZ: floorZ,
+				Points: []mapkit.V2{{0, 848}, {-288, 848}, {-288, 760}, {-288, 848}, {-144, 848}, {-144, 720}},
+			},
 			{Name: "house: hall to bedroom 3", FloorZ: floorZ, Points: []mapkit.V2{{-200, 848}, {-288, 848}, {-288, 960}, {-300, 1040}}},
-			{Name: "house: hall into the primary bedroom, its bath and out the slider", FloorZ: floorZ,
-				Points: []mapkit.V2{{-48, 848}, {-48, 940}, {-84, 964}, {-168, 964}, {-84, 964}, {-84, 1100}, {-160, 1180}, {-160, 1240}}},
-			{Name: "house: kitchen into the family room and out the slider", FloorZ: floorZ,
-				Points: []mapkit.V2{{100, 780}, {176, 960}, {176, 1100}, {128, 1180}, {128, 1240}}},
+			{
+				Name: "house: hall into the primary bedroom, its bath and out the slider", FloorZ: floorZ,
+				Points: []mapkit.V2{{-48, 848}, {-48, 940}, {-84, 964}, {-168, 964}, {-84, 964}, {-84, 1100}, {-160, 1180}, {-160, 1240}},
+			},
+			{
+				Name: "house: kitchen into the family room and out the slider", FloorZ: floorZ,
+				Points: []mapkit.V2{{100, 780}, {176, 960}, {176, 1100}, {128, 1180}, {128, 1240}},
+			},
 			{Name: "house: side yard along the west wall", FloorZ: 0, Points: []mapkit.V2{{-424, 280}, {-424, 1200}}},
 		},
 		Views: []mapkit.View{
@@ -84,12 +103,29 @@ func buildHouse(ctx *mapkit.Ctx) {
 	houseRoof(ctx, &d)
 	houseRooms(ctx, &d)
 	detail(ctx, d)
-	for _, l := range [][2]float64{{-216, 420}, {108, 400}, {108, 736}, {-304, 688}, {-132, 700}, {-200, 848},
-		{-304, 1050}, {-30, 1120}, {-168, 964}, {152, 1050}} {
+	for _, l := range [][2]float64{
+		{-216, 420},
+		{108, 400},
+		{108, 736},
+		{-304, 688},
+		{-132, 700},
+		{-200, 848},
+		{-304, 1050},
+		{-30, 1120},
+		{-168, 964},
+		{152, 1050},
+	} {
 		light(ctx, l[0], l[1], 150, "255 228 190 120")
 	}
-	for _, s := range [][3]float64{{-300, 320, 0}, {200, 320, 180}, {0, 700, 90}, {-250, 760, 0}, {-280, 960, 0},
-		{-170, 1120, 0}, {200, 950, 90}} {
+	for _, s := range [][3]float64{
+		{-300, 320, 0},
+		{200, 320, 180},
+		{0, 700, 90},
+		{-250, 760, 0},
+		{-280, 960, 0},
+		{-170, 1120, 0},
+		{200, 950, 90},
+	} {
 		spawn(ctx, s[0], s[1], floorZ+37, int(s[2]))
 	}
 	const zi = floorZ + 10
@@ -114,9 +150,17 @@ func houseShell(ctx *mapkit.Ctx, d *[]string) {
 	for _, f := range []struct {
 		x0, y0, x1, y1 float64
 		t              string
-	}{{-400, 256, 272, 584, houseWood}, {-400, 584, -208, 808, houseWood}, {-208, 584, -40, 808, houseTerra},
-		{-40, 584, 272, 904, houseTerra}, {-400, 808, -40, 904, houseWood}, {-400, 904, -208, 1216, houseWood},
-		{-208, 904, -112, 1040, houseTerra}, {-208, 1040, -112, 1216, houseWood}, {-112, 904, 272, 1216, houseWood}} {
+	}{
+		{-400, 256, 272, 584, houseWood},
+		{-400, 584, -208, 808, houseWood},
+		{-208, 584, -40, 808, houseTerra},
+		{-40, 584, 272, 904, houseTerra},
+		{-400, 808, -40, 904, houseWood},
+		{-400, 904, -208, 1216, houseWood},
+		{-208, 904, -112, 1040, houseTerra},
+		{-208, 1040, -112, 1216, houseWood},
+		{-112, 904, 272, 1216, houseWood},
+	} {
 		ctx.Brush(box(f.x0, f.y0, 0, f.x1, f.y1, floorZ, f.t, stuccoSides))
 	}
 	// exterior walls (stucco outside, plaster inside), with breakable windows and the two sliders
@@ -168,17 +212,29 @@ func houseRoof(ctx *mapkit.Ctx, d *[]string) {
 	for _, r := range [][4]float64{{hx0, hy0, hx1, sk[1]}, {hx0, sk[3], hx1, hy1}, {hx0, sk[1], sk[0], sk[3]}, {sk[2], sk[1], hx1, sk[3]}} {
 		ctx.Brush(box(r[0], r[1], ceilZ, r[2], r[3], roofTop, "HOUSE_CEIL", faces{"t": "HOUSE_ROOF", "s": s, "n": s, "e": s, "w": s}))
 	}
-	for _, r := range [][4]float64{{sk[0] - 8, sk[1] - 8, sk[2] + 8, sk[1]}, {sk[0] - 8, sk[3], sk[2] + 8, sk[3] + 8},
-		{sk[0] - 8, sk[1], sk[0], sk[3]}, {sk[2], sk[1], sk[2] + 8, sk[3]}} {
+	for _, r := range [][4]float64{
+		{sk[0] - 8, sk[1] - 8, sk[2] + 8, sk[1]},
+		{sk[0] - 8, sk[3], sk[2] + 8, sk[3] + 8},
+		{sk[0] - 8, sk[1], sk[0], sk[3]},
+		{sk[2], sk[1], sk[2] + 8, sk[3]},
+	} {
 		ctx.Brush(box(r[0], r[1], ceilZ, r[2], r[3], 232, p, faces{"t": s})) // light well
 	}
 	ctx.Brush(box(sk[0]-8, sk[1]-8, 232, sk[2]+8, sk[3]+8, 240, "sky", nil))
-	for _, b := range [][6]float64{{hx0, hy0, roofTop, hx1, hy0 + 16, 224}, {hx0, hy1 - 16, roofTop, hx1, hy1, 224},
-		{hx0, hy0 + 16, roofTop, hx0 + 16, hy1 - 16, 224}, {hx1 - 16, hy0 + 16, roofTop, hx1, hy1 - 16, 224}} {
+	for _, b := range [][6]float64{
+		{hx0, hy0, roofTop, hx1, hy0 + 16, 224},
+		{hx0, hy1 - 16, roofTop, hx1, hy1, 224},
+		{hx0, hy0 + 16, roofTop, hx0 + 16, hy1 - 16, 224},
+		{hx1 - 16, hy0 + 16, roofTop, hx1, hy1 - 16, 224},
+	} {
 		ctx.Brush(box(b[0], b[1], b[2], b[3], b[4], b[5], s, nil))
 	}
-	for _, b := range [][6]float64{{hx0 - 6, hy0 - 6, 224, hx1 + 6, hy0 + 18, 234}, {hx0 - 6, hy1 - 18, 224, hx1 + 6, hy1 + 6, 234},
-		{hx0 - 6, hy0 + 18, 224, hx0 + 18, hy1 - 18, 234}, {hx1 - 18, hy0 + 18, 224, hx1 + 6, hy1 - 18, 234}} {
+	for _, b := range [][6]float64{
+		{hx0 - 6, hy0 - 6, 224, hx1 + 6, hy0 + 18, 234},
+		{hx0 - 6, hy1 - 18, 224, hx1 + 6, hy1 + 6, 234},
+		{hx0 - 6, hy0 + 18, 224, hx0 + 18, hy1 - 18, 234},
+		{hx1 - 18, hy0 + 18, 224, hx1 + 6, hy1 - 18, 234},
+	} {
 		*d = append(*d, box(b[0], b[1], b[2], b[3], b[4], b[5], houseRooftile, nil))
 	}
 	// tile eyebrows over the big front windows, a stepped gable over the entry, copper downspouts

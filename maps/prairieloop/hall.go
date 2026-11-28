@@ -8,8 +8,24 @@ import (
 )
 
 // tunnelLamps are the ring tunnel's ceiling lamps.
-var tunnelLamps = [][2]float64{{-1024, 576}, {-600, 576}, {0, 576}, {600, 576}, {1024, 576}, {-1024, -576}, {-600, -576},
-	{0, -576}, {600, -576}, {1024, -576}, {-1024, -300}, {-1024, 300}, {1024, -300}, {1024, 300}, {-1024, 0}, {1024, 0}}
+var tunnelLamps = [][2]float64{
+	{-1024, 576},
+	{-600, 576},
+	{0, 576},
+	{600, 576},
+	{1024, 576},
+	{-1024, -576},
+	{-600, -576},
+	{0, -576},
+	{600, -576},
+	{1024, -576},
+	{-1024, -300},
+	{-1024, 300},
+	{1024, -300},
+	{1024, 300},
+	{-1024, 0},
+	{1024, 0},
+}
 
 // pods are the LAN hall's eight four-seat pods.
 var pods = [][2]float64{{-480, 144}, {-160, 144}, {160, 144}, {480, 144}, {-480, -112}, {-160, -112}, {160, -112}, {480, -112}}
@@ -76,18 +92,49 @@ func (g *gen) car(x, y float64, paint string, alongX bool) {
 
 func (g *gen) outdoors() {
 	g.w = append(g.w, g.box(-384, -192, 0, 384, 192, 2, texIce))
-	for _, b := range [][4]float64{{-392, -200, -32, -192}, {32, -200, 392, -192}, {-392, 192, -32, 200}, {32, 192, 392, 200},
-		{-392, -192, -384, 192}, {384, -192, 392, 192}} {
+	for _, b := range [][4]float64{
+		{-392, -200, -32, -192},
+		{32, -200, 392, -192},
+		{-392, 192, -32, 200},
+		{32, 192, 392, 200},
+		{-392, -192, -384, 192},
+		{384, -192, 392, 192},
+	} {
 		g.w = append(g.w, g.box(b[0], b[1], 0, b[2], b[3], 28, texRinkboard))
 	}
 	g.snowman(232, 768)
-	for _, t := range [][3]float64{{-700, -300, 1}, {-640, 320, 1.1}, {680, 300, 0.9}, {720, -280, 1}, {-560, 0, 0.8}, {560, 40, 0.85},
-		{-1700, 1350, 1.2}, {1700, 1350, 1.1}, {-1700, -1350, 1.1}, {1750, -1300, 1.2}, {-2000, 520, 1.3},
-		{-2400, -560, 1.2}, {-2700, 600, 1.4}, {-1600, -600, 1}} {
+	for _, t := range [][3]float64{
+		{-700, -300, 1},
+		{-640, 320, 1.1},
+		{680, 300, 0.9},
+		{720, -280, 1},
+		{-560, 0, 0.8},
+		{560, 40, 0.85},
+		{-1700, 1350, 1.2},
+		{1700, 1350, 1.1},
+		{-1700, -1350, 1.1},
+		{1750, -1300, 1.2},
+		{-2000, 520, 1.3},
+		{-2400, -560, 1.2},
+		{-2700, 600, 1.4},
+		{-1600, -600, 1},
+	} {
 		g.tree(t[0], t[1], t[2])
 	}
-	for _, p := range [][2]float64{{-768, 720}, {0, 720}, {768, 720}, {-768, -720}, {0, -720}, {768, -720}, {1168, 360}, {1168, -360},
-		{-1600, 150}, {-2200, -150}, {-2800, 150}, {-1168, 500}} {
+	for _, p := range [][2]float64{
+		{-768, 720},
+		{0, 720},
+		{768, 720},
+		{-768, -720},
+		{0, -720},
+		{768, -720},
+		{1168, 360},
+		{1168, -360},
+		{-1600, 150},
+		{-2200, -150},
+		{-2800, 150},
+		{-1168, 500},
+	} {
 		x, y := p[0], p[1]
 		g.w = append(g.w, g.box(x-4, y-4, 0, x+4, y+4, 196, texMetal))
 		g.decor = append(g.decor, g.box(x-12, y-12, 188, x+12, y+12, 198, texMetal, mapkit.Sides{Bottom: mapkit.T(texLamp)}))
@@ -100,8 +147,13 @@ func (g *gen) outdoors() {
 		x, y   float64
 		paint  string
 		alongX bool
-	}{{-480, 650, texCarred, true}, {560, -650, texCarblue, true}, {-1080, 200, "CARSILVER", false},
-		{-2000, -80, texCarblue, true}, {1080, -150, texCarred, false}} {
+	}{
+		{-480, 650, texCarred, true},
+		{560, -650, texCarblue, true},
+		{-1080, 200, "CARSILVER", false},
+		{-2000, -80, texCarblue, true},
+		{1080, -150, texCarred, false},
+	} {
 		g.car(c.x, c.y, c.paint, c.alongX)
 	}
 	g.w = append(g.w, g.box(xw+32, yn-40, 0, xe-32, yn-32, 96, texWoodfence), g.box(xw+32, ys+32, 0, xe-32, ys+40, 96, texWoodfence),
@@ -312,9 +364,11 @@ func (g *gen) pod(pi int, px, py float64) {
 
 func (g *gen) restoreThePower() {
 	// breaker switches (3): north garage, south loop tunnel, far west end of the street
-	breakers := []string{g.box(gx1-32, 560, 40, gx1-16, 600, 90, texMetal, mapkit.Sides{W: mapkit.T(texBreaker)}),
+	breakers := []string{
+		g.box(gx1-32, 560, 40, gx1-16, 600, 90, texMetal, mapkit.Sides{W: mapkit.T(texBreaker)}),
 		g.box(-20, -640, -150, 20, -630, -110, texMetal, mapkit.Sides{N: mapkit.T(texBreaker)}),
-		g.box(-2956, 184, 50, -2944, 216, 90, texMetal, mapkit.Sides{E: mapkit.T(texBreaker)})}
+		g.box(-2956, 184, 50, -2944, 216, 90, texMetal, mapkit.Sides{E: mapkit.T(texBreaker)}),
+	}
 	g.w = append(g.w, g.box(-2964, 196, 0, -2956, 204, 200, texMetal)) // utility pole for breaker 3
 	for _, b := range breakers {
 		g.bent("func_button", []string{b}, "target", "breaker_mm", "wait", 45, "spawnflags", 1, "sounds", 21, "delay", 0)
@@ -359,8 +413,10 @@ func (g *gen) restoreThePower() {
 	// rotating ceiling fans over the LAN hall
 	for _, fx := range []float64{-320, 320} {
 		g.w = append(g.w, g.box(fx-3, 13, -104, fx+3, 19, hc, texMetal))
-		blades := []string{g.box(fx-112, 8, -112, fx+112, 24, -110, texFanblade), g.box(fx-8, 16-104, -112, fx+8, 16+104, -110, texFanblade),
-			g.box(fx-10, 6, -116, fx+10, 26, -104, texMetal), g.box(fx-2, 14, -112, fx+2, 18, -108, "ORIGIN")}
+		blades := []string{
+			g.box(fx-112, 8, -112, fx+112, 24, -110, texFanblade), g.box(fx-8, 16-104, -112, fx+8, 16+104, -110, texFanblade),
+			g.box(fx-10, 6, -116, fx+10, 26, -104, texMetal), g.box(fx-2, 14, -112, fx+2, 18, -108, "ORIGIN"),
+		}
 		speed := -80
 		if fx < 0 {
 			speed = 80
@@ -374,8 +430,10 @@ func (g *gen) restoreThePower() {
 
 // serverRoom is the room behind a sliding door in the hall's south wall that opens when the power is back.
 func (g *gen) serverRoom() {
-	door := mapkit.Sides{N: g.FitBox(texServerdoor, "n", sdoorX0, hallY0, sdoorX1, hallY0+7, hf, -352),
-		S: g.FitBox(texServerdoor, "s", sdoorX0, hallY0, sdoorX1, hallY0+7, hf, -352)}
+	door := mapkit.Sides{
+		N: g.FitBox(texServerdoor, "n", sdoorX0, hallY0, sdoorX1, hallY0+7, hf, -352),
+		S: g.FitBox(texServerdoor, "s", sdoorX0, hallY0, sdoorX1, hallY0+7, hf, -352),
+	}
 	g.bent("func_door", []string{g.box(sdoorX0, hallY0+1, hf, sdoorX1, hallY0+7, -352, texMetal, door)},
 		"targetname", "server_door", "angles", "0 -1 0", "speed", 110, "lip", 8, "wait", 14, "movesnd", 1, "stopsnd", 1)
 	g.decor = append(g.decor, g.sign(texMarquee0, sdoorX0-20, hallY0+8, -344, sdoorX1+20, hallY0+10, -324, "n"))
@@ -470,8 +528,20 @@ func (g *gen) weather() {
 		g.point("env_sprite", b[0], b[1], 380, "model", "sprites/prairie_burst.spr", "rendermode", 5, "renderamt", 210,
 			"rendercolor", "255 255 255", "framerate", int(b[2]), "scale", 6, "spawnflags", 1)
 	}
-	for _, p := range [][2]float64{{-1700, 0}, {-2400, 0}, {-1000, 900}, {0, 880}, {1000, 900}, {-1000, -900}, {0, -880}, {1000, -900},
-		{1700, 600}, {1700, -600}, {-1300, 1300}, {1300, 1300}} {
+	for _, p := range [][2]float64{
+		{-1700, 0},
+		{-2400, 0},
+		{-1000, 900},
+		{0, 880},
+		{1000, 900},
+		{-1000, -900},
+		{0, -880},
+		{1000, -900},
+		{1700, 600},
+		{1700, -600},
+		{-1300, 1300},
+		{1300, 1300},
+	} {
 		g.point("ambient_generic", p[0], p[1], 120, "message", "justincon/wind_loop.wav", "health", 8, "spawnflags", 4, "pitch", 100, "pitchstart", 100)
 	}
 	// night sky fill: blue-grey storm light from above
@@ -483,10 +553,14 @@ func (g *gen) weather() {
 // ------------------------------------------------------------------ weapons + spawns
 
 var (
-	weapons = []string{"weapon_shotgun", "weapon_9mmAR", "weapon_357", "weapon_crossbow", "weapon_rpg", "weapon_gauss", "weapon_egon",
-		"weapon_hornetgun", "weapon_handgrenade", "weapon_satchel", "weapon_snark", "weapon_tripmine"}
-	ammo = []string{"ammo_buckshot", "ammo_9mmAR", "ammo_357", "ammo_crossbow", "ammo_rpgclip", "ammo_gaussclip", "ammo_ARgrenades",
-		"item_battery", "item_healthkit"}
+	weapons = []string{
+		"weapon_shotgun", "weapon_9mmAR", "weapon_357", "weapon_crossbow", "weapon_rpg", "weapon_gauss", "weapon_egon",
+		"weapon_hornetgun", "weapon_handgrenade", "weapon_satchel", "weapon_snark", "weapon_tripmine",
+	}
+	ammo = []string{
+		"ammo_buckshot", "ammo_9mmAR", "ammo_357", "ammo_crossbow", "ammo_rpgclip", "ammo_gaussclip", "ammo_ARgrenades",
+		"item_battery", "item_healthkit",
+	}
 )
 
 func (g *gen) weapon(x, y, z float64) {

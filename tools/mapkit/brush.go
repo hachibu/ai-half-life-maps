@@ -128,9 +128,14 @@ func (m *Maker) BoxT(x0, y0, z0, x1, y1, z1 float64, tex Tex, sides ...Sides) st
 	if len(sides) > 0 {
 		s = sides[0]
 	}
-	return m.Brush([]Face{{V3{0, 0, 1}, z1, or(s.Top, tex)}, {V3{0, 0, -1}, neg(z0), or(s.Bottom, tex)},
-		{V3{0, 1, 0}, y1, or(s.N, tex)}, {V3{0, -1, 0}, neg(y0), or(s.S, tex)},
-		{V3{1, 0, 0}, x1, or(s.E, tex)}, {V3{-1, 0, 0}, neg(x0), or(s.W, tex)}})
+	return m.Brush([]Face{
+		{V3{0, 0, 1}, z1, or(s.Top, tex)},
+		{V3{0, 0, -1}, neg(z0), or(s.Bottom, tex)},
+		{V3{0, 1, 0}, y1, or(s.N, tex)},
+		{V3{0, -1, 0}, neg(y0), or(s.S, tex)},
+		{V3{1, 0, 0}, x1, or(s.E, tex)},
+		{V3{-1, 0, 0}, neg(x0), or(s.W, tex)},
+	})
 }
 
 // neg is -v with zero kept positive (map coordinates are whole numbers, whose negation has no sign).

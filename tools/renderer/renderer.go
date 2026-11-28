@@ -324,7 +324,8 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 func clip(x, lo, hi float64) float64 { return math.Min(math.Max(x, lo), hi) }
 
 func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Transform, n [3]float64, d float64,
-	eye, fwd, right, up [3]float64, f float64, width, height int, zbuf []float64, img [][3]float64) {
+	eye, fwd, right, up [3]float64, f float64, width, height int, zbuf []float64, img [][3]float64,
+) {
 	W, H := width, height
 	m := r.M
 	vs, moved := wverts[fi]
@@ -421,9 +422,11 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 			pl := P
 			if hasTr { // texture / lightmap coordinates in the model's own space: (P - T) @ R
 				q := sub(P, tr.T)
-				pl = [3]float64{dot(q, [3]float64{tr.R[0][0], tr.R[1][0], tr.R[2][0]}),
+				pl = [3]float64{
+					dot(q, [3]float64{tr.R[0][0], tr.R[1][0], tr.R[2][0]}),
 					dot(q, [3]float64{tr.R[0][1], tr.R[1][1], tr.R[2][1]}),
-					dot(q, [3]float64{tr.R[0][2], tr.R[1][2], tr.R[2][2]})}
+					dot(q, [3]float64{tr.R[0][2], tr.R[1][2], tr.R[2][2]}),
+				}
 			}
 			s := dotM(pl, sv) + float64(ti.S[3])
 			tq := dotM(pl, tv) + float64(ti.T[3])

@@ -34,8 +34,10 @@ func axeIcon(d *paint.Canvas, cx, cy, s float64, c col) {
 	d.Rect(cx-hw, cy-s*0.5, cx+hw, cy+s*0.5, c)
 	top, bot := cy-s*0.44, cy+s*0.02
 	for _, sg := range []float64{-1, 1} {
-		d.Polygon([]float64{cx + sg*hw, top + s*0.08, cx + sg*s*0.40, top - s*0.02, cx + sg*s*0.31, (top + bot) / 2,
-			cx + sg*s*0.40, bot + s*0.02, cx + sg*hw, bot - s*0.08}, c)
+		d.Polygon([]float64{
+			cx + sg*hw, top + s*0.08, cx + sg*s*0.40, top - s*0.02, cx + sg*s*0.31, (top + bot) / 2,
+			cx + sg*s*0.40, bot + s*0.02, cx + sg*hw, bot - s*0.08,
+		}, c)
 	}
 	d.Ellipse(cx-hw*1.8, cy-s*0.5-hw*1.5, cx+hw*1.8, cy-s*0.5+hw*2, c)
 }
@@ -251,8 +253,20 @@ func axeLogo() *paint.Canvas {
 func personRow(width int, seed uint64, phones, signs float64) *paint.Canvas {
 	r := seeded(seed)
 	im := paint.NewCanvas(width, 64, col{36, 36, 42})
-	shirts := []col{{120, 45, 45}, {72, 62, 52}, {150, 120, 90}, {58, 68, 92}, {92, 92, 98}, {40, 40, 46},
-		{130, 95, 70}, {100, 40, 42}, {168, 150, 122}, {56, 74, 60}, {30, 50, 90}, {180, 180, 182}}
+	shirts := []col{
+		{120, 45, 45},
+		{72, 62, 52},
+		{150, 120, 90},
+		{58, 68, 92},
+		{92, 92, 98},
+		{40, 40, 46},
+		{130, 95, 70},
+		{100, 40, 42},
+		{168, 150, 122},
+		{56, 74, 60},
+		{30, 50, 90},
+		{180, 180, 182},
+	}
 	skins := []col{{232, 196, 166}, {210, 160, 120}, {172, 118, 84}, {122, 82, 58}, {92, 62, 44}}
 	hairs := []col{{30, 20, 15}, {70, 45, 25}, {180, 150, 95}, {15, 15, 15}, {110, 110, 110}}
 	for x := 1; x < width-12; {
@@ -545,7 +559,20 @@ func textureList() []mapkit.Texture {
 	return t
 }
 
-var emissive = []mapkit.Glow{{Name: texRibbon1, Glow: 200}, {Name: texRibbon2, Glow: 200}, {Name: texRibbon3, Glow: 200},
-	{Name: texJumbo1, Glow: 230}, {Name: texJumbo2, Glow: 230}, {Name: texWalkout, Glow: 90}, {Name: texBroadcast, Glow: 220},
-	{Name: texLightbank, Glow: 255}, {Name: texLamp, Glow: 255}, {Name: texCornerR, Glow: 170}, {Name: texCornerB, Glow: 170},
-	{Name: texRedstrip, Glow: 255}, {Name: texBluestrip, Glow: 255}, {Name: texSuites, Glow: 105}, {Name: texAxelogo, Glow: 200}}
+var emissive = []mapkit.Glow{
+	{Name: texRibbon1, Glow: 200},
+	{Name: texRibbon2, Glow: 200},
+	{Name: texRibbon3, Glow: 200},
+	{Name: texJumbo1, Glow: 230},
+	{Name: texJumbo2, Glow: 230},
+	{Name: texWalkout, Glow: 90},
+	{Name: texBroadcast, Glow: 220},
+	{Name: texLightbank, Glow: 255},
+	{Name: texLamp, Glow: 255},
+	{Name: texCornerR, Glow: 170},
+	{Name: texCornerB, Glow: 170},
+	{Name: texRedstrip, Glow: 255},
+	{Name: texBluestrip, Glow: 255},
+	{Name: texSuites, Glow: 105},
+	{Name: texAxelogo, Glow: 200},
+}

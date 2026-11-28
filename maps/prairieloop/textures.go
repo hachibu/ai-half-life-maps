@@ -243,8 +243,10 @@ func banner(axe bool) tx.Draw {
 }
 
 // handles are invented player handles.
-var handles = []string{"FragTaco", "PixelMoose", "LagWizard", "SnowCrab", "QuadToast", "NullHornet", "ByteKnight",
-	"CampKing", "RocketRita", "GibMaster", "Wavedash", "MidnightMod"}
+var handles = []string{
+	"FragTaco", "PixelMoose", "LagWizard", "SnowCrab", "QuadToast", "NullHornet", "ByteKnight",
+	"CampKing", "RocketRita", "GibMaster", "Wavedash", "MidnightMod",
+}
 
 func handleTex(name string) string {
 	s := "H_" + strings.ToUpper(name)
@@ -497,9 +499,11 @@ func snowfallFrame(k int) tx.Draw {
 func textureList() []mapkit.Texture {
 	var t []mapkit.Texture
 	add := func(name string, d tx.Draw) { t = append(t, mapkit.Texture{Name: name, Draw: d}) }
-	for _, k := range []string{texWallpaper, texWoodfloor, texCeiling, texBasewall, texCeiltile, texCouch, "COUNTER", "FRIDGE",
+	for _, k := range []string{
+		texWallpaper, texWoodfloor, texCeiling, texBasewall, texCeiltile, texCouch, "COUNTER", "FRIDGE",
 		"TVBLACK", texStep, texTrim, texMetal, "BRICK", "CARPET", texLamp, "GLASS", texCarglass, texTire, texCarred, texCarblue,
-		"CARSILVER", texWoodfence, "sky"} {
+		"CARSILVER", texWoodfence, "sky",
+	} {
 		add(k, tx.Base(k))
 	}
 	// outdoor
@@ -511,11 +515,17 @@ func textureList() []mapkit.Texture {
 	for _, s := range []struct {
 		name   string
 		c0, c1 col
-	}{{"SIDING_BLUE", col{50, 85, 150}, col{85, 125, 195}}, {"SIDING_CREAM", col{190, 175, 140}, col{230, 218, 185}},
-		{"SIDING_RED", col{120, 40, 35}, col{165, 65, 55}}, {"SIDING_GREEN", col{70, 100, 75}, col{110, 145, 115}},
-		{texSidingGray, col{110, 112, 118}, col{155, 158, 165}}, {"SIDING_YELLOW", col{185, 160, 80}, col{225, 200, 120}},
-		{"SIDING_WHITE", col{200, 202, 205}, col{238, 240, 242}}, {"SIDING_BROWN", col{100, 75, 55}, col{145, 110, 80}},
-		{"SIDING_SAGE", col{120, 135, 110}, col{160, 175, 150}}} {
+	}{
+		{"SIDING_BLUE", col{50, 85, 150}, col{85, 125, 195}},
+		{"SIDING_CREAM", col{190, 175, 140}, col{230, 218, 185}},
+		{"SIDING_RED", col{120, 40, 35}, col{165, 65, 55}},
+		{"SIDING_GREEN", col{70, 100, 75}, col{110, 145, 115}},
+		{texSidingGray, col{110, 112, 118}, col{155, 158, 165}},
+		{"SIDING_YELLOW", col{185, 160, 80}, col{225, 200, 120}},
+		{"SIDING_WHITE", col{200, 202, 205}, col{238, 240, 242}},
+		{"SIDING_BROWN", col{100, 75, 55}, col{145, 110, 80}},
+		{"SIDING_SAGE", col{120, 135, 110}, col{160, 175, 150}},
+	} {
 		add(s.name, tx.Siding(s.c0, s.c1))
 	}
 	add(texGaragedoor, garagedoor)
@@ -587,12 +597,26 @@ func textureList() []mapkit.Texture {
 
 // emissive lists the glowing textures (0..255).
 func emissive() []mapkit.Glow {
-	g := []mapkit.Glow{{Name: texStripPink, Glow: 255}, {Name: texStripCoral, Glow: 255}, {Name: texStripCyan, Glow: 255},
-		{Name: texStripViolet, Glow: 255}, {Name: texStripWhite, Glow: 230}, {Name: texNeonJc, Glow: 255},
-		{Name: texMatchboard, Glow: 240}, {Name: texStageback, Glow: 200}, {Name: texCrtGame, Glow: 220},
-		{Name: texCrtSaver, Glow: 220}, {Name: texCrtTerm, Glow: 220}, {Name: texLamp, Glow: 255},
-		{Name: texNewscast, Glow: 220}, {Name: texEmbAxe, Glow: 140}, {Name: texEmbMoon, Glow: 140},
-		{Name: texTsAxe, Glow: 200}, {Name: texTsMoon, Glow: 200}, {Name: texTsJc, Glow: 200}}
+	g := []mapkit.Glow{
+		{Name: texStripPink, Glow: 255},
+		{Name: texStripCoral, Glow: 255},
+		{Name: texStripCyan, Glow: 255},
+		{Name: texStripViolet, Glow: 255},
+		{Name: texStripWhite, Glow: 230},
+		{Name: texNeonJc, Glow: 255},
+		{Name: texMatchboard, Glow: 240},
+		{Name: texStageback, Glow: 200},
+		{Name: texCrtGame, Glow: 220},
+		{Name: texCrtSaver, Glow: 220},
+		{Name: texCrtTerm, Glow: 220},
+		{Name: texLamp, Glow: 255},
+		{Name: texNewscast, Glow: 220},
+		{Name: texEmbAxe, Glow: 140},
+		{Name: texEmbMoon, Glow: 140},
+		{Name: texTsAxe, Glow: 200},
+		{Name: texTsMoon, Glow: 200},
+		{Name: texTsJc, Glow: 200},
+	}
 	for _, h := range handles {
 		g = append(g, mapkit.Glow{Name: handleTex(h), Glow: 230})
 	}

@@ -10,6 +10,7 @@
 package main
 
 import (
+	"context"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -47,34 +48,58 @@ type key struct {
 
 // segA: street -> breaker 3 -> transformer -> blue house -> reveal -> hall -> server room -> teleport pad.
 var segA = []key{
-	{0.0, mapkit.V3{-2600, 40, 95}, mapkit.V3{-2950, 200, 80}}, {2.5, mapkit.V3{-2780, 120, 85}, mapkit.V3{-2950, 200, 75}},
-	{4.5, mapkit.V3{-2860, 150, 80}, mapkit.V3{-2944, 200, 70}}, {6.5, mapkit.V3{-2700, 60, 100}, mapkit.V3{-1500, 100, 100}},
-	{10.0, mapkit.V3{-1700, 0, 110}, mapkit.V3{-900, 300, 80}}, {13.0, mapkit.V3{-1100, 320, 120}, mapkit.V3{-835, 410, 40}},
-	{15.5, mapkit.V3{-700, 600, 110}, mapkit.V3{0, 640, 90}}, {18.0, mapkit.V3{250, 650, 80}, mapkit.V3{384, 900, 75}},
-	{20.0, mapkit.V3{384, 760, 64}, mapkit.V3{384, 1000, 64}}, {21.3, mapkit.V3{370, 900, 64}, mapkit.V3{380, 1100, 64}},
-	{22.5, mapkit.V3{380, 1080, 64}, mapkit.V3{600, 1150, 60}}, {23.7, mapkit.V3{570, 1190, 64}, mapkit.V3{300, 1224, -60}},
-	{25.0, mapkit.V3{440, 1224, -60}, mapkit.V3{200, 1224, -150}}, {26.3, mapkit.V3{330, 1190, -116}, mapkit.V3{144, 1000, -140}},
-	{27.6, mapkit.V3{300, 960, -116}, mapkit.V3{512, 880, -140}}, {28.8, mapkit.V3{512, 900, -116}, mapkit.V3{512, 700, -200}},
-	{30.0, mapkit.V3{512, 760, -170}, mapkit.V3{512, 500, -260}}, {31.2, mapkit.V3{512, 640, -250}, mapkit.V3{512, 400, -265}},
-	{32.4, mapkit.V3{512, 470, -258}, mapkit.V3{300, 0, -330}}, {34.0, mapkit.V3{512, 345, -258}, mapkit.V3{-100, -250, -340}},
-	{36.0, mapkit.V3{500, 330, -256}, mapkit.V3{-400, -100, -380}}, {37.5, mapkit.V3{380, 336, -300}, mapkit.V3{0, 200, -400}},
-	{39.0, mapkit.V3{220, 300, -398}, mapkit.V3{-320, 16, -110}}, {41.5, mapkit.V3{-100, 100, -380}, mapkit.V3{-560, -384, -400}},
-	{43.0, mapkit.V3{-450, -150, -400}, mapkit.V3{-560, -384, -410}}, {46.5, mapkit.V3{-560, -300, -400}, mapkit.V3{-560, -560, -420}},
-	{48.5, mapkit.V3{-560, -405, -400}, mapkit.V3{-560, -560, -405}}, {50.0, mapkit.V3{-590, -440, -400}, mapkit.V3{-690, -500, -420}},
-	{51.5, mapkit.V3{-560, -420, -395}, mapkit.V3{-560, -250, -400}}, {52.5, mapkit.V3{-560, -320, -395}, mapkit.V3{-200, -200, -400}},
-	{53.6, mapkit.V3{-250, -200, -390}, mapkit.V3{255, -330, -400}}, {55.5, mapkit.V3{180, -230, -390}, mapkit.V3{255, -330, -420}},
-	{56.4, mapkit.V3{250, -300, -366}, mapkit.V3{200, 100, -380}}, {57.0, mapkit.V3{252, -310, -366}, mapkit.V3{150, 200, -380}},
+	{0.0, mapkit.V3{-2600, 40, 95}, mapkit.V3{-2950, 200, 80}},
+	{2.5, mapkit.V3{-2780, 120, 85}, mapkit.V3{-2950, 200, 75}},
+	{4.5, mapkit.V3{-2860, 150, 80}, mapkit.V3{-2944, 200, 70}},
+	{6.5, mapkit.V3{-2700, 60, 100}, mapkit.V3{-1500, 100, 100}},
+	{10.0, mapkit.V3{-1700, 0, 110}, mapkit.V3{-900, 300, 80}},
+	{13.0, mapkit.V3{-1100, 320, 120}, mapkit.V3{-835, 410, 40}},
+	{15.5, mapkit.V3{-700, 600, 110}, mapkit.V3{0, 640, 90}},
+	{18.0, mapkit.V3{250, 650, 80}, mapkit.V3{384, 900, 75}},
+	{20.0, mapkit.V3{384, 760, 64}, mapkit.V3{384, 1000, 64}},
+	{21.3, mapkit.V3{370, 900, 64}, mapkit.V3{380, 1100, 64}},
+	{22.5, mapkit.V3{380, 1080, 64}, mapkit.V3{600, 1150, 60}},
+	{23.7, mapkit.V3{570, 1190, 64}, mapkit.V3{300, 1224, -60}},
+	{25.0, mapkit.V3{440, 1224, -60}, mapkit.V3{200, 1224, -150}},
+	{26.3, mapkit.V3{330, 1190, -116}, mapkit.V3{144, 1000, -140}},
+	{27.6, mapkit.V3{300, 960, -116}, mapkit.V3{512, 880, -140}},
+	{28.8, mapkit.V3{512, 900, -116}, mapkit.V3{512, 700, -200}},
+	{30.0, mapkit.V3{512, 760, -170}, mapkit.V3{512, 500, -260}},
+	{31.2, mapkit.V3{512, 640, -250}, mapkit.V3{512, 400, -265}},
+	{32.4, mapkit.V3{512, 470, -258}, mapkit.V3{300, 0, -330}},
+	{34.0, mapkit.V3{512, 345, -258}, mapkit.V3{-100, -250, -340}},
+	{36.0, mapkit.V3{500, 330, -256}, mapkit.V3{-400, -100, -380}},
+	{37.5, mapkit.V3{380, 336, -300}, mapkit.V3{0, 200, -400}},
+	{39.0, mapkit.V3{220, 300, -398}, mapkit.V3{-320, 16, -110}},
+	{41.5, mapkit.V3{-100, 100, -380}, mapkit.V3{-560, -384, -400}},
+	{43.0, mapkit.V3{-450, -150, -400}, mapkit.V3{-560, -384, -410}},
+	{46.5, mapkit.V3{-560, -300, -400}, mapkit.V3{-560, -560, -420}},
+	{48.5, mapkit.V3{-560, -405, -400}, mapkit.V3{-560, -560, -405}},
+	{50.0, mapkit.V3{-590, -440, -400}, mapkit.V3{-690, -500, -420}},
+	{51.5, mapkit.V3{-560, -420, -395}, mapkit.V3{-560, -250, -400}},
+	{52.5, mapkit.V3{-560, -320, -395}, mapkit.V3{-200, -200, -400}},
+	{53.6, mapkit.V3{-250, -200, -390}, mapkit.V3{255, -330, -400}},
+	{55.5, mapkit.V3{180, -230, -390}, mapkit.V3{255, -330, -420}},
+	{56.4, mapkit.V3{250, -300, -366}, mapkit.V3{200, 100, -380}},
+	{57.0, mapkit.V3{252, -310, -366}, mapkit.V3{150, 200, -380}},
 }
 
 // segB: arrive on the blue house roof -> roof loop -> steam vent -> wide shot.
 var segB = []key{
-	{57.0, mapkit.V3{384, 1150, 205}, mapkit.V3{384, 700, 150}}, {59.0, mapkit.V3{384, 1100, 205}, mapkit.V3{0, 0, 60}},
-	{61.0, mapkit.V3{700, 1056, 205}, mapkit.V3{1344, 1056, 200}}, {64.0, mapkit.V3{1300, 1056, 205}, mapkit.V3{1344, 700, 200}},
-	{66.0, mapkit.V3{1344, 760, 210}, mapkit.V3{1440, 576, 205}}, {68.0, mapkit.V3{1440, 500, 210}, mapkit.V3{1440, 0, 205}},
-	{70.5, mapkit.V3{1440, 0, 210}, mapkit.V3{1440, -500, 205}}, {73.0, mapkit.V3{1440, -560, 210}, mapkit.V3{1344, -900, 205}},
-	{75.0, mapkit.V3{1344, -900, 210}, mapkit.V3{1100, -1056, 205}}, {77.5, mapkit.V3{900, -1056, 210}, mapkit.V3{500, -1100, 190}},
-	{80.0, mapkit.V3{600, -1250, 260}, mapkit.V3{384, -1316, 30}}, {82.5, mapkit.V3{430, -1400, 240}, mapkit.V3{384, -1310, 20}},
-	{85.0, mapkit.V3{0, -900, 420}, mapkit.V3{0, 0, 0}}, {88.0, mapkit.V3{-300, -700, 560}, mapkit.V3{0, 100, 0}},
+	{57.0, mapkit.V3{384, 1150, 205}, mapkit.V3{384, 700, 150}},
+	{59.0, mapkit.V3{384, 1100, 205}, mapkit.V3{0, 0, 60}},
+	{61.0, mapkit.V3{700, 1056, 205}, mapkit.V3{1344, 1056, 200}},
+	{64.0, mapkit.V3{1300, 1056, 205}, mapkit.V3{1344, 700, 200}},
+	{66.0, mapkit.V3{1344, 760, 210}, mapkit.V3{1440, 576, 205}},
+	{68.0, mapkit.V3{1440, 500, 210}, mapkit.V3{1440, 0, 205}},
+	{70.5, mapkit.V3{1440, 0, 210}, mapkit.V3{1440, -500, 205}},
+	{73.0, mapkit.V3{1440, -560, 210}, mapkit.V3{1344, -900, 205}},
+	{75.0, mapkit.V3{1344, -900, 210}, mapkit.V3{1100, -1056, 205}},
+	{77.5, mapkit.V3{900, -1056, 210}, mapkit.V3{500, -1100, 190}},
+	{80.0, mapkit.V3{600, -1250, 260}, mapkit.V3{384, -1316, 30}},
+	{82.5, mapkit.V3{430, -1400, 240}, mapkit.V3{384, -1310, 20}},
+	{85.0, mapkit.V3{0, -900, 420}, mapkit.V3{0, 0, 0}},
+	{88.0, mapkit.V3{-300, -700, 560}, mapkit.V3{0, 100, 0}},
 }
 
 var dur = segB[len(segB)-1].t
@@ -196,10 +221,12 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 	breaker := newMessage("A breaker was switched on.  (Flip all 3 to restore power)", 0.7, paint.Col{255, 220, 90})
 	power := newMessage("POWER RESTORED!  The JustinCon server room is open.", 0.25, paint.Col{255, 90, 200})
 	tmp := out[:len(out)-4] + ".part.mp4"
-	args := []string{"-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+	args := []string{
+		"-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
 		"-s", fmt.Sprintf("%dx%d", width, height), "-r", strconv.Itoa(fps), "-i", "-", "-c:v", "libx264", "-crf", "19",
-		"-preset", "veryfast", "-pix_fmt", "yuv420p", tmp}
-	cmd := exec.Command("ffmpeg", args...) //nolint:gosec // a fixed program with this program's own arguments
+		"-preset", "veryfast", "-pix_fmt", "yuv420p", tmp,
+	}
+	cmd := exec.CommandContext(context.Background(), "ffmpeg", args...) //nolint:gosec // a fixed program with this program's own arguments
 	cmd.Stderr = os.Stderr
 	in, err := cmd.StdinPipe()
 	if err != nil {

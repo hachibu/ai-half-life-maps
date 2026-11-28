@@ -12,13 +12,20 @@ func init() {
 	mapkit.AddZone(mapkit.Zone{
 		Bounds: &[6]float64{-480, -400, -16, 480, 256, 624},
 		Textures: []mapkit.Texture{
-			{Name: "STREET_ASPHALT", Draw: asphalt}, {Name: streetConcrete, Draw: textures.Base("CONCRETE")},
-			{Name: streetGravel, Draw: gravel}, {Name: streetLawn, Draw: lawn},
-			{Name: streetStucco, Draw: stucco(col{200, 182, 150}, col{232, 216, 188})}, {Name: "STREET_AGAVE", Draw: agave},
-			{Name: "STREET_FENCE", Draw: textures.Base("WOODFENCE")}, {Name: "STREET_TILE", Draw: rooftile},
-			{Name: streetTerra, Draw: terracotta}, {Name: streetCarbody, Draw: textures.Base("CARSILVER")},
-			{Name: "STREET_CARGLASS", Draw: textures.Base("CARGLASS")}, {Name: "STREET_TIRE", Draw: textures.Base("TIRE")},
-			{Name: streetMetal, Draw: textures.Base("METAL")}, {Name: "STREET_HEDGE", Draw: hedge},
+			{Name: "STREET_ASPHALT", Draw: asphalt},
+			{Name: streetConcrete, Draw: textures.Base("CONCRETE")},
+			{Name: streetGravel, Draw: gravel},
+			{Name: streetLawn, Draw: lawn},
+			{Name: streetStucco, Draw: stucco(col{200, 182, 150}, col{232, 216, 188})},
+			{Name: "STREET_AGAVE", Draw: agave},
+			{Name: "STREET_FENCE", Draw: textures.Base("WOODFENCE")},
+			{Name: "STREET_TILE", Draw: rooftile},
+			{Name: streetTerra, Draw: terracotta},
+			{Name: streetCarbody, Draw: textures.Base("CARSILVER")},
+			{Name: "STREET_CARGLASS", Draw: textures.Base("CARGLASS")},
+			{Name: "STREET_TIRE", Draw: textures.Base("TIRE")},
+			{Name: streetMetal, Draw: textures.Base("METAL")},
+			{Name: "STREET_HEDGE", Draw: hedge},
 		},
 		Routes: []mapkit.Route{
 			{Name: "street: along the sidewalk", FloorZ: 0, Points: []mapkit.V2{{-420, -50}, {420, -50}}},
@@ -54,8 +61,14 @@ func buildStreet(ctx *mapkit.Ctx) {
 	for _, s := range []struct {
 		x0, x1 float64
 		t      string
-	}{{-480, -448, streetLawn}, {-448, -176, streetGravel}, {-176, -112, streetConcrete},
-		{-112, 272, streetGravel}, {272, 448, streetConcrete}, {448, 480, streetLawn}} {
+	}{
+		{-480, -448, streetLawn},
+		{-448, -176, streetGravel},
+		{-176, -112, streetConcrete},
+		{-112, 272, streetGravel},
+		{272, 448, streetConcrete},
+		{448, 480, streetLawn},
+	} {
 		ctx.Brush(scaledBox(s.x0, 0, -16, s.x1, 256, 0, s.t, 2, nil))
 	}
 	// porch: two 8-unit steps up to the house floor (16), tiled, under a clay-tile roof on stucco posts

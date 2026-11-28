@@ -17,8 +17,10 @@ func init() {
 	mapkit.AddZone(mapkit.Zone{
 		Bounds: &[6]float64{-528, -528, -16, 528, 528, 272}, // this zone's space; other zones must not overlap it
 		Textures: []mapkit.Texture{ // zone-prefixed names
-			{Name: "ROOM_FLOOR", Draw: textures.Base("WOODFLOOR")}, {Name: roomWall, Draw: textures.Base("WALLPAPER")},
-			{Name: "ROOM_CEIL", Draw: textures.Base("CEILING")}, {Name: roomCrate, Draw: textures.Base("CONCRETE")},
+			{Name: "ROOM_FLOOR", Draw: textures.Base("WOODFLOOR")},
+			{Name: roomWall, Draw: textures.Base("WALLPAPER")},
+			{Name: "ROOM_CEIL", Draw: textures.Base("CEILING")},
+			{Name: roomCrate, Draw: textures.Base("CONCRETE")},
 		},
 		Routes: []mapkit.Route{
 			{Name: "room: corner to corner around the crate", FloorZ: 0, Points: []mapkit.V2{{-300, -300}, {-300, 300}, {300, 300}}},
@@ -40,9 +42,12 @@ func buildRoom(ctx *mapkit.Ctx) {
 		x0, y0, z0, x1, y1, z1 float64
 		tex                    string
 	}{
-		{-r - 16, -r - 16, -16, r + 16, r + 16, 0, "ROOM_FLOOR"}, {-r - 16, -r - 16, h, r + 16, r + 16, h + 16, "ROOM_CEIL"},
-		{r, -r, 0, r + 16, r, h, roomWall}, {-r - 16, -r, 0, -r, r, h, roomWall},
-		{-r, r, 0, r, r + 16, h, roomWall}, {-r, -r - 16, 0, r, -r, h, roomWall},
+		{-r - 16, -r - 16, -16, r + 16, r + 16, 0, "ROOM_FLOOR"},
+		{-r - 16, -r - 16, h, r + 16, r + 16, h + 16, "ROOM_CEIL"},
+		{r, -r, 0, r + 16, r, h, roomWall},
+		{-r - 16, -r, 0, -r, r, h, roomWall},
+		{-r, r, 0, r, r + 16, h, roomWall},
+		{-r, -r - 16, 0, r, -r, h, roomWall},
 		{-64, -64, 0, 64, 64, 48, roomCrate},
 	} {
 		ctx.Brush(box(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, b.tex))

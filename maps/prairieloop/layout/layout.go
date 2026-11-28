@@ -23,8 +23,10 @@ type House struct {
 	Blue   bool // the blue house, whose basement holds the computer room and the stairs down to the hall
 }
 
-var sidings = []string{"SIDING_CREAM", "SIDING_RED", "SIDING_BLUE", "SIDING_GRAY", "SIDING_GREEN", "SIDING_YELLOW",
-	"SIDING_WHITE", "SIDING_BROWN", "SIDING_SAGE"}
+var sidings = []string{
+	"SIDING_CREAM", "SIDING_RED", "SIDING_BLUE", "SIDING_GRAY", "SIDING_GREEN", "SIDING_YELLOW",
+	"SIDING_WHITE", "SIDING_BROWN", "SIDING_SAGE",
+}
 
 // Houses are the north row, the south row and the east house.
 var Houses = func() []House {

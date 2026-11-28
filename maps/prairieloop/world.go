@@ -191,9 +191,14 @@ func (g *gen) earth() {
 
 func (g *gen) skyShell() {
 	const sk0, sk1 = eb - 16, 1100.0
-	for _, b := range [][6]float64{{xw - 32, ys - 32, sk1, xe + 32, yn + 32, sk1 + 16}, {xw - 32, ys - 32, sk0 - 16, xe + 32, yn + 32, sk0},
-		{xw - 32, ys - 32, sk0, xw, yn + 32, sk1}, {xe, ys - 32, sk0, xe + 32, yn + 32, sk1},
-		{xw, ys - 32, sk0, xe, ys, sk1}, {xw, yn, sk0, xe, yn + 32, sk1}} {
+	for _, b := range [][6]float64{
+		{xw - 32, ys - 32, sk1, xe + 32, yn + 32, sk1 + 16},
+		{xw - 32, ys - 32, sk0 - 16, xe + 32, yn + 32, sk0},
+		{xw - 32, ys - 32, sk0, xw, yn + 32, sk1},
+		{xe, ys - 32, sk0, xe + 32, yn + 32, sk1},
+		{xw, ys - 32, sk0, xe, ys, sk1},
+		{xw, yn, sk0, xe, yn + 32, sk1},
+	} {
 		g.w = append(g.w, g.box(b[0], b[1], b[2], b[3], b[4], b[5], "sky"))
 	}
 }
@@ -327,8 +332,13 @@ func (g *gen) houseWalls(k houseKit) {
 	}
 	sideWall(-256, -240, "e")
 	sideWall(240, 256, "w")
-	for _, p := range [][6]float64{{-200, -218, -104, -214, 40, 100}, {104, -218, 200, -214, 40, 100},
-		{-160, 214, -64, 218, 40, 100}, {-250, -120, -246, -24, 40, 100}, {246, -120, 250, -24, 40, 100}} {
+	for _, p := range [][6]float64{
+		{-200, -218, -104, -214, 40, 100},
+		{104, -218, 200, -214, 40, 100},
+		{-160, 214, -64, 218, 40, 100},
+		{-250, -120, -246, -24, 40, 100},
+		{246, -120, 250, -24, 40, 100},
+	} {
 		ax, ay := layout.L2W(k.h, p[0], p[1])
 		bx, by := layout.L2W(k.h, p[2], p[3])
 		g.glass = append(g.glass, g.box(ax, ay, p[4], bx, by, p[5], "GLASS"))
@@ -435,6 +445,12 @@ func (g *gen) roofs() {
 	for j := 1.0; j <= 18; j++ { // exterior stairs: east house south side
 		g.w = append(g.w, g.box(1700-12*j, -320, 0, 1712-12*j, -256, 8*j, texPlank, snowTop))
 	}
-	g.w = append(g.w, g.Hull([]mapkit.V3{{-1760, -1240, 0}, {-1760, -1112, 0}, {-1408, -1240, 0}, {-1408, -1112, 0},
-		{-1408, -1240, roof}, {-1408, -1112, roof}}, texSnow, texSnow)) // climbable snowbank
+	g.w = append(g.w, g.Hull([]mapkit.V3{
+		{-1760, -1240, 0},
+		{-1760, -1112, 0},
+		{-1408, -1240, 0},
+		{-1408, -1112, 0},
+		{-1408, -1240, roof},
+		{-1408, -1112, roof},
+	}, texSnow, texSnow)) // climbable snowbank
 }

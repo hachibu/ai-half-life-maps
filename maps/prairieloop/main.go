@@ -52,8 +52,10 @@ var (
 	park    = [4]float64{-896, -448, 896, 448}
 	road    = [4]float64{-1152, -704, 1152, 704} // outer edge of the loop road
 	wstreet = [4]float64{-3072, -128, -1152, 128}
-	scale   = map[string]float64{texSnow: 4, texSnowroad: 3, texRoofsnow: 3, texTunnelwall: 2, texTunnelfloor: 2,
-		texHallwall: 2, texHallceil: 2, texArcadecarpet: 1, texIce: 3, texCeiltile: 2, texCeiling: 2, texWallpaper: 1}
+	scale   = map[string]float64{
+		texSnow: 4, texSnowroad: 3, texRoofsnow: 3, texTunnelwall: 2, texTunnelfloor: 2,
+		texHallwall: 2, texHallceil: 2, texArcadecarpet: 1, texIce: 3, texCeiltile: 2, texCeiling: 2, texWallpaper: 1,
+	}
 )
 
 type item struct {

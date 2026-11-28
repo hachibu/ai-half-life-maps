@@ -186,8 +186,10 @@ func reverse(x []float64) []float64 {
 
 // bandpass is a zero-phase 4th-order Butterworth band from lo to hi Hz (filtered forwards and backwards).
 func bandpass(x []float64, sr, lo, hi float64) []float64 {
-	secs := []biquad{butter2(lo, sr, 0.5412, true), butter2(lo, sr, 1.3066, true),
-		butter2(hi, sr, 0.5412, false), butter2(hi, sr, 1.3066, false)}
+	secs := []biquad{
+		butter2(lo, sr, 0.5412, true), butter2(lo, sr, 1.3066, true),
+		butter2(hi, sr, 0.5412, false), butter2(hi, sr, 1.3066, false),
+	}
 	pad := min(len(x)-1, 3000)
 	ext := make([]float64, 0, len(x)+2*pad) // odd extension at both ends, as scipy's filtfilt
 	for i := pad; i > 0; i-- {
