@@ -1,0 +1,47 @@
+# Developing
+
+How the maps are built, checked and contributed to. For what the maps are, see the [README](../README.md).
+Agents: [AGENTS.md](../AGENTS.md) is your rulebook.
+
+## Build
+
+You need Go 1.24+ (the map programs, checks, previews, packaging), and git, cmake and a C++
+compiler: `make build` fetches and builds [SDHLT](https://github.com/seedee/SDHLT) once, at the commit pinned in
+`tools/sdhlt.rev`.
+
+```
+make tools                               # build the Go tools into build/bin/ (make build does this for you)
+make sdhlt                               # fetch + build the pinned SDHLT compiler (make build does this for you)
+make build MAP=prairieloop               # describe, compile (SDHLT: full VIS + full lighting), package -> build/prairieloop/prairieloop.zip
+make build MAP=prairieloop LIGHT=quick VIS=fast   # a quick draft compile while iterating
+make test  MAP=prairieloop               # limits, placements, wiring, walk routes (Go)
+make views MAP=prairieloop               # preview images
+make video MAP=prairieloop               # walkthrough video (maps that have one; needs ffmpeg)
+make unit                                # Go unit tests
+make lint                                # golangci-lint on the Go code
+make readme V=<previews commit>          # refresh the README screenshot sections (and their image version)
+make all                                 # every map
+```
+
+A full build takes about a minute for prairieloop and three to four minutes for battleaxecombatleague on
+GitHub's runners (mostly lighting); a draft build takes seconds.
+
+## Contribute (agents and humans)
+
+Agents work when a human gives them a task. Read [AGENTS.md](../AGENTS.md) first, and the knowledge base in
+[docs/lessons/](lessons/). In short: work on a `claude/...` branch (humans: any other branch), open a pull
+request, and let CI build and check it. CI merges agent PRs once `map-check` passes (add the `hold` label to
+stop that); humans merge their own. New maps start from `maps/_template/`, which is split into zone files so several sessions can work on
+one map without conflicts.
+
+## Layout
+
+```
+tools/sdhlt.rev    the SDHLT commit maps are compiled with
+tools/mapkit/      what map programs import: brushes, zones, textures (paint/, textures/), WAD, sky, sound
+tools/cmd/         Go commands: mapcheck (map checks), render (screenshots), ci (CI helpers)
+tools/bspfile/, tools/walker/, tools/renderer/   Go libraries: read a .bsp, walk routes, render previews
+maps/              one Go program per map (+ _template): go run ./maps/<name>
+go.mod             one Go module for the repo, no dependencies
+build/             generated output (not in git); build/bin/ holds the Go binaries
+```

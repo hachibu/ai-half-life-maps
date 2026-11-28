@@ -16,7 +16,8 @@ or gates to satisfy, only the checks in CI.
    area. Read it all (it's short), and open the details of any lesson that touches your task.
 3. **Branch `claude/<topic>`, one change per PR.** Never push to `main`. Rebase on the latest `main` first.
 4. **Adding, renaming or removing a map or a view? Run `make readme`** (CI fails if you forget). It updates the
-   main README gallery and the map's screenshot grid; set `hero` in map.toml to choose the gallery shot.
+   main README's maps table and the map's screenshot grid. In map.toml, `hero` picks the map's big shot in the
+   table, `gallery` (comma-separated views) its three small ones, and `banner` the top shot when `featured = true`.
    To make browsers show new README screenshots after a release, run `make readme V=<commit>` with the
    `previews` commit that stored them (`git log -1 --format=%h origin/previews -- main`) and open a PR.
 5. **Fill every section of the PR template.** Run `make build test views MAP=<map>` before pushing and look at
