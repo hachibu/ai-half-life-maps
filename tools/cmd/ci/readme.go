@@ -3,7 +3,9 @@ package main
 // The screenshot sections of the READMEs, generated so no one hand-maintains a list of maps.
 //
 // Main README: the block between <!-- maps:start --> and <!-- maps:end --> gets a featured screenshot and a
-// table linking every map (from maps/*/map.toml: title, description, `hero` view, `featured = true`).
+// table of every map (from maps/*/map.toml: title, description, `hero` view, `featured = true` with an optional `banner` view for the top shot, and `gallery`,
+// a comma-separated list of extra views to show small; default the first three after the hero), with links to
+// its walkthrough video (maps with a video/ program) and its playable zip in the latest release.
 // Map READMEs: the block between <!-- screenshots:start --> and <!-- screenshots:end --> (appended if missing)
 // gets every view the map program lists (`go run ./maps/<map> views`). Images are the screenshots CI renders for main on every release (the
 // `previews` branch, main/<map>/<view>.jpg), so they stay current without committing images. Their URLs carry a
@@ -16,22 +18,45 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
 
-var errNoMarkers = errors.New("README has no generated-block markers")
+var (
+	errNoMarkers = errors.New("README has no generated-block markers")
+	errNoView    = errors.New("map.toml names a view the map doesn't have")
+)
 
 var reImgVersion = regexp.MustCompile(`/previews/main/[^"?]+\.jpg\?v=([\w.-]+)`)
 
 type mapMeta struct {
 	dir, title, description, hero string
-	featured                      bool
-	views                         []string
+	banner                        string
+	featured, video               bool
+	views, gallery                []string
+}
+
+// galleryViews is map.toml's gallery list, or by default the first three views other than the hero.
+func galleryViews(list, hero string, views []string) []string {
+	var out []string
+	if list != "" {
+		for v := range strings.SplitSeq(list, ",") {
+			out = append(out, strings.TrimSpace(v))
+		}
+		return out
+	}
+	for _, v := range views {
+		if v != hero && len(out) < 3 {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 // readToml reads the flat `key = "string"` / `key = true` lines map.toml uses.
@@ -106,6 +131,17 @@ func loadMaps(root string) ([]mapMeta, error) {
 		if m.hero == "" && len(vs) > 0 {
 			m.hero = vs[0]
 		}
+		m.gallery = galleryViews(kv["gallery"], m.hero, vs)
+		m.video = exists(filepath.Join(d, "video"))
+		m.banner = kv["banner"]
+		if m.banner == "" {
+			m.banner = m.hero
+		}
+		for _, v := range append([]string{m.hero, m.banner}, m.gallery...) {
+			if !slices.Contains(vs, v) {
+				return nil, fmt.Errorf("%w: %s in maps/%s/map.toml", errNoView, v, name)
+			}
+		}
 		out = append(out, m)
 	}
 	return out, nil
@@ -147,8 +183,41 @@ func imgURL(repo, dir, view, version string) string {
 	return u
 }
 
+// releaseURL is a file attached to the latest release.
+func releaseURL(repo, file string) string {
+	return fmt.Sprintf("https://github.com/%s/releases/latest/download/%s", repo, file)
+}
+
+// mapRow is one map's table row (HTML, so the cell can hold a heading): its hero shot, then title, description,
+// watch and download links, and its gallery as thumbnails.
+func mapRow(repo, version string, m mapMeta) []string {
+	esc := html.EscapeString
+	links := []string{}
+	if m.video {
+		links = append(links, fmt.Sprintf(`▶ <b><a href="%s">Watch the walkthrough</a></b>`, releaseURL(repo, m.dir+"_walkthrough.mp4")))
+	}
+	links = append(links, fmt.Sprintf(`⬇ <b><a href="%s">Download</a></b>`, releaseURL(repo, m.dir+".zip")),
+		fmt.Sprintf(`<a href="maps/%s/">More screenshots</a>`, m.dir))
+	var thumbs []string
+	for _, v := range m.gallery {
+		thumbs = append(thumbs, fmt.Sprintf(`<a href="maps/%s/"><img src="%s" alt="%s" width="130"></a>`,
+			m.dir, imgURL(repo, m.dir, v, version), esc(v)))
+	}
+	return []string{
+		"<tr>",
+		fmt.Sprintf(`<td width="50%%"><a href="maps/%s/"><img src="%s" alt="%s" width="100%%"></a></td>`,
+			m.dir, imgURL(repo, m.dir, m.hero, version), esc(m.title)),
+		"<td>",
+		fmt.Sprintf(`<h3><a href="maps/%s/">%s</a></h3>`, m.dir, esc(m.title)),
+		"<p>" + esc(m.description) + "</p>",
+		"<p>" + strings.Join(links, " · ") + "</p>",
+		"<p>" + strings.Join(thumbs, " ") + "</p>",
+		"</td>",
+		"</tr>",
+	}
+}
+
 func mainBlock(repo, version string, ms []mapMeta) string {
-	img := func(m mapMeta) string { return imgURL(repo, m.dir, m.hero, version) }
 	var lines []string
 	feat := -1
 	for i, m := range ms {
@@ -162,14 +231,14 @@ func mainBlock(repo, version string, ms []mapMeta) string {
 	}
 	if feat >= 0 {
 		f := ms[feat]
-		lines = append(lines, fmt.Sprintf(`<a href="maps/%s/"><img src="%s" alt="%s" width="100%%"></a>`, f.dir, img(f), f.title), "")
+		lines = append(lines, fmt.Sprintf(`<a href="maps/%s/"><img src="%s" alt="%s" width="100%%"></a>`,
+			f.dir, imgURL(repo, f.dir, f.banner, version), html.EscapeString(f.title)), "")
 	}
-	lines = append(lines, "| | Map |", "|---|---|")
+	lines = append(lines, "<table>")
 	for _, m := range ms {
-		lines = append(lines, fmt.Sprintf(`| <a href="maps/%s/"><img src="%s" alt="%s" width="280"></a> | **[%s](maps/%s/)** (`+"`%s`"+`)<br>%s |`,
-			m.dir, img(m), m.title, m.title, m.dir, m.dir, m.description))
+		lines = append(lines, mapRow(repo, version, m)...)
 	}
-	return strings.Join(lines, "\n")
+	return strings.Join(append(lines, "</table>"), "\n")
 }
 
 func mapBlock(repo, version string, m mapMeta) string {
