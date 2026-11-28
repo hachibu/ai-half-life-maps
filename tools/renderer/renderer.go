@@ -14,9 +14,11 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"halflifemaps/tools/bspfile"
 )
@@ -381,6 +383,7 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 
 	// bulk culling: backfaces, behind the camera, outside the view cone
 	halfdiag := math.Atan(hypot(hw, hh) / f)
+	var vis []int
 	for fi := range F {
 		rel := sub(cent[fi], eye)
 		cz := dotM(rel, fwd)
@@ -392,9 +395,37 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 		if !(ang < halfdiag || dist < r.rad[fi]+4) {
 			continue
 		}
-		r.drawFace(fi, wverts, ftr, nw[fi], dw[fi], eye, fwd, right, up, f, W, H, zbuf, img)
+		vis = append(vis, fi)
 	}
-	r.drawSprites(t, eye, fwd, right, up, f, W, H, zbuf, img)
+	// The camera ray's x part, fwd*f + right*(x - hw), is the same down every column.
+	dx := make([][3]float64, W)
+	for x := range W {
+		ax := float64(x) - hw
+		for c := range 3 {
+			dx[x][c] = float64(fwd[c]*f) + float64(right[c]*ax)
+		}
+	}
+	// Rows are independent (every pixel sees the same faces in the same order), so bands of rows render in
+	// parallel and the image is identical to drawing it in one pass.
+	bands := make(chan band)
+	var wg sync.WaitGroup
+	for range runtime.GOMAXPROCS(0) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for b := range bands {
+				for _, fi := range vis {
+					r.drawFace(fi, wverts, ftr, nw[fi], dw[fi], eye, fwd, right, up, f, W, H, b, zbuf, img)
+				}
+				r.drawSprites(t, eye, fwd, right, up, f, W, H, b, zbuf, img)
+			}
+		}()
+	}
+	for y0 := 0; y0 < H; y0 += bandRows {
+		bands <- band{y0, min(y0+bandRows, H) - 1, dx}
+	}
+	close(bands)
+	wg.Wait()
 	out := make([]byte, W*H*3)
 	for i, c := range img {
 		for k := range 3 {
@@ -404,10 +435,30 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 	return out
 }
 
+// inPoly is whether p (on the face's plane) is inside the convex polygon vs, whose edges are b - a.
+func inPoly(p [3]float64, vs, edges [][3]float64, n [3]float64) bool {
+	for i, e := range edges {
+		if !(dotM(cross(e, sub(p, vs[i])), n) <= 1e-3) {
+			return false
+		}
+	}
+	return true
+}
+
+// bandRows is how many image rows one worker draws at a time: small enough to balance busy and empty parts of
+// the frame across cores, big enough that each face's setup is shared by many rows.
+const bandRows = 24
+
+// band is rows y0..y1 (inclusive) of a frame, and the per-column part of the camera rays.
+type band struct {
+	y0, y1 int
+	dx     [][3]float64
+}
+
 func clip(x, lo, hi float64) float64 { return math.Min(math.Max(x, lo), hi) }
 
 func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Transform, n [3]float64, d float64,
-	eye, fwd, right, up [3]float64, f float64, width, height int, zbuf []float64, img [][3]float64,
+	eye, fwd, right, up [3]float64, f float64, width, height int, rows band, zbuf []float64, img [][3]float64,
 ) {
 	W, H := width, height
 	m := r.M
@@ -460,7 +511,7 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 	}
 	x0, x1 := int(math.Max(0, sxMin)), int(math.Min(float64(W-1), sxMax+1))
 	y0, y1 := int(math.Max(0, syMin)), int(math.Min(float64(H-1), syMax+1))
-	if x0 > x1 || y0 > y1 {
+	if x0 > x1 || y0 > y1 || y1 < rows.y0 || y0 > rows.y1 {
 		return
 	}
 	ti := m.TexInfo[m.Faces[fi].TexInfo]
@@ -473,28 +524,27 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 	ne := dot(n, eye)
 	sv := [3]float64{float64(ti.S[0]), float64(ti.S[1]), float64(ti.S[2])}
 	tv := [3]float64{float64(ti.T[0]), float64(ti.T[1]), float64(ti.T[2])}
-	for y := y0; y <= y1; y++ {
+	edges := make([][3]float64, k) // b - a for each edge, the same every pixel
+	for i := range k {
+		edges[i] = sub(vs[(i+1)%k], vs[i])
+	}
+	dn := d - ne
+	for y := max(y0, rows.y0); y <= min(y1, rows.y1); y++ {
+		ay := float64(y) - hh
+		upy := [3]float64{float64(up[0] * ay), float64(up[1] * ay), float64(up[2] * ay)}
 		for x := x0; x <= x1; x++ {
-			ax, ay := float64(x)-hw, float64(y)-hh
-			var D [3]float64
-			for c := range 3 {
-				D[c] = float64(float64(fwd[c]*f)+float64(right[c]*ax)) - float64(up[c]*ay)
-			}
-			tt := (d - ne) / dotM(D, n)
+			fr := rows.dx[x] // fwd*f + right*(x - hw), per column
+			D := [3]float64{fr[0] - upy[0], fr[1] - upy[1], fr[2] - upy[2]}
+			tt := dn / dotM(D, n)
 			if !(tt > 0) || math.IsInf(tt, 0) || math.IsNaN(tt) {
 				continue
 			}
-			P := [3]float64{eye[0] + float64(D[0]*tt), eye[1] + float64(D[1]*tt), eye[2] + float64(D[2]*tt)}
-			inside := true
-			for i := range k {
-				a, b := vs[i], vs[(i+1)%k]
-				if !(dotM(cross(sub(b, a), sub(P, a)), n) <= 1e-3) {
-					inside = false
-					break
-				}
-			}
 			idx := y*W + x
-			if !inside || !(tt < zbuf[idx]) {
+			if !(tt < zbuf[idx]) { // hidden: skip the polygon test (it has no side effects, so the image is the same)
+				continue
+			}
+			P := [3]float64{eye[0] + float64(D[0]*tt), eye[1] + float64(D[1]*tt), eye[2] + float64(D[2]*tt)}
+			if !inPoly(P, vs, edges, n) {
 				continue
 			}
 			if isSky {
@@ -570,7 +620,9 @@ func (r *Renderer) skyColour(dir [3]float64) [3]float64 {
 	return im.px[row*im.w+col]
 }
 
-func (r *Renderer) drawSprites(t float64, eye, fwd, right, up [3]float64, f float64, width, height int, zbuf []float64, img [][3]float64) {
+func (r *Renderer) drawSprites(t float64, eye, fwd, right, up [3]float64, f float64, width, height int, rows band,
+	zbuf []float64, img [][3]float64,
+) {
 	W, H := width, height
 	hw, hh := float64(W)/2, float64(H)/2
 	for _, s := range r.sprite {
@@ -591,7 +643,7 @@ func (r *Renderer) drawSprites(t float64, eye, fwd, right, up [3]float64, f floa
 		if xb <= 0 || ya >= H || xa >= W || yb <= 0 || xb-xa < 1 || yb-ya < 1 {
 			continue
 		}
-		cx0, cy0, cx1, cy1 := max(0, xa), max(0, ya), min(W, xb), min(H, yb)
+		cx0, cy0, cx1, cy1 := max(0, xa), max(rows.y0, ya), min(W, xb), min(rows.y1+1, yb)
 		for y := cy0; y < cy1; y++ {
 			vv := min(max(int(float64(float64(y-ya)/float64(yb-ya))*float64(fr.h)), 0), fr.h-1)
 			for x := cx0; x < cx1; x++ {
