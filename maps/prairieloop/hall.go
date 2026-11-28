@@ -504,7 +504,7 @@ func snowSpans(fixed, lo, hi float64, alongX bool, roofs [][4]float64) [][3]floa
 // weather is continuous snowfall: a crossing grid of see-through (additive) sheets over the whole outdoor area,
 // so snow is everywhere instead of in sprite patches. Each sheet carries SCROLLSNOW with its u axis pointing
 // straight down and is a func_conveyor (no push, not solid, no clip hull): the engine scrolls a scroll* texture
-// towards +u at the conveyor's speed (texels a second, times the texture scale), so the flakes fall without ever
+// towards +u at the conveyor's speed (confirmed in the game) (texels a second, times the texture scale), so the flakes fall without ever
 // looping back. The two directions fall at slightly different speeds, which keeps the crossing sheets from
 // moving in lockstep.
 func (g *gen) weather() {

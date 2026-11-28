@@ -30,5 +30,4 @@ name starts with `scroll` on a `func_conveyor`:
 - The renderer animates `+N` textures and scrolls conveyor scroll textures. To check motion, render the same view
   at two times; screenshots alone won't show it.
 
-Check the direction in the game once. The engine's sign convention isn't verified here. If it goes the wrong
-way, flip u.
+The direction is confirmed in the game: with u = (0, 0, -1) and a positive speed, Prairie Loop's snow falls.
