@@ -31,10 +31,12 @@ import (
 
 // Frame size, rate and field of view of every walkthrough; audio is 22050 Hz mono.
 const (
-	FPS, Width, Height = 30, 854, 480
-	FOV                = 80.0
-	SampleRate         = 22050
-	chunkFrames        = 220
+	FPS         = 30
+	Width       = 854
+	Height      = 480
+	FOV         = 80.0
+	SampleRate  = 22050
+	chunkFrames = 220
 )
 
 // titleY is where a title sits: 18% down the frame, rounded down like the Python scripts.
