@@ -1,6 +1,7 @@
 // Command video renders BattleAxe's walkthrough: fight night from the red corner's locker room, down the walkout
-// tunnel and the flaming runway into the cage, then up an aisle through the crowd, along the concourse, up the
-// balcony stairs to the upper deck, and a high shot over the octagon.
+// tunnel and the flaming runway into the cage (the walkout button pressed on the way out, the cage locked once
+// inside), then up an aisle through the crowd, along the concourse, up the balcony stairs to the upper deck, and a
+// high shot over the octagon. The events are in events.go.
 //
 //	go run ./maps/battleaxecombatleague/video check     # camera never inside solid
 //	go run ./maps/battleaxecombatleague/video render    # build/battleaxecombatleague/video/chunk_*.mp4
@@ -10,13 +11,11 @@
 package main
 
 import (
-	"errors"
 	"math"
 	"math/rand/v2"
-	"strconv"
+	"path/filepath"
 
 	"halflifemaps/tools/mapkit"
-	"halflifemaps/tools/renderer"
 	"halflifemaps/tools/video"
 )
 
@@ -34,7 +33,7 @@ var path = video.Path{
 }
 
 var captions = []video.Cap{
-	{T0: 0.6, Hold: 3.2, Msg: "BATTLEAXE COMBAT LEAGUE"},
+	{T0: 0.3, Hold: 1.5, Msg: "BATTLEAXE COMBAT LEAGUE"},
 	{T0: 7.0, Hold: 2.4, Msg: "The walkout"},
 	{T0: 13.0, Hold: 2.4, Msg: "The cage"},
 	{T0: 24.5, Hold: 2.4, Msg: "Through the crowd"},
@@ -44,7 +43,7 @@ var captions = []video.Cap{
 
 // audio is a synthesised arena: crowd roar that swells and cheers, muffled in the locker room and the walkout
 // tunnel, a pulse of bass from the PA, and big cheers at the cage, in the crowd and on the upper deck.
-func audio(string) ([]float64, error) {
+func audio(valve string) ([]float64, error) {
 	dur := path.End()
 	n := int(dur * video.SampleRate)
 	r := rand.New(rand.NewPCG(9, 0)) //nolint:gosec // a fixed seed, for the same soundtrack every time
@@ -79,33 +78,47 @@ func audio(string) ([]float64, error) {
 		m := inTunnel.At(t)
 		mix[i] = roar[i]*(1-m) + muffled[i]*2.5*m + bass*(0.4+0.6*m)
 	}
+	if err := addEvents(mix, valve); err != nil {
+		return nil, err
+	}
 	return video.Finish(mix), nil
 }
 
-var errNoJumbotron = errors.New("no jumbotron (func_rotating) in the map")
-
-// spinning is the titled still world plus the jumbotron turning at its own speed, as it does in the game.
-func spinning(r *renderer.Renderer) (video.Scene, error) {
-	sc, err := video.Titled(path.End(), captions...)(r)
+// addEvents mixes in the map's own event sounds, as the game plays them: the walkout roar (played everywhere,
+// fading in over 1 s and out over 2 s) and the three-strike cage bell. Each is scaled against the mix it plays
+// over (the roar 1.5x its loudness, the bell about level with it), so they stand out whatever the arena's level.
+func addEvents(mix []float64, valve string) error {
+	snd := filepath.Join(valve, "sound", "bacl")
+	roar, err := video.ReadWAV(filepath.Join(snd, "roar.wav"))
 	if err != nil {
-		return sc, err
+		return err
 	}
-	for mi, kv := range r.MInfo {
-		if kv["targetname"] != "jumbotron" {
-			continue
-		}
-		speed, err := strconv.ParseFloat(kv["speed"], 64)
-		if err != nil {
-			return sc, err
-		}
-		sc.Dyn = func(t float64) map[int]renderer.Transform {
-			a := speed * t * math.Pi / 180
-			c, s := math.Cos(a), math.Sin(a)
-			return map[int]renderer.Transform{mi: {R: [3][3]float64{{c, -s, 0}, {s, c, 0}, {0, 0, 1}}, T: r.MOrigin[mi]}}
-		}
-		return sc, nil
+	bell, err := video.ReadWAV(filepath.Join(snd, "bell.wav"))
+	if err != nil {
+		return err
 	}
-	return sc, errNoJumbotron
+	rg := 1.5 * rms(mix, tPress, tPress+roarTime+2) / rms(roar, 0, float64(len(roar))/video.SampleRate)
+	bg := 1.0 * rms(mix, tLock, tLock+bellTime) / rms(bell, 0, bellTime)
+	for i := range mix {
+		t := float64(i) / video.SampleRate
+		if g := video.Fade(t, tPress, roarTime-1, 1, 2); g > 0 {
+			mix[i] += roar[int((t-tPress)*video.SampleRate)%len(roar)] * g * rg
+		}
+		if d := t - tLock; d >= 0 && d < bellTime {
+			mix[i] += bell[int(d*video.SampleRate)%len(bell)] * bg
+		}
+	}
+	return nil
+}
+
+// rms is the loudness of x between seconds t0 and t1.
+func rms(x []float64, t0, t1 float64) float64 {
+	i0, i1 := int(t0*video.SampleRate), min(len(x), int(t1*video.SampleRate))
+	s := 0.0
+	for _, v := range x[i0:i1] {
+		s += v * v
+	}
+	return math.Sqrt(s/float64(max(1, i1-i0))) + 1e-9
 }
 
 func main() {
@@ -113,7 +126,7 @@ func main() {
 		Map:      "battleaxecombatleague",
 		Duration: path.End(),
 		Camera:   func(t float64) (eye, target mapkit.V3) { return path.At(t) },
-		Setup:    spinning,
+		Setup:    events,
 		Audio:    audio,
 	})
 }

@@ -33,7 +33,7 @@ The playable zip lands in `build/battleaxecombatleague/battleaxecombatleague.zip
 
 <a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/battleaxecombatleague_walkthrough.mp4"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/stadium.jpg" alt="BattleAxe walkthrough video" width="100%"></a>
 
-▶ **[Watch the walkthrough](https://github.com/hachibu/ai-half-life-maps/releases/latest/download/battleaxecombatleague_walkthrough.mp4)** (51 s): the red corner's walkout, the cage, up an aisle through the crowd, the balcony stairs and the upper deck. CI renders it with every
+▶ **[Watch the walkthrough](https://github.com/hachibu/ai-half-life-maps/releases/latest/download/battleaxecombatleague_walkthrough.mp4)** (51 s): the red corner presses WALKOUT and walks the flaming runway, the cage gets locked behind them, then up an aisle through the crowd, the balcony stairs and the upper deck. CI renders it with every
 release, Discord size (`make video MAP=battleaxecombatleague` makes it locally).
 
 <!-- screenshots:start -->
