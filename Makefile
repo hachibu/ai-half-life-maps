@@ -3,6 +3,7 @@
 #   make build MAP=x LIGHT=quick VIS=fast   a much faster draft compile while iterating locally
 #   make lint                      golangci-lint: gofumpt, go vet, staticcheck, errcheck, unused (tools/.golangci.yml)
 #   make test  MAP=prairieloop     structure/limits, placements, wiring, walk routes
+#   make unit                      Go unit tests (go test): the helpers that must match the old generator's output
 #   make views MAP=prairieloop     preview images  -> build/prairieloop/previews/
 #   make video MAP=prairieloop     walkthrough mp4 + Discord-size copy (maps with video/main.go)
 #   make all                       build + test every map
@@ -15,7 +16,7 @@ MAPS    := $(filter-out _template,$(notdir $(wildcard maps/*)))
 BD       = build/$(MAP)
 TIMEOUT ?= 1800
 
-.PHONY: tools sdhlt lint build test views video all check-map readme
+.PHONY: tools sdhlt lint unit build test views video all check-map readme
 
 check-map:
 	@test -n "$(MAP)" || (echo "usage: make <target> MAP=<one of: $(MAPS)>"; exit 2)
@@ -109,6 +110,11 @@ all:
 readme: $(CI)
 	$(CI) readme $(if $(V),--version $(V))
 	$(CI) lessons
+
+# Go unit tests: seconds, no map build needed. mapkit's number and vector helpers are checked against values
+# taken from Python and numpy, the reference the generated .map text has to keep matching.
+unit:
+	go test $(GO_PKGS)
 
 # golangci-lint (config: tools/.golangci.yml) covers gofumpt (a stricter gofmt), go vet, staticcheck, errcheck, unused and ineffassign.
 # Go's ./... skips directories starting with _, so the template map is listed on its own.

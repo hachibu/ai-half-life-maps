@@ -46,6 +46,7 @@ make build MAP=prairieloop LIGHT=quick VIS=fast   # a quick draft compile while 
 make test  MAP=prairieloop               # limits, placements, wiring, walk routes (Go)
 make views MAP=prairieloop               # preview images
 make video MAP=prairieloop               # walkthrough video (maps that have one; needs ffmpeg)
+make unit                                # Go unit tests
 make lint                                # golangci-lint on the Go code
 make readme V=<previews commit>          # refresh the README screenshot sections (and their image version)
 make all                                 # every map
