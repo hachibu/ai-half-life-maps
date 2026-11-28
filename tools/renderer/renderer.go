@@ -58,6 +58,8 @@ type Transform struct {
 var Identity = [3][3]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}
 
 type sprite struct {
+	name   string // targetname ("" for none)
+	on     bool   // drawn: starts as the game starts it; SetSprite switches named ones
 	origin [3]float64
 	scale  float64
 	frames []sprFrame
@@ -123,7 +125,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 	}
 	sprCache := map[string][]sprFrame{}
 	for _, e := range m.Entities {
-		if shownSprite(e) {
+		if e.Get("classname") == "env_sprite" && e.Get("model") != "" {
 			path := filepath.Join(assetRoot, e.Get("model"))
 			if _, err := os.Stat(path); err != nil {
 				continue
@@ -136,7 +138,10 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 				sprCache[path] = fr
 			}
 			o := vec3(e.Get("origin"))
-			r.sprite = append(r.sprite, sprite{o, numOr(e, "scale", 1), sprCache[path], numOr(e, "renderamt", 255) / 255, numOr(e, "framerate", 10)})
+			r.sprite = append(r.sprite, sprite{
+				e.Get("targetname"), startsOn(e), o, numOr(e, "scale", 1), sprCache[path],
+				numOr(e, "renderamt", 255) / 255, numOr(e, "framerate", 10),
+			})
 		}
 		if mi, ok := modelIndex(e.Get("model")); ok && e.Get("rendermode") == "5" && mi < len(m.Models) {
 			md := m.Models[mi]
@@ -271,13 +276,19 @@ func modelIndex(s string) (int, bool) {
 	return n, err == nil
 }
 
-// shownSprite is whether e is an env_sprite that shows when the map starts. A named one without "Start on"
-// (spawnflags 1) starts off in the game until something triggers it, so it isn't drawn.
-func shownSprite(e bspfile.Entity) bool {
-	if e.Get("classname") != "env_sprite" || e.Get("model") == "" {
-		return false
-	}
+// startsOn is whether env_sprite e shows when the map starts. A named one without "Start on" (spawnflags 1)
+// starts off in the game until something triggers it.
+func startsOn(e bspfile.Entity) bool {
 	return !e.Has("targetname") || int(numOr(e, "spawnflags", 0))&1 != 0
+}
+
+// SetSprite switches every env_sprite named name on or off, as triggering it in the game would (videos use it).
+func (r *Renderer) SetSprite(name string, on bool) {
+	for i := range r.sprite {
+		if r.sprite[i].name == name {
+			r.sprite[i].on = on
+		}
+	}
 }
 
 func numOr(e bspfile.Entity, k string, def float64) float64 {
@@ -563,6 +574,9 @@ func (r *Renderer) drawSprites(t float64, eye, fwd, right, up [3]float64, f floa
 	W, H := width, height
 	hw, hh := float64(W)/2, float64(H)/2
 	for _, s := range r.sprite {
+		if !s.on {
+			continue
+		}
 		fr := s.frames[pyMod(int(t*s.rate), len(s.frames))]
 		rel := sub(s.origin, eye)
 		czs := dot(rel, fwd)
