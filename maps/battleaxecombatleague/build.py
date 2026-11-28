@@ -399,7 +399,7 @@ for x in range(-2100, 2101, 600):
     for y in range(-2100, 2101, 600):
         if abs(x) < 400 and abs(y) < 400: continue
         W.append(box(x + 280 - 80, y + 300 - 10, SKYTOP - 8, x + 280 + 80, y + 300 + 10, SKYTOP, "METAL", bottom="LAMP"))
-        light(cx - 200 * sx, cy - 200 * sy, 1240, (255, 250, 235), 4200)
+        light(x + 280, y + 300, 1240, (255, 250, 235), 4200)   # under its own lamp (was all 60 at one spot)
 
 # ------------------------------------------------------------------ floor: press row, broadcast desk, camera crane, floor seats
 for seg in (0, 3, 4, 5, 7):
