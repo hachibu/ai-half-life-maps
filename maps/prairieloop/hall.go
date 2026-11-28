@@ -501,28 +501,44 @@ func snowSpans(fixed, lo, hi float64, alongX bool, roofs [][4]float64) [][3]floa
 	return out
 }
 
-// weather is continuous snowfall: a crossing grid of see-through (additive) animated sheets over the whole outdoor
-// area, so snow is everywhere instead of in sprite patches. Sheets are func_illusionary: no collision, no effect
-// on the BSP.
+// weather is continuous snowfall: a crossing grid of see-through (additive) sheets over the whole outdoor area,
+// so snow is everywhere instead of in sprite patches. Each sheet carries SCROLLSNOW with its u axis pointing
+// straight down and is a func_conveyor (no push, not solid, no clip hull): the engine scrolls a scroll* texture
+// towards +u at the conveyor's speed (texels a second, times the texture scale), so the flakes fall without ever
+// looping back. The two directions fall at slightly different speeds, which keeps the crossing sheets from
+// moving in lockstep.
 func (g *gen) weather() {
 	var roofs [][4]float64
 	for _, h := range layout.Houses {
 		roofs = append(roofs, layout.Footprint(h))
 	}
 	roofs = append(roofs, layout.Garages...)
-	tex := mapkit.T("+0SNOWFALL").WithScale(4, 4)
+	// Only a sheet's two broad faces point the texture down; its thin top, bottom and ends keep the usual axes
+	// (u = down would lie along their normals, which compilers reject).
+	plain := mapkit.T(texScrollsnow).WithScale(snowScale, snowScale)
+	down := mapkit.V3{0, 0, -1}
+	alongY := plain.WithAxes(down, mapkit.V3{0, 1, 0})
+	alongX := plain.WithAxes(down, mapkit.V3{1, 0, 0})
+	var xSheets, ySheets []string
 	for x := xw + snowGap/2; x < xe; x += snowGap {
 		for _, s := range snowSpans(x, ys, yn, false, roofs) {
-			g.snow = append(g.snow, g.BoxT(x-1, s[0], s[2], x+1, s[1], snowTop, tex))
+			xSheets = append(xSheets, g.BoxT(x-1, s[0], s[2], x+1, s[1], snowTop, plain, mapkit.Sides{E: alongY, W: alongY}))
 		}
 	}
 	for y := ys + snowGap/2; y < yn; y += snowGap {
 		for _, s := range snowSpans(y, xw, xe, true, roofs) {
-			g.snow = append(g.snow, g.BoxT(s[0], y-1, s[2], s[1], y+1, snowTop, tex))
+			ySheets = append(ySheets, g.BoxT(s[0], y-1, s[2], s[1], y+1, snowTop, plain, mapkit.Sides{N: alongX, S: alongX}))
 		}
 	}
-	for _, part := range mapkit.Chunks(g.snow, 512) { // falling-snow sheets, in chunks so each has a small bbox
-		g.bent("func_illusionary", part, "rendermode", 5, "renderamt", 200)
+	for _, set := range []struct {
+		sheets []string
+		speed  int
+	}{{xSheets, snowFallX}, {ySheets, snowFallY}} {
+		g.snow = append(g.snow, set.sheets...)
+		for _, part := range mapkit.Chunks(set.sheets, 512) { // in chunks so each has a small bbox
+			g.bent("func_conveyor", part, "speed", set.speed, "spawnflags", 3, "zhlt_noclip", 1,
+				"rendermode", 5, "renderamt", 200)
+		}
 	}
 	for _, b := range [][3]float64{{-2850, 0, 7}, {-2650, -160, 9}, {-2950, 200, 11}, {-2500, 120, 8}} {
 		g.point("env_sprite", b[0], b[1], 380, "model", "sprites/prairie_burst.spr", "rendermode", 5, "renderamt", 210,

@@ -493,47 +493,35 @@ func marqueeFrame(k int) tx.Draw {
 	}
 }
 
-// snowfallFrame is one frame of the continuous snowfall sheet (additive: black = clear). Each flake falls 1 px
-// (4 units at scale 4) per frame and fades in and out over its own 10-frame life, phases staggered, so the
-// 10-frame loop (1 s in game) has no visible restart.
-func snowfallFrame(k int) tx.Draw {
-	return func() *paint.Canvas {
-		const n, frames, s = 110, 10, 128
-		r := seeded(21)
-		x0, y0, ph, drift, peak := make([]float64, n), make([]float64, n), make([]int, n), make([]float64, n), make([]float64, n)
-		for i := range n {
-			x0[i] = r.Float64() * s
-		}
-		for i := range n {
-			y0[i] = r.Float64() * s
-		}
-		for i := range n {
-			ph[i] = r.IntN(frames)
-		}
-		for i := range n {
-			drift[i] = []float64{0, 0.3, 0.5}[r.IntN(3)]
-		}
-		for i := range n {
-			peak[i] = 120 + r.Float64()*90
-		}
-		a := paint.NewField(s, s)
-		put := func(x, y int, v float64) { a.V[y*s+x] = max(a.V[y*s+x], v) }
-		for i := range n {
-			age := mapkit.PyMod(k-ph[i], frames)
-			b := peak[i] * math.Sin(math.Pi*(float64(age)+0.5)/frames)
-			x := mapkit.PyMod(int(x0[i]+drift[i]*float64(age)), s)
-			y := mapkit.PyMod(int(y0[i]+float64(age)), s)
-			put(x, y, b)
+// scrollsnow is the falling-snow sheet (additive: black = clear). It is a scroll texture on a func_conveyor,
+// pointed so the engine slides it straight down without end; the image's x axis is the fall direction (the face's
+// u axis points down). Flakes are soft dots, a few stretched along x into short streaks, and wrap at the edges
+// so the tile repeats seamlessly.
+func scrollsnow() *paint.Canvas {
+	const n, s = 110, 128
+	r := seeded(21)
+	a := paint.NewField(s, s)
+	put := func(x, y int, v float64) {
+		i := mapkit.PyMod(y, s)*s + mapkit.PyMod(x, s)
+		a.V[i] = max(a.V[i], v)
+	}
+	for range n {
+		x, y := r.IntN(s), r.IntN(s)
+		b := 120 + r.Float64()*120
+		streak := []int{0, 0, 1, 2}[r.IntN(4)] // most flakes are dots, some are short motion streaks
+		for k := 0; k <= streak; k++ {
+			v := b * (1 - 0.3*float64(k))
+			put(x-k, y, v)
 			for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
-				put(mapkit.PyMod(x+d[0], s), mapkit.PyMod(y+d[1], s), b*0.15)
+				put(x-k+d[0], y+d[1], v*0.15)
 			}
 		}
-		out := paint.NewArr(s, s)
-		for i, v := range a.V {
-			out.P[3*i], out.P[3*i+1], out.P[3*i+2] = v*0.92, v*0.95, v
-		}
-		return out.Canvas()
 	}
+	out := paint.NewArr(s, s)
+	for i, v := range a.V {
+		out.P[3*i], out.P[3*i+1], out.P[3*i+2] = v*0.92, v*0.95, v
+	}
+	return out.Canvas()
 }
 
 // textureList is every texture in the map's WAD, in order.
@@ -631,9 +619,7 @@ func textureList() []mapkit.Texture {
 	for k := range 10 {
 		add("+"+strconv.Itoa(k)+"MARQUEE", marqueeFrame(k))
 	}
-	for k := range 10 {
-		add("+"+strconv.Itoa(k)+"SNOWFALL", snowfallFrame(k))
-	}
+	add(texScrollsnow, scrollsnow)
 	return t
 }
 

@@ -138,6 +138,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 
 - Name the sky texture lowercase `sky`, or the game crashes ([details](docs/lessons/2026-11-20-sky-texture-must-be-lowercase.md))
 - Register every frame of an animated texture; it plays at 10 frames per second ([details](docs/lessons/2026-11-25-animated-textures-need-every-frame.md))
+- Make falling snow or rain a scroll texture on a func_conveyor, not a looping +0 animation ([details](docs/lessons/2026-11-28-falling-particles-scroll-not-animate.md))
 
 **Entities**
 
