@@ -36,6 +36,9 @@ const (
 	sdoorX1        = -500.0         //
 	tableH         = hf + 30        // LAN pod desks
 	snowGap        = 256            // snowfall sheet spacing
+	snowScale      = 4.0            // SCROLLSNOW texture scale: a 128-px tile is 512 units
+	snowFallX      = 28             // fall speed of the sheets at fixed x, texels/s (x snowScale = 112 units/s)
+	snowFallY      = 34             // and at fixed y (136 units/s)
 	snowTop        = 800.0          //
 	snowBot        = -16.0          //
 	srvX0, srvY0   = -700.0, -560.0 // server room

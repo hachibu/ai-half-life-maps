@@ -1,7 +1,7 @@
 // Package renderer is the software preview renderer for compiled BSPs (Go port of the old Python renderer, same
-// pixels): textures, baked lightmaps, skybox, additive brushes, animated sprites and moving brush entities
-// (rotating fans, sliding doors via Dyn). It approximates the game (no texture filtering); it's for previews
-// and videos.
+// pixels): textures, baked lightmaps, skybox, additive brushes, animated sprites, moving brush entities (rotating
+// fans, sliding doors via Dyn), and, added since the port, animated (+0..+9) and scrolling (scroll* on
+// func_conveyor) textures. It approximates the game (no texture filtering); it's for previews and videos.
 //
 // Floating point follows numpy's operation order exactly (see dot/dotM below), so images match the Python
 // renderer pixel for pixel.
@@ -81,6 +81,11 @@ type Renderer struct {
 	sky    map[string]image3
 	sprite []sprite
 	add    map[int]float64
+	// anim maps an animated texture (+0NAME .. +9NAME) to its frames in order; scroll maps a face of a scroll*
+	// texture on a func_conveyor to its scroll speed in texels a second (the pattern moves towards +u).
+	anim   map[int][]int
+	scroll map[int]float64
+	now    float64 // the time of the frame being drawn
 	// MInfo maps a brush model index to its entity's keys; MOrigin to the model's origin (entities with one).
 	MInfo   map[int]map[string]string
 	MOrigin map[int][3]float64
@@ -104,7 +109,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
+	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, anim: animFrames(m.Textures), scroll: scrollFaces(m), MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
 	skyname := ""
 	if len(m.Entities) > 0 {
 		skyname = m.Entities[0].Get("skyname")
@@ -200,6 +205,63 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 	return r, nil
 }
 
+// faceTex is the texture a face shows at the current time (an animated texture's current frame) and its scroll
+// offset along s (a scroll* texture slides towards +u; its lightmap stays put).
+func (r *Renderer) faceTex(fi, mip int) (*bspfile.Texture, float64) {
+	if frames, ok := r.anim[mip]; ok {
+		mip = frames[int(r.now*10)%len(frames)]
+	}
+	return &r.M.Textures[mip], -r.now * r.scroll[fi]
+}
+
+// conveyorSpeed is a func_conveyor's speed the way the game sets it: 100 when unset or 0, and stored to 1/16 of a
+// unit (its rendercolor carries the speed to the client as a 16ths count).
+func conveyorSpeed(e bspfile.Entity) float64 {
+	v := numOr(e, "speed", 0)
+	if v == 0 {
+		v = 100
+	}
+	return math.Trunc(v*16) / 16
+}
+
+// scrollFaces maps each scroll* face of a func_conveyor to its conveyor's speed (texels a second).
+func scrollFaces(m *bspfile.BSP) map[int]float64 {
+	out := map[int]float64{}
+	for _, e := range m.Entities {
+		mi, ok := modelIndex(e.Get("model"))
+		if !ok || e.Get("classname") != "func_conveyor" || mi >= len(m.Models) {
+			continue
+		}
+		md := m.Models[mi]
+		for fi := int(md.FirstFace); fi < int(md.FirstFace+md.NumFaces); fi++ {
+			if name := m.Textures[m.TexInfo[m.Faces[fi].TexInfo].Miptex].Name; strings.HasPrefix(strings.ToLower(name), "scroll") {
+				out[fi] = conveyorSpeed(e)
+			}
+		}
+	}
+	return out
+}
+
+// animFrames groups the animated textures (+0NAME .. +9NAME) by name: each frame's index maps to the frames in
+// order, as the engine cycles them at 10 a second.
+func animFrames(texs []bspfile.Texture) map[int][]int {
+	groups := map[string][]int{}
+	for i, t := range texs {
+		if len(t.Name) > 2 && t.Name[0] == '+' && t.Name[1] >= '0' && t.Name[1] <= '9' {
+			key := strings.ToLower(t.Name[2:])
+			groups[key] = append(groups[key], i)
+		}
+	}
+	out := map[int][]int{}
+	for _, g := range groups {
+		slices.SortFunc(g, func(a, b int) int { return int(texs[a].Name[1]) - int(texs[b].Name[1]) })
+		for _, i := range g {
+			out[i] = g
+		}
+	}
+	return out
+}
+
 func modelIndex(s string) (int, bool) {
 	rest, ok := strings.CutPrefix(s, "*")
 	if !ok {
@@ -249,6 +311,7 @@ func (r *Renderer) Solid(p [3]float64) bool { return r.M.Solid(p) }
 func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, fov float64, dyn map[int]Transform) []byte {
 	W, H := width, height
 	m := r.M
+	r.now = t
 	F := len(m.Faces)
 	nw := slices.Clone(r.n)
 	dw := slices.Clone(r.d)
@@ -390,7 +453,7 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 		return
 	}
 	ti := m.TexInfo[m.Faces[fi].TexInfo]
-	tex := &m.Textures[ti.Miptex]
+	tex, soff := r.faceTex(fi, int(ti.Miptex))
 	isSky := tex.Name == "sky"
 	cutout := strings.HasPrefix(tex.Name, "{") // GoldSrc: palette index 255 of a {texture is transparent
 	amt, additive := r.add[fi]
@@ -439,7 +502,7 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 			}
 			s := dotM(pl, sv) + float64(ti.S[3])
 			tq := dotM(pl, tv) + float64(ti.T[3])
-			col, hole := shade(tex, lm, s, tq, cutout)
+			col, hole := shade(tex, lm, s, tq, soff, cutout)
 			if hole {
 				continue // a hole in a see-through ({name) texture: whatever is behind shows instead
 			}
@@ -622,10 +685,11 @@ func readSPR(path string) ([]sprFrame, error) {
 	return frames, nil
 }
 
-// shade is a face's colour at texture coordinates (s, t): the texel lit by the lightmap. hole reports a
-// transparent texel of a see-through ({name) texture, where whatever is behind should show instead.
-func shade(tex *bspfile.Texture, lm *lightmap, s, t float64, cutout bool) (col [3]float64, hole bool) {
-	si, tj := pyMod(int(s), tex.W), pyMod(int(t), tex.H)
+// shade is a face's colour at texture coordinates (s, t): the texel lit by the lightmap. soff shifts only the
+// texture lookup along s (a scrolling texture). hole reports a transparent texel of a see-through ({name)
+// texture, where whatever is behind should show instead.
+func shade(tex *bspfile.Texture, lm *lightmap, s, t, soff float64, cutout bool) (col [3]float64, hole bool) {
+	si, tj := pyMod(int(s+soff), tex.W), pyMod(int(t), tex.H)
 	pi := tex.Pixels[tj*tex.W+si]
 	if cutout && pi == 255 {
 		return col, true

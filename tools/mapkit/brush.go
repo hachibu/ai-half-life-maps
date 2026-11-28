@@ -12,6 +12,8 @@ type Tex struct {
 	Name                       string
 	SU, SV, OU, OV             float64
 	hasSU, hasSV, hasOU, hasOV bool
+	u, v                       V3 // texture axes, when set with WithAxes
+	hasAxes                    bool
 }
 
 // T is a plain texture by name.
@@ -34,6 +36,10 @@ func (t Tex) WithOU(v float64) Tex { t.OU, t.hasOU = v, true; return t }
 
 // WithOV sets the vertical offset.
 func (t Tex) WithOV(v float64) Tex { t.OV, t.hasOV = v, true; return t }
+
+// WithAxes sets the texture axes instead of deriving them from the face (see Axes). A scroll* texture moves
+// towards +u, so this is how a scrolling texture is pointed.
+func (t Tex) WithAxes(u, v V3) Tex { t.u, t.v, t.hasAxes = u, v, true; return t }
 
 // Face is one brush plane: points p with N·p = D are on it, N points out of the brush.
 type Face struct {
@@ -80,6 +86,9 @@ func (m *Maker) FaceLine(n V3, d float64, t Tex) string {
 	p1 := n.Mul(d)
 	p0, p2 := p1.Add(e1.Mul(256)), p1.Add(e2.Mul(256))
 	u, v := Axes(n)
+	if t.hasAxes {
+		u, v = t.u, t.v
+	}
 	sc, ok := m.Scale[t.Name]
 	if !ok {
 		sc = 1
