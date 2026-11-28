@@ -1,7 +1,7 @@
 ---
 title: Build stairs with 8-unit risers (16 at most) and 72+ units of headroom; add a route for every new walkable area
 area: geometry
-tags: [prairieloop, casaroble]
+tags: [prairieloop]
 source: prairieloop history
 ---
 

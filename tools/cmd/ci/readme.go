@@ -2,8 +2,8 @@ package main
 
 // The screenshot sections of the READMEs, generated so no one hand-maintains a list of maps.
 //
-// Main README: the block between <!-- maps:start --> and <!-- maps:end --> gets a featured screenshot and a
-// table of every map (from maps/*/map.toml: title, description, `hero` view, `featured = true` with an optional `banner` view for the top shot, and `gallery`,
+// Main README: the block between <!-- maps:start --> and <!-- maps:end --> gets a table of every map (from
+// maps/*/map.toml: title, description, `hero` view, and `gallery`,
 // a comma-separated list of extra views to show small; default the first three after the hero), with links to
 // its walkthrough video (maps with a video/ program) and its playable zip in the latest release.
 // Map READMEs: the block between <!-- screenshots:start --> and <!-- screenshots:end --> (appended if missing)
@@ -37,8 +37,7 @@ var reImgVersion = regexp.MustCompile(`/previews/main/[^"?]+\.jpg\?v=([\w.-]+)`)
 
 type mapMeta struct {
 	dir, title, description, hero string
-	banner                        string
-	featured, video               bool
+	video                         bool
 	views, gallery                []string
 }
 
@@ -126,18 +125,14 @@ func loadMaps(root string) ([]mapMeta, error) {
 		}
 		m := mapMeta{
 			dir: name, title: kv["title"], description: kv["description"], hero: kv["hero"],
-			featured: kv["featured"] == "true", views: vs,
+			views: vs,
 		}
 		if m.hero == "" && len(vs) > 0 {
 			m.hero = vs[0]
 		}
 		m.gallery = galleryViews(kv["gallery"], m.hero, vs)
 		m.video = exists(filepath.Join(d, "video"))
-		m.banner = kv["banner"]
-		if m.banner == "" {
-			m.banner = m.hero
-		}
-		for _, v := range append([]string{m.hero, m.banner}, m.gallery...) {
+		for _, v := range append([]string{m.hero}, m.gallery...) {
 			if !slices.Contains(vs, v) {
 				return nil, fmt.Errorf("%w: %s in maps/%s/map.toml", errNoView, v, name)
 			}
@@ -218,23 +213,7 @@ func mapRow(repo, version string, m mapMeta) []string {
 }
 
 func mainBlock(repo, version string, ms []mapMeta) string {
-	var lines []string
-	feat := -1
-	for i, m := range ms {
-		if m.featured {
-			feat = i
-			break
-		}
-	}
-	if feat < 0 && len(ms) > 0 {
-		feat = 0
-	}
-	if feat >= 0 {
-		f := ms[feat]
-		lines = append(lines, fmt.Sprintf(`<a href="maps/%s/"><img src="%s" alt="%s" width="100%%"></a>`,
-			f.dir, imgURL(repo, f.dir, f.banner, version), html.EscapeString(f.title)), "")
-	}
-	lines = append(lines, "<table>")
+	lines := []string{"<table>"}
 	for _, m := range ms {
 		lines = append(lines, mapRow(repo, version, m)...)
 	}

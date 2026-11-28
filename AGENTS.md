@@ -17,7 +17,7 @@ or gates to satisfy, only the checks in CI.
 3. **Branch `claude/<topic>`, one change per PR.** Never push to `main`. Rebase on the latest `main` first.
 4. **Adding, renaming or removing a map or a view? Run `make readme`** (CI fails if you forget). It updates the
    main README's maps table and the map's screenshot grid. In map.toml, `hero` picks the map's big shot in the
-   table, `gallery` (comma-separated views) its three small ones, and `banner` the top shot when `featured = true`.
+   table and `gallery` (comma-separated views) its three small ones.
    To make browsers show new README screenshots after a release, run `make readme V=<commit>` with the
    `previews` commit that stored them (`git log -1 --format=%h origin/previews -- main`) and open a PR.
 5. **Fill every section of the PR template.** Run `make build test views MAP=<map>` before pushing and look at
@@ -126,7 +126,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 
 - Put decoration players never touch in a func_illusionary (battleaxecombatleague; [details](docs/lessons/2026-11-21-decoration-is-noclip.md))
 - Place items relative to the geometry they sit on, and re-run `make test` after moving geometry (battleaxecombatleague; [details](docs/lessons/2026-11-22-items-move-with-geometry.md))
-- Build stairs with 8-unit risers (16 at most) and 72+ units of headroom; add a route for every new walkable area (prairieloop, casaroble; [details](docs/lessons/2026-11-22-routes-step-height-and-headroom.md))
+- Build stairs with 8-unit risers (16 at most) and 72+ units of headroom; add a route for every new walkable area (prairieloop; [details](docs/lessons/2026-11-22-routes-step-height-and-headroom.md))
 - Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail (battleaxecombatleague, prairieloop; [details](docs/lessons/2026-11-26-full-vis-needs-func-detail.md))
 - Keep overhead decoration 72+ units above every walkable floor (battleaxecombatleague; [details](docs/lessons/2026-11-26-overhead-decoration-headroom.md))
 
