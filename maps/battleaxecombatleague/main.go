@@ -21,8 +21,10 @@ func main() {
 	mapkit.Main(mapkit.Program{Name: name, Generate: generate, Routes: routes, Views: views})
 }
 
-var scale = map[string]float64{texArenafloor: 4, texStands: 2, texSeats: 4, texStadwall: 4, texConcrete: 2, texCrowdtop: 4,
-	texCeiltile: 2, texRoof: 4, texTruss: 4, texRedstrip: 4, texBluestrip: 4}
+var scale = map[string]float64{
+	texArenafloor: 4, texStands: 2, texSeats: 4, texStadwall: 4, texConcrete: 2, texCrowdtop: 4,
+	texCeiltile: 2, texRoof: 4, texTruss: 4, texRedstrip: 4, texBluestrip: 4,
+}
 
 // ------------------------------------------------------------------ octagon geometry
 
@@ -150,8 +152,10 @@ func (g *gen) prism(poly []mapkit.V2, z0, z1 float64, side sideFn, top, bottom m
 	if z1 <= z0 || area2(poly) <= 1 {
 		panic(fmt.Sprintf("bad prism %v %v..%v", poly, z0, z1))
 	}
-	faces := []mapkit.Face{{N: mapkit.V3{0, 0, 1}, D: z1, Tex: orT(top, mapkit.T(texStands))},
-		{N: mapkit.V3{0, 0, -1}, D: -z0 + 0, Tex: orT(bottom, mapkit.T(texStands))}}
+	faces := []mapkit.Face{
+		{N: mapkit.V3{0, 0, 1}, D: z1, Tex: orT(top, mapkit.T(texStands))},
+		{N: mapkit.V3{0, 0, -1}, D: -z0 + 0, Tex: orT(bottom, mapkit.T(texStands))},
+	}
 	for i := range poly {
 		a, b := poly[i], poly[(i+1)%len(poly)]
 		e := b.Sub(a)

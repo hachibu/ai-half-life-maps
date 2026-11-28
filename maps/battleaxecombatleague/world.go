@@ -373,12 +373,15 @@ func (g *gen) rig() {
 		g.bent("func_illusionary", part, "rendermode", 5, "renderamt", 28)
 	}
 	g.light(0, 0, tz-60, [3]int{255, 255, 255}, 700)
-	g.w = append(g.w, g.box(-128, -128, jz0, 128, 128, jz1, texMetal, mapkit.Sides{N: g.Fit(texJumbo2, -128, 128, jz0, jz1),
-		S: g.Fit(texJumbo1, -128, 128, jz0, jz1), E: g.Fit(texJumbo1, -128, 128, jz0, jz1), W: g.Fit(texJumbo2, -128, 128, jz0, jz1)}))
+	g.w = append(g.w, g.box(-128, -128, jz0, 128, 128, jz1, texMetal, mapkit.Sides{
+		N: g.Fit(texJumbo2, -128, 128, jz0, jz1),
+		S: g.Fit(texJumbo1, -128, 128, jz0, jz1), E: g.Fit(texJumbo1, -128, 128, jz0, jz1), W: g.Fit(texJumbo2, -128, 128, jz0, jz1),
+	}))
 	g.w = append(g.w, g.box(-136, -136, jz0-24, 136, 136, jz0, texMetal, mapkit.Sides{
 		Bottom: g.Fit(texAxelogo, -136, 136, -136, 136).WithSV(272.0 / 64).WithOV(136 / (272.0 / 64)),
 		N:      ribbonSpec(texRibbon1, 1.0625, 0.75, jz0/0.75), S: ribbonSpec(texRibbon2, 1.0625, 0.75, jz0/0.75),
-		E: ribbonSpec(texRibbon3, 1.0625, 0.75, jz0/0.75), W: ribbonSpec(texRibbon1, 1.0625, 0.75, jz0/0.75)}))
+		E: ribbonSpec(texRibbon3, 1.0625, 0.75, jz0/0.75), W: ribbonSpec(texRibbon1, 1.0625, 0.75, jz0/0.75),
+	}))
 	corners := []float64{-1, 1}
 	for _, sx := range corners {
 		for _, sy := range corners {
@@ -494,10 +497,14 @@ func (g *gen) pyroAndLights() {
 // ------------------------------------------------------------------ weapons + spawns (spawns ONLY in the locker rooms)
 
 func (g *gen) weaponsAndSpawns() {
-	weapons := []string{"weapon_shotgun", "weapon_9mmAR", "weapon_357", "weapon_crossbow", "weapon_rpg", "weapon_gauss",
-		"weapon_egon", "weapon_hornetgun", "weapon_handgrenade", "weapon_satchel", "weapon_snark", "weapon_tripmine"}
-	ammo := []string{"ammo_buckshot", "ammo_9mmAR", "ammo_357", "ammo_crossbow", "ammo_rpgclip", "ammo_gaussclip",
-		"ammo_ARgrenades", "item_battery", "item_healthkit"}
+	weapons := []string{
+		"weapon_shotgun", "weapon_9mmAR", "weapon_357", "weapon_crossbow", "weapon_rpg", "weapon_gauss",
+		"weapon_egon", "weapon_hornetgun", "weapon_handgrenade", "weapon_satchel", "weapon_snark", "weapon_tripmine",
+	}
+	ammo := []string{
+		"ammo_buckshot", "ammo_9mmAR", "ammo_357", "ammo_crossbow", "ammo_rpgclip", "ammo_gaussclip",
+		"ammo_ARgrenades", "item_battery", "item_healthkit",
+	}
 	wi := 0
 	for _, ring := range []struct {
 		r float64
@@ -535,8 +542,20 @@ func (g *gen) weaponsAndSpawns() {
 	for _, x := range []float64{-40, 40} {
 		g.items = append(g.items, item{"item_battery", x, 1100, 10}) // in the blue tunnel
 	}
-	for _, s := range [][3]float64{{-200, -1830, rz0}, {-60, -1830, rz0}, {80, -1830, rz0}, {200, -1830, rz0}, {-120, -1870, rz0},
-		{120, -1870, rz0}, {-180, 1560, 0}, {-60, 1560, 0}, {60, 1560, 0}, {180, 1560, 0}, {-120, 1720, 0}, {120, 1720, 0}} {
+	for _, s := range [][3]float64{
+		{-200, -1830, rz0},
+		{-60, -1830, rz0},
+		{80, -1830, rz0},
+		{200, -1830, rz0},
+		{-120, -1870, rz0},
+		{120, -1870, rz0},
+		{-180, 1560, 0},
+		{-60, 1560, 0},
+		{60, 1560, 0},
+		{180, 1560, 0},
+		{-120, 1720, 0},
+		{120, 1720, 0},
+	} {
 		face := 270
 		if s[1] < 0 {
 			face = 90

@@ -31,9 +31,12 @@ var path = video.Path{
 }
 
 var captions = []video.Cap{
-	{T0: 0.6, Hold: 3.2, Msg: "BATTLEAXE COMBAT LEAGUE"}, {T0: 7.0, Hold: 2.4, Msg: "The walkout"},
-	{T0: 13.0, Hold: 2.4, Msg: "The cage"}, {T0: 24.5, Hold: 2.4, Msg: "Through the crowd"},
-	{T0: 33.5, Hold: 2.4, Msg: "Balcony stairs"}, {T0: 43.5, Hold: 2.6, Msg: "Upper deck"},
+	{T0: 0.6, Hold: 3.2, Msg: "BATTLEAXE COMBAT LEAGUE"},
+	{T0: 7.0, Hold: 2.4, Msg: "The walkout"},
+	{T0: 13.0, Hold: 2.4, Msg: "The cage"},
+	{T0: 24.5, Hold: 2.4, Msg: "Through the crowd"},
+	{T0: 33.5, Hold: 2.4, Msg: "Balcony stairs"},
+	{T0: 43.5, Hold: 2.6, Msg: "Upper deck"},
 }
 
 // audio is a synthesised arena: crowd roar that swells and cheers, muffled in the locker room and the walkout

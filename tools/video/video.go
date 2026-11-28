@@ -11,6 +11,7 @@
 package video
 
 import (
+	"context"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -187,10 +188,12 @@ func (f Film) renderChunk(p paths, ci, f0, f1 int, out string) error {
 		}
 	}
 	tmp := out[:len(out)-4] + ".part.mp4"
-	args := []string{"-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+	args := []string{
+		"-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
 		"-s", fmt.Sprintf("%dx%d", Width, Height), "-r", strconv.Itoa(FPS), "-i", "-", "-c:v", "libx264", "-crf", "19",
-		"-preset", "veryfast", "-pix_fmt", "yuv420p", tmp}
-	cmd := exec.Command("ffmpeg", args...) //nolint:gosec // a fixed program with this package's own arguments
+		"-preset", "veryfast", "-pix_fmt", "yuv420p", tmp,
+	}
+	cmd := exec.CommandContext(context.Background(), "ffmpeg", args...) //nolint:gosec // a fixed program with this package's own arguments
 	cmd.Stderr = os.Stderr
 	in, err := cmd.StdinPipe()
 	if err != nil {

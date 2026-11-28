@@ -34,8 +34,10 @@ func (a V3) Unit() V3 { return a.Div(a.Norm()) }
 
 // Cross is numpy.cross.
 func (a V3) Cross(b V3) V3 {
-	return V3{float64(a[1]*b[2]) - float64(a[2]*b[1]), float64(a[2]*b[0]) - float64(a[0]*b[2]),
-		float64(a[0]*b[1]) - float64(a[1]*b[0])}
+	return V3{
+		float64(a[1]*b[2]) - float64(a[2]*b[1]), float64(a[2]*b[0]) - float64(a[0]*b[2]),
+		float64(a[0]*b[1]) - float64(a[1]*b[0]),
+	}
 }
 
 // V2 is a 2-D vector (plan view).

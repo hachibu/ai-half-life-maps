@@ -12,6 +12,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -59,7 +60,7 @@ func readToml(path string) (map[string]string, error) {
 
 // mapViewNames asks the map's own program (go run ./maps/<map> views) for its view names, in order.
 func mapViewNames(root, name string) ([]string, error) {
-	cmd := exec.Command("go", "run", "./maps/"+name, "views") //nolint:gosec // a map directory from maps/
+	cmd := exec.CommandContext(context.Background(), "go", "run", "./maps/"+name, "views") //nolint:gosec // a map directory from maps/
 	cmd.Dir = root
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
@@ -98,8 +99,10 @@ func loadMaps(root string) ([]mapMeta, error) {
 		if err != nil {
 			return nil, err
 		}
-		m := mapMeta{dir: name, title: kv["title"], description: kv["description"], hero: kv["hero"],
-			featured: kv["featured"] == "true", views: vs}
+		m := mapMeta{
+			dir: name, title: kv["title"], description: kv["description"], hero: kv["hero"],
+			featured: kv["featured"] == "true", views: vs,
+		}
 		if m.hero == "" && len(vs) > 0 {
 			m.hero = vs[0]
 		}
@@ -112,7 +115,7 @@ func ghRepo(root string) string {
 	if r := os.Getenv("GITHUB_REPOSITORY"); r != "" {
 		return r
 	}
-	cmd := exec.Command("git", "remote", "get-url", "origin")
+	cmd := exec.CommandContext(context.Background(), "git", "remote", "get-url", "origin")
 	cmd.Dir = root
 	b, _ := cmd.Output()
 	u := strings.TrimSuffix(strings.TrimRight(strings.TrimSpace(string(b)), "/"), ".git")
@@ -170,9 +173,11 @@ func mainBlock(repo, version string, ms []mapMeta) string {
 }
 
 func mapBlock(repo, version string, m mapMeta) string {
-	lines := []string{"## Screenshots", "",
+	lines := []string{
+		"## Screenshots", "",
 		"Rendered by CI from `main` after every release.", "",
-		"| | |", "|---|---|"}
+		"| | |", "|---|---|",
+	}
 	for i := 0; i < len(m.views); i += 2 {
 		var cells []string
 		for _, v := range m.views[i:min(i+2, len(m.views))] {

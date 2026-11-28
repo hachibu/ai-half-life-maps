@@ -32,9 +32,12 @@ var path = video.Path{
 }
 
 var captions = []video.Cap{
-	{T0: 0.6, Hold: 3.2, Msg: "CASA ROBLE"}, {T0: 10.8, Hold: 2.6, Msg: "Living room"},
-	{T0: 16.5, Hold: 2.6, Msg: "Kitchen"}, {T0: 24.0, Hold: 2.4, Msg: "Primary bedroom"},
-	{T0: 31.3, Hold: 2.6, Msg: "Deck under the oaks"}, {T0: 39.6, Hold: 2.4, Msg: "Garage office"},
+	{T0: 0.6, Hold: 3.2, Msg: "CASA ROBLE"},
+	{T0: 10.8, Hold: 2.6, Msg: "Living room"},
+	{T0: 16.5, Hold: 2.6, Msg: "Kitchen"},
+	{T0: 24.0, Hold: 2.4, Msg: "Primary bedroom"},
+	{T0: 31.3, Hold: 2.6, Msg: "Deck under the oaks"},
+	{T0: 39.6, Hold: 2.4, Msg: "Garage office"},
 }
 
 // Interior boxes (x0, y0, x1, y1): quieter breeze inside, the fire crackles near the hearth.

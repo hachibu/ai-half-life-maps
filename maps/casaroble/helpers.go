@@ -102,8 +102,13 @@ func less(p, q gap) bool {
 // touch it). clamp (x0, y0, x1, y1) keeps it inside the zone.
 func canopy(ctx *mapkit.Ctx, cx, cy float64, tex string, clamp [4]float64) {
 	var parts []string
-	for _, c := range [][5]float64{{0, 0, 176, 224, 304}, {-56, 40, 120, 304, 352}, {64, -48, 112, 296, 344},
-		{-96, -88, 88, 208, 256}, {104, 96, 80, 216, 264}} {
+	for _, c := range [][5]float64{
+		{0, 0, 176, 224, 304},
+		{-56, 40, 120, 304, 352},
+		{64, -48, 112, 296, 344},
+		{-96, -88, 88, 208, 256},
+		{104, 96, 80, 216, 264},
+	} {
 		x0, y0 := max(cx+c[0]-c[2], clamp[0]), max(cy+c[1]-c[2], clamp[1])
 		x1, y1 := min(cx+c[0]+c[2], clamp[2]), min(cy+c[1]+c[2], clamp[3])
 		if x1 > x0 && y1 > y0 {
