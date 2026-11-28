@@ -409,9 +409,7 @@ func (g *gen) rig() {
 				continue
 			}
 			g.w = append(g.w, g.box(x+280-80, y+300-10, skyTop-8, x+280+80, y+300+10, skyTop, texMetal, mapkit.Sides{Bottom: tt(texLamp)}))
-			// Every roof lamp's light sits at one spot near the north-east tower (1700, 1700): the original script
-			// placed it with the tower loop's last corner. Kept as is, so the port doesn't change the lighting.
-			g.light(tw-200, tw-200, 1240, [3]int{255, 250, 235}, 4200)
+			g.light(x+280, y+300, 1240, [3]int{255, 250, 235}, 4200) // under its own lamp
 		}
 	}
 }
