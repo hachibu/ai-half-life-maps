@@ -203,6 +203,7 @@ func generate(out string) error {
 		g.bent("func_illusionary", part)
 	}
 	g.pyroAndLights()
+	g.interactive()
 	g.weaponsAndSpawns()
 	return g.write(out)
 }
@@ -225,7 +226,7 @@ func (g *gen) write(out string) error {
 		return err
 	}
 	valve := filepath.Join(out, "valve")
-	for _, sub := range []string{"gfx/env", "sprites"} {
+	for _, sub := range []string{"gfx/env", "sprites", "sound/" + soundDir} {
 		if err := os.MkdirAll(filepath.Join(valve, sub), 0o750); err != nil {
 			return err
 		}
@@ -236,6 +237,12 @@ func (g *gen) write(out string) error {
 		bytes[i] = mapkit.ToBytes(f)
 	}
 	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", name+"_fire.spr"), 64, 128, bytes, mapkit.FirePalette(), 128); err != nil {
+		return err
+	}
+	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", name+"_bfire.spr"), 64, 128, bytes, bluePalette(), 128); err != nil {
+		return err
+	}
+	if err := makeSounds(valve); err != nil {
 		return err
 	}
 	fmt.Println("world brushes", len(structural), "detail", len(detail), "brush ents", len(g.bents), "items", len(g.items),

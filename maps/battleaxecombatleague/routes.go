@@ -46,6 +46,9 @@ func views() []mapkit.View {
 		v("redroom", 0, -1800, 100, 0, -2000, 90), v("bluetunnel", 0, 800, 60, 0, 1700, 60),
 		v("blueroom", 0, 1520, 70, 0, 1812, 90), v("stairs", 1300, 1700, 420, 1500, 1300, 500),
 		v("jumbotron", 500, -500, 200, 0, 0, 760),
-		v("aisleSteps", 720, -60, 44, 900, 0, 30), v("balconyStairs", 1890, 830, 440, 1632, 1208, 560),
-	} // 8-unit stairs
+		v("aisleSteps", 720, -60, 44, 900, 0, 30), v("balconyStairs", 1890, 830, 440, 1632, 1208, 560), // 8-unit stairs
+		// interactive: the walkout buttons, the cage-lock button, a cage gate (resting open) and the blue pyro
+		v("redButton", -40, -1880, 90, 104, -1732, 76), v("blueButton", 60, 1640, 70, -104, 1476, 52),
+		v("lockButton", 250, 250, 90, 330, 330, 30), v("cageGate", 110, 410, 120, 0, 296, 70),
+	}
 }
