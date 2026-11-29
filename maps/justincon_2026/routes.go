@@ -8,7 +8,7 @@ func routes() []mapkit.Route {
 	s := func(cx, x, y float64) mapkit.V2 { return mapkit.V2{cx - x, -1056 - y} } // south-row house: local -> world
 	type conv func(cx, x, y float64) mapkit.V2
 	houseDown := func(c conv, cx float64) []mapkit.V2 {
-		return []mapkit.V2{c(cx, -20, -170), c(cx, -20, 40), c(cx, 120, 60), c(cx, 222, 168)}
+		return []mapkit.V2{c(cx, -20, -170), c(cx, -20, 40), c(cx, 120, 60), c(cx, 222, 90), c(cx, 222, 168)} // round the railing, past the fridge
 	}
 	basementOut := func(c conv, cx float64) []mapkit.V2 {
 		return []mapkit.V2{c(cx, -100, 168), c(cx, -100, -100), c(cx, 0, -150), c(cx, 0, -260)}
@@ -38,7 +38,7 @@ func routes() []mapkit.Route {
 		r("N1 basement -> ring tunnel -> S1 basement", -176, basementOut(n, cxN), p(cxN, 576, -1024, 576, -1024, -576, cxS, -576),
 			[]mapkit.V2{s(cxS, 0, -260), s(cxS, 0, -150), s(cxS, -100, -100), s(cxS, -100, 168)}),
 		r("S1 basement -> stairs up -> street", -176, []mapkit.V2{
-			s(cxS, -80, 168), s(cxS, 222, 168), s(cxS, 120, 60), s(cxS, -20, 40),
+			s(cxS, -80, 168), s(cxS, 222, 168), s(cxS, 222, 90), s(cxS, 120, 60), s(cxS, -20, 40),
 			s(cxS, -20, -170), s(cxS, 0, -240),
 		}, p(-300, -760)),
 		r("corner house N0 -> ring tunnel", -176, basementOut(n, -1152), p(-1152, 576, -1024, 576)),

@@ -406,6 +406,19 @@ func serverdoor() *paint.Canvas {
 	return im
 }
 
+// powerHint is the sign beside the server room door: how to open it.
+func powerHint() *paint.Canvas {
+	im := paint.NewCanvas(128, 128, col{25, 25, 32})
+	im.RectOutline(2, 2, 125, 125, col{230, 190, 30}, 3)
+	im.Text(64, 18, "NO POWER", col{255, 70, 70}, tx.Bold(15), "mm")
+	im.Text(64, 36, "door opens when you", col{230, 230, 230}, tx.Mono(8), "mm")
+	im.Text(64, 48, "flip all 3 BREAKERS:", col{255, 220, 90}, tx.Bold(8), "mm")
+	for i, l := range []string{"1  north garage", "   (smash the door)", "2  south loop tunnel", "3  west street pole"} {
+		im.Text(10, 66+float64(i)*14, l, col{200, 230, 255}, tx.Mono(8), "lm")
+	}
+	return im
+}
+
 func armory() *paint.Canvas {
 	im := paint.NewCanvas(64, 64, col{30, 30, 36})
 	im.Ellipse(14, 10, 50, 46, col{200, 20, 30})
@@ -571,6 +584,7 @@ func textureList() []mapkit.Texture {
 	add(texTelepad, telepad)
 	add("VENT", vent)
 	add(texServerdoor, serverdoor)
+	add(texPowerHint, powerHint)
 	add(texArmory, armory)
 	add(texChargerH, charger(true))
 	add(texChargerA, charger(false))

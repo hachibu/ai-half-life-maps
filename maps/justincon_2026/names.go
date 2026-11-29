@@ -51,6 +51,7 @@ const (
 	texCarplate     = "CARPLATE" // number plate
 	texScarf        = "SCARF"
 	texServerdoor   = "SERVERDOOR"
+	texPowerHint    = "POWERHINT"
 	texServerrack   = "SERVERRACK"
 	texSidingGray   = "SIDING_GRAY"
 	texSnow         = "SNOW"
