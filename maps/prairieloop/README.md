@@ -6,7 +6,8 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
 ## Above ground
 - Nine houses around a loop road, a long street running west into the storm, a skating rink in the park,
   and a snowman in a top hat outside the blue house.
-- Snow falls constantly and blows sideways in gusts; heavy bursts sweep the far (west) end of the street.
+- Snow falls constantly: thousands of single flakes drifting east on the wind, everywhere outdoors and never
+  indoors or under the rooftop bridges; heavy bursts sweep the far (west) end of the street.
   Wind is heard outdoors and fades into computer-fan hum underground.
 - Playable rooftops: exterior stairs (NW house, east house), a walkable snowbank (SW house), and short
   bridges that join every roof on both rows, the two garages and the east house.
@@ -36,6 +37,7 @@ Console: `map prairieloop`
 ## Layout notes for agents
 - Ground `z = 0`; basements and tunnels floor `-176`; the hall floor `-464`; roofs `144`.
 - Loop road between the park `(+-896, +-448)` and `(+-1152, +-704)`; houses at `y = +-1056`; west street to `x = -3072`.
+- Snow: `snow.go` (3-D flake models in `valve/models/prairieloop/`, made by `mapkit.Snowfall`).
 - `routes.go` lists every route that must stay walkable; `views.go` the preview shots. The street plan
   (houses, garages) is in `layout/`, shared with the walkthrough video in `video/`.
 
@@ -70,4 +72,5 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/serverroom.jpg?v=b1bc7e3" alt="serverroom" width="400"><br>`serverroom` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/farend.jpg?v=b1bc7e3" alt="farend" width="400"><br>`farend` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/basementStairs.jpg?v=b1bc7e3" alt="basementStairs" width="400"><br>`basementStairs` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/hallStairs.jpg?v=b1bc7e3" alt="hallStairs" width="400"><br>`hallStairs` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/stageSteps.jpg?v=b1bc7e3" alt="stageSteps" width="400"><br>`stageSteps` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/roofStairs.jpg?v=b1bc7e3" alt="roofStairs" width="400"><br>`roofStairs` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/snowfall.jpg?v=b1bc7e3" alt="snowfall" width="400"><br>`snowfall` |  |
 <!-- screenshots:end -->

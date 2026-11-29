@@ -141,12 +141,12 @@ CI's checks name what's wrong, and they've been right every time so far.
 
 - Name the sky texture lowercase `sky`, or the game crashes ([details](docs/lessons/2026-11-20-sky-texture-must-be-lowercase.md))
 - Register every frame of an animated texture; it plays at 10 frames per second ([details](docs/lessons/2026-11-25-animated-textures-need-every-frame.md))
-- Make falling snow or rain a scroll texture on a func_conveyor, not a looping +0 animation ([details](docs/lessons/2026-11-28-falling-particles-scroll-not-animate.md))
+- Make anything that flows one way (rain sheets, a waterfall, a river) a scroll texture on a func_conveyor, not a looping +0 animation ([details](docs/lessons/2026-11-28-falling-particles-scroll-not-animate.md))
 
 **Entities**
 
-- Use additive func_illusionary sheets for weather everywhere; sprites only for local effects (prairieloop; [details](docs/lessons/2026-11-24-snow-sprites-make-patches.md))
 - Design vertical trigger_push launch pads for players dropping or jumping in (prairieloop; [details](docs/lessons/2026-11-25-trigger-push-needs-a-jump.md))
+- Make snow 3-D flakes (mapkit.Snowfall models on env_sprites); every flake column must end inside solid (prairieloop; [details](docs/lessons/2026-11-29-snow-is-3d-flake-models.md))
 
 **Content**
 

@@ -1,5 +1,5 @@
 ---
-title: Make falling snow or rain a scroll texture on a func_conveyor, not a looping +0 animation
+title: Make anything that flows one way (rain sheets, a waterfall, a river) a scroll texture on a func_conveyor, not a looping +0 animation
 area: textures
 source: Prairie Loop's snow didn't move (the human noticed)
 ---
@@ -18,8 +18,8 @@ started within one second. At snow speeds that is a few dozen units: motion too 
 
 ## Rule
 
-For anything that should keep moving one way (falling snow or rain, a waterfall, a river), use a texture whose
-name starts with `scroll` on a `func_conveyor`:
+For a surface that should keep moving one way (a waterfall, a river, a sheet of rain), use a texture whose name
+starts with `scroll` on a `func_conveyor`. (Snow is now 3-D flakes instead: see the snowfall lesson.)
 
 - Point the motion with the face's u axis, using `Tex.WithAxes`: the engine slides a scroll texture towards +u.
   Set it only on the faces you see. On a face whose normal lies along u, the texture is undefined and compilers

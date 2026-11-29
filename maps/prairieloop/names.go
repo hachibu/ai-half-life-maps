@@ -45,9 +45,8 @@ const (
 	texServerrack   = "SERVERRACK"
 	texSidingGray   = "SIDING_GRAY"
 	texSnow         = "SNOW"
-	texScrollsnow   = "SCROLLSNOW" // falling snow: scrolls downward on func_conveyor sheets
-	texSnowroad     = "SNOWROAD"   // tyre ruts along y (east and west sides of the loop)
-	texSnowroadX    = "SNOWROADX"  // tyre ruts along x (north and south sides, west street)
+	texSnowroad     = "SNOWROAD"  // tyre ruts along y (east and west sides of the loop)
+	texSnowroadX    = "SNOWROADX" // tyre ruts along x (north and south sides, west street)
 	texStageback    = "STAGEBACK"
 	texStep         = "STEP"
 	texStripCoral   = "STRIP_CORAL"

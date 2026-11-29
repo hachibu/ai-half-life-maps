@@ -17,5 +17,7 @@ func views() []mapkit.View {
 		// 8-unit stairs
 		v("basementStairs", -534, 1224, -120, -184, 1224, -30), v("hallStairs", -690, 360, -390, -792, 40, -190),
 		v("stageSteps", 0, -60, -415, 0, -280, -455), v("roofStairs", -1620, 820, 100, -1440, 1110, 50),
+		// snowfall against the sky and the north row, from the park
+		v("snowfall", -300, 250, 40, 300, 900, 260),
 	}
 }

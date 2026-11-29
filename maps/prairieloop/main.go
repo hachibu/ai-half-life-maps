@@ -35,12 +35,6 @@ const (
 	sdoorX0        = -620.0         // server room door
 	sdoorX1        = -500.0         //
 	tableH         = hf + 30        // LAN pod desks
-	snowGap        = 256            // snowfall sheet spacing
-	snowScale      = 4.0            // SCROLLSNOW texture scale: a 128-px tile is 512 units
-	snowFallX      = 28             // fall speed of the sheets at fixed x, texels/s (x snowScale = 112 units/s)
-	snowFallY      = 34             // and at fixed y (136 units/s)
-	snowTop        = 800.0          //
-	snowBot        = -16.0          //
 	srvX0, srvY0   = -700.0, -560.0 // server room
 	srvX1, srvY1   = -420.0, -384.0 //
 	srvZ0, srvZ1   = hf, -336.0     //
@@ -69,12 +63,13 @@ type item struct {
 // gen collects the map as it's built: world brushes, decoration (func_illusionary), entities, pickups, spawns.
 type gen struct {
 	*mapkit.Maker
-	w, decor, glass, snow []string
-	ents, bents           []string
-	items, spawns         []item
-	earthN                int
-	weaponN               int    // round-robin over the weapon/ammo lists
-	handleSlots           [2]int // CRT handle screens placed per side (west, east)
+	w, decor, glass []string
+	snowModels      []mapkit.SnowModel
+	ents, bents     []string
+	items, spawns   []item
+	earthN          int
+	weaponN         int    // round-robin over the weapon/ammo lists
+	handleSlots     [2]int // CRT handle screens placed per side (west, east)
 }
 
 func (g *gen) point(cls string, x, y, z float64, kv ...any) {
@@ -168,7 +163,9 @@ func generate(out string) error {
 	g.tunnelDressing()
 	g.hall()
 	g.restoreThePower()
-	g.weather()
+	if err := g.weather(); err != nil {
+		return err
+	}
 	g.weaponsAndSpawns()
 	return g.write(out)
 }
@@ -197,7 +194,7 @@ func (g *gen) write(out string) error {
 	}
 	// generated assets in the game's valve/ layout (sky, sprites, sounds)
 	valve := filepath.Join(out, "valve")
-	for _, sub := range []string{"gfx/env", "sprites", "sound/justincon"} {
+	for _, sub := range []string{"gfx/env", "sprites", "sound/justincon", snowDir} {
 		if err := os.MkdirAll(filepath.Join(valve, sub), 0o750); err != nil {
 			return err
 		}
@@ -214,7 +211,10 @@ func (g *gen) write(out string) error {
 	if err := makeSounds(filepath.Join(valve, "sound", "justincon")); err != nil {
 		return err
 	}
-	fmt.Printf("world brushes %d (detail %d, earth %d)  decor %d  brush ents %d  items %d  spawns %d  snow sheets %d  point ents %d\n",
-		len(structural), len(detail), g.earthN, len(g.decor), len(g.bents), len(g.items), len(g.spawns), len(g.snow), len(g.ents))
+	if err := g.writeSnow(valve); err != nil {
+		return err
+	}
+	fmt.Printf("world brushes %d (detail %d, earth %d)  decor %d  brush ents %d  items %d  spawns %d  snow models %d  point ents %d\n",
+		len(structural), len(detail), g.earthN, len(g.decor), len(g.bents), len(g.items), len(g.spawns), len(g.snowModels), len(g.ents))
 	return nil
 }
