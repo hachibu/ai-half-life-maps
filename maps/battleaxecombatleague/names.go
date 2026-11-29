@@ -18,6 +18,7 @@ const (
 	texCornerR    = "CORNER_R"
 	texCouch      = "COUCH"
 	texCrowdtop   = "CROWDTOP"
+	texHouselamp  = "HOUSELAMP" // roof house-light fixtures, switched off for the fight
 	texJumbo1     = "JUMBO1"
 	texJumbo2     = "JUMBO2"
 	texLamp       = "LAMP"

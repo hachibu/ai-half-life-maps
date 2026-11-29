@@ -135,6 +135,12 @@ func (g *gen) light(x, y, z float64, rgb [3]int, i int) {
 	g.point("light", x, y, z, "_light", fmt.Sprintf("%d %d %d %d", rgb[0], rgb[1], rgb[2], i))
 }
 
+// spot is a spotlight pointing straight down: full brightness inside cone degrees, fading out to cone2.
+func (g *gen) spot(x, y, z float64, rgb [3]int, i int, cone, cone2 float64) {
+	g.point("light_spot", x, y, z, "_light", fmt.Sprintf("%d %d %d %d", rgb[0], rgb[1], rgb[2], i),
+		"pitch", -90, "angles", "0 0 0", "_cone", cone, "_cone2", cone2)
+}
+
 func (g *gen) bent(cls string, brushes []string, kv ...any) {
 	g.bents = append(g.bents, mapkit.BrushEntity(cls, brushes, kv...))
 }
