@@ -2,7 +2,7 @@ module halflifemaps
 
 go 1.25
 
-require github.com/Auburn/FastNoiseLite v1.1.1
+require github.com/Auburn/FastNoiseLite v1.1.2-0.20260621193559-785f37a9ad76
 
 require (
 	github.com/chewxy/math32 v1.11.2 // indirect
