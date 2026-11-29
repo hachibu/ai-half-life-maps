@@ -23,5 +23,7 @@ func views() []mapkit.View {
 		v("streetCorner", -1100, -150, 64, -960, 700, 0), v("lanDesk", -480, 236, -400, -480, 186, -432),
 		// house and car exteriors up close: a parked car, and a house corner's eaves, trim and windows
 		v("parkedCar", -330, 560, 64, -480, 650, 40), v("houseCorner", -720, 690, 64, -600, 860, 120),
+		// the whole street from the east end: about 4900 units, past the game's default 4096 draw distance
+		v("longStreet", 1800, 0, 300, -3000, 0, 100),
 	}
 }
