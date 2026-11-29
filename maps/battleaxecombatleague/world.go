@@ -173,6 +173,10 @@ func (g *gen) upperDeck() {
 		if seg%2 == 1 { // balcony slab (overhang part) with a stair hole
 			g.w = append(g.w, g.prismT(rq(b0, conc1, seg, 0, holeT0), und, balZ, wall, conc, none),
 				g.prismT(rq(b0, conc1, seg, st1+0.01, 1), und, balZ, wall, conc, none))
+			for _, k := range []float64{0.2, 0.55, 0.9} { // low step lights: the house is dark during the fight
+				q := onoct(2008, seg, st0+(st1-st0)*k)
+				g.light(q[0], q[1], concZ+240*k+56, [3]int{255, 196, 140}, 130)
+			}
 			for j := range 30 {
 				t0 := st0 + (st1-st0)*float64(j)/30
 				t1 := st0 + (st1-st0)*float64(j+1)/30
@@ -353,7 +357,7 @@ func (g *gen) rig() {
 				continue
 			}
 			g.w = append(g.w, g.box(x-12, y-12, tz-16, x+12, y+12, tz, texMetal, mapkit.Sides{Bottom: tt(texLamp)}))
-			g.light(x*0.8, y*0.8, tz-40, [3]int{255, 248, 235}, 420)
+			g.spot(x*0.8, y*0.8, tz-40, [3]int{255, 248, 235}, 900, 22, 35) // a hard pool on the cage
 			tx, ty := x*0.35, y*0.35
 			var pts []mapkit.V3
 			for _, dx := range []float64{-10, 10} {
@@ -372,7 +376,7 @@ func (g *gen) rig() {
 	for _, part := range mapkit.Chunks(beams, 256) {
 		g.bent("func_illusionary", part, "rendermode", 5, "renderamt", 28)
 	}
-	g.light(0, 0, tz-60, [3]int{255, 255, 255}, 700)
+	g.spot(0, 0, tz-60, [3]int{255, 255, 255}, 1200, 30, 45)
 	// the screen between jz0 and jz1 turns: jumbotron() in interactive.go
 	g.w = append(g.w, g.box(-136, -136, jz0-24, 136, 136, jz0, texMetal, mapkit.Sides{
 		Bottom: g.Fit(texAxelogo, -136, 136, -136, 136).WithSV(272.0 / 64).WithOV(136 / (272.0 / 64)),
@@ -408,8 +412,8 @@ func (g *gen) rig() {
 			if math.Abs(x) < 400 && math.Abs(y) < 400 {
 				continue
 			}
-			g.w = append(g.w, g.box(x+280-80, y+300-10, skyTop-8, x+280+80, y+300+10, skyTop, texMetal, mapkit.Sides{Bottom: tt(texLamp)}))
-			g.light(x+280, y+300, 1240, [3]int{255, 250, 235}, 4200) // under its own lamp
+			// house lights down for the fight: the fixtures stay, dark
+			g.w = append(g.w, g.box(x+280-80, y+300-10, skyTop-8, x+280+80, y+300+10, skyTop, texMetal, mapkit.Sides{Bottom: tt(texHouselamp)}))
 		}
 	}
 }
@@ -479,9 +483,10 @@ func (g *gen) pyroAndLights() {
 	g.light(0, 960, 180, [3]int{80, 120, 255}, 350)
 	for seg := range 8 {
 		p := onoct(1400, seg, 0.5)
-		g.light(p[0], p[1], 1000, [3]int{240, 240, 255}, 1100)
+		// the crowd sits in a low blue wash; the LED ribbons, screens and suites do the rest
+		g.light(p[0], p[1], 1000, [3]int{70, 90, 180}, 320)
 		p = onoct(2350, seg, 0.5)
-		g.light(p[0], p[1], 1150, [3]int{240, 240, 255}, 900)
+		g.light(p[0], p[1], 1150, [3]int{70, 90, 180}, 280)
 		if seg != 6 {
 			p = onoct(1950, seg, 0.7)
 			g.light(p[0], p[1], und-30, [3]int{255, 230, 200}, 160)

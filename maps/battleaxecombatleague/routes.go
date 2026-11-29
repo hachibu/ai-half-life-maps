@@ -44,12 +44,23 @@ func views() []mapkit.View {
 		v("cage", 420, -330, 120, 0, 0, 60), v("stadium", 0, -820, 140, 0, 900, 420),
 		v("upperdeck", 1500, 1500, 820, -200, -200, 100), v("walkout", 0, -1150, 80, 0, -1716, 200),
 		v("redroom", 0, -1800, 100, 0, -2000, 90), v("bluetunnel", 0, 800, 60, 0, 1700, 60),
-		v("blueroom", 0, 1520, 70, 0, 1812, 90), v("stairs", 1300, 1700, 420, 1500, 1300, 500),
+		v("blueroom", 0, 1520, 70, 0, 1812, 90), stairsView(),
 		v("jumbotron", 500, -500, 200, 0, 0, 760),
 		v("aisleSteps", 720, -60, 44, 900, 0, 30), v("balconyStairs", 1890, 830, 440, 1632, 1208, 560), // 8-unit stairs
 		// interactive: the walkout buttons, the cage-lock button, a cage gate (resting open) and the blue pyro
 		v("redButton", -40, -1880, 90, 104, -1732, 76), v("blueButton", 60, 1640, 70, -104, 1476, 52),
 		v("arenaFloor", 560, -160, 64, 300, 120, 0), // eye height: the floor around the cage, the cage apron and padding
 		v("lockButton", 250, 250, 90, 330, 330, 30), v("cageGate", 110, 410, 120, 0, 296, 70),
+	}
+}
+
+// stairsView looks down the concourse stairs in corner 1 from the balcony at eye height (balconyStairs looks up
+// them). It's computed from the octagon so it stays on the stairs if the stadium changes: a hand-typed camera
+// ended up inside the stadium wall.
+func stairsView() mapkit.View {
+	eye, tg := onoct(2010, 1, 0.36), onoct(2008, 1, 0.1)
+	return mapkit.View{
+		Name: "stairs", Eye: mapkit.V3{mapkit.Round(eye[0]), mapkit.Round(eye[1]), balZ + 64},
+		Target: mapkit.V3{mapkit.Round(tg[0]), mapkit.Round(tg[1]), concZ + 20},
 	}
 }

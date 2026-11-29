@@ -525,6 +525,7 @@ func textureList() []mapkit.Texture {
 	add(texRedstrip, tx.Solid(16, 16, col{255, 45, 55}))
 	add(texBluestrip, tx.Solid(16, 16, col{60, 130, 255}))
 	add(texRoof, roof)
+	add(texHouselamp, houseLamp)
 	add(texTruss, truss)
 	add(texSuites, suites)
 	add("{CAGEFENCE", fence)

@@ -104,3 +104,13 @@ func vinyl(key string, n, panel int) tx.Draw {
 		})
 	}
 }
+
+// houseLamp is a roof house-light fixture switched off: a dark housing with dim grey lenses.
+func houseLamp() *paint.Canvas {
+	return tx.Paint(32, 32, func(x, y int) paint.Col {
+		if x%8 > 1 && y > 4 && y < 28 {
+			return col{48, 50, 56}
+		}
+		return col{22, 23, 26}
+	})
+}
