@@ -4,6 +4,7 @@
 //	mapcheck placements  MAP.bsp            spawns stand clear and grounded; pickups out of solid
 //	mapcheck wiring      MAP.bsp            every target / multi_manager key names an existing targetname
 //	mapcheck routes      MAP.bsp ROUTES.json   walk routes ([[name, floor_z, [[x, y], ...]], ...])
+//	mapcheck views       MAP.bsp VIEWS.json    every preview camera stands in open space
 //	mapcheck lightbudget MAP.bsp [N]        light samples per texture, biggest first (top N, default 12)
 package main
 
@@ -22,7 +23,7 @@ import (
 
 func main() {
 	if len(os.Args) < 3 {
-		fmt.Fprintln(os.Stderr, "usage: mapcheck structure|placements|wiring|lightbudget MAP.bsp | mapcheck routes MAP.bsp ROUTES.json")
+		fmt.Fprintln(os.Stderr, "usage: mapcheck structure|placements|wiring|lightbudget MAP.bsp | mapcheck routes|views MAP.bsp ROUTES.json|VIEWS.json")
 		os.Exit(2)
 	}
 	m, err := bspfile.Load(os.Args[2])
@@ -44,6 +45,12 @@ func main() {
 			os.Exit(2)
 		}
 		bad = routes(m, os.Args[3])
+	case "views":
+		if len(os.Args) < 4 {
+			fmt.Fprintln(os.Stderr, "views needs VIEWS.json")
+			os.Exit(2)
+		}
+		bad = views(m, os.Args[3])
 	case "lightbudget":
 		top := 12
 		if len(os.Args) > 3 {

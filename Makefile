@@ -2,7 +2,7 @@
 #   make build MAP=justincon     generate (go run ./maps/<name>) + compile (SDHLT: full VIS + full lighting) + package -> build/justincon/justincon.zip
 #   make build MAP=x LIGHT=quick VIS=fast   a much faster draft compile while iterating locally
 #   make lint                      golangci-lint: gofumpt, go vet, staticcheck, errcheck, unused (tools/.golangci.yml)
-#   make test  MAP=justincon     structure/limits, placements, wiring, walk routes
+#   make test  MAP=justincon     structure/limits, placements, wiring, walk routes, preview cameras
 #   make unit                      Go unit tests (go test): the helpers that must match the old generator's output
 #   make views MAP=justincon     preview images  -> build/justincon/previews/
 #   make video MAP=justincon     walkthrough mp4 + Discord-size copy (maps with video/main.go)
@@ -87,6 +87,8 @@ test: check-map $(MAPCHECK)
 	$(MAPCHECK) wiring $(BD)/$(MAP).bsp
 	@mkdir -p $(BD) && go run ./maps/$(MAP) routes > $(BD)/routes.json
 	timeout 900 $(MAPCHECK) routes $(BD)/$(MAP).bsp $(BD)/routes.json
+	@go run ./maps/$(MAP) views > $(BD)/views.json
+	$(MAPCHECK) views $(BD)/$(MAP).bsp $(BD)/views.json
 
 views: check-map $(RENDER)
 	@mkdir -p $(BD) && go run ./maps/$(MAP) views > $(BD)/views.json

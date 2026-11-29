@@ -65,7 +65,7 @@ tools/mapkit/paint/         the drawing kit textures use: float colour arrays, a
                             blur and resize (standard library only)
 tools/mapkit/textures/      shared base textures, noise helpers and the fonts
 tools/mapkit/fonts/         the only fonts textures may use (licences included)
-tools/cmd/mapcheck/         `make test`: structure (engine limits), placements, wiring, walk routes;
+tools/cmd/mapcheck/         `make test`: structure (engine limits), placements, wiring, walk routes, view cameras;
                             `mapcheck lightbudget MAP.bsp`: light samples per texture
 tools/cmd/render/           `make views` (views render concurrently)
 tools/cmd/ci/               CI helpers: package (valve/ layout, .res, zip), previews (screenshots, PR comment, visual
@@ -90,7 +90,7 @@ build/                      everything generated (git-ignored); build/bin/ holds
 ```
 # needs Go 1.24, git, cmake and a C++ compiler (for SDHLT), and ffmpeg for videos
 make build MAP=<name>                  # generate, compile (SDHLT), package -> build/<name>/<name>.zip
-make test  MAP=<name>                  # structure + limits, placements, wiring, routes
+make test  MAP=<name>                  # structure + limits, placements, wiring, routes, view cameras
 make views MAP=<name>                  # preview PNGs in build/<name>/previews/
 make video MAP=<name>                  # walkthrough mp4 + Discord-size copy (if the map has a video/ program)
 make unit                              # Go unit tests (seconds): helpers that must match the old generator's output
@@ -160,6 +160,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Measure speed-ups on GitHub's runners, not only in the sandbox (battleaxecombatleague; [details](docs/lessons/2026-11-26-measure-where-it-runs.md))
 - Check which commit a release came from before calling it wrong ([details](docs/lessons/2026-11-26-releases-follow-merge-order.md))
 - Add non-map folders under maps/<map>/ to map-check's map-change filter ([details](docs/lessons/2026-11-26-video-scripts-arent-map-changes.md))
+- Place every preview camera in open space; `make test` fails a view whose camera is inside solid ([details](docs/lessons/2026-11-29-cameras-in-open-space.md))
 
 **GitHub**
 
