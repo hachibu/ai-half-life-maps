@@ -278,9 +278,7 @@ func render(p paths) error {
 	errs := make(chan error, 2)
 	var wg sync.WaitGroup
 	for range 2 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for j := range jobs {
 				if err := renderChunk(p, j.ci, j.f0, j.f1, j.out); err != nil {
 					errs <- err
@@ -288,7 +286,7 @@ func render(p paths) error {
 				}
 				fmt.Println("done", j.out)
 			}
-		}()
+		})
 	}
 	for i, s := 0, 0; s < nfr; i, s = i+1, s+chunkFrames {
 		out := filepath.Join(p.vid, fmt.Sprintf("chunk_%02d.mp4", i))
