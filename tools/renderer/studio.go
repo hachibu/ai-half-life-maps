@@ -33,7 +33,9 @@ type Studio struct {
 type studioTri struct {
 	bone [3]int
 	v    [3][3]float64
-	col  [3]float64 // 0..255
+	n    [3][3]float64 // corner normals (model frame)
+	col  [3]float64    // 0..255, the corners' average
+	cc   [3][3]float64 // each corner's colour (solid models blend them across the triangle, as the game blends UVs)
 }
 
 type studioReader struct{ b []byte }
@@ -184,7 +186,7 @@ func (r studioReader) textures(nt, ti int) ([]func(sx, ty int) [3]float64, error
 	return out, nil
 }
 
-type studioCorner struct{ v, s, t int }
+type studioCorner struct{ v, n, s, t int }
 
 // readSubmodel reads the triangles of the submodel at mo; col gives a texel's colour for a mesh's skin.
 func (s *Studio) readSubmodel(r studioReader, mo int, col func(skin, sx, ty int) [3]float64) error {
@@ -194,6 +196,10 @@ func (s *Studio) readSubmodel(r studioReader, mo int, col func(skin, sx, ty int)
 		return fmt.Errorf("%w: vertices", errStudioShort)
 	}
 	vbone := r.b[vinfo : vinfo+nv]
+	nn, ni := r.i32(mo+92), r.i32(mo+100)
+	if nn < 0 || ni < 0 || ni+12*nn > len(r.b) {
+		return fmt.Errorf("%w: normals", errStudioShort)
+	}
 	for m := range nmesh {
 		at, skin := r.i32(meshi+20*m+4), r.i32(meshi+20*m+8)
 		for {
@@ -206,7 +212,7 @@ func (s *Studio) readSubmodel(r studioReader, mo int, col func(skin, sx, ty int)
 			n = max(n, -n)
 			cs := make([]studioCorner, n)
 			for k := range n {
-				cs[k] = studioCorner{r.i16(at), r.i16(at + 4), r.i16(at + 6)}
+				cs[k] = studioCorner{r.i16(at), r.i16(at + 2), r.i16(at + 4), r.i16(at + 6)}
 				at += 8
 			}
 			for k := 0; k+2 < n; k++ {
@@ -221,7 +227,11 @@ func (s *Studio) readSubmodel(r studioReader, mo int, col func(skin, sx, ty int)
 					}
 					i := c[j].v
 					tri.bone[j], tri.v[j] = int(vbone[i]), [3]float64{r.f32(vi + 12*i), r.f32(vi + 12*i + 4), r.f32(vi + 12*i + 8)}
+					if q := c[j].n; q >= 0 && q < nn {
+						tri.n[j] = [3]float64{r.f32(ni + 12*q), r.f32(ni + 12*q + 4), r.f32(ni + 12*q + 8)}
+					}
 					cc := col(skin, c[j].s, c[j].t)
+					tri.cc[j] = cc
 					for q := range 3 {
 						tri.col[q] += cc[q] / 3
 					}
@@ -282,8 +292,15 @@ func (s *Studio) boneMats(t, rate float64) ([][3][3]float64, [][3]float64) {
 
 // WorldTris returns the model's triangles at time t, placed at origin (no rotation), and their colours.
 func (s *Studio) WorldTris(t, rate float64, origin [3]float64) ([][3][3]float64, [][3]float64) {
+	vs, _, cols := s.worldTris(t, rate, origin)
+	return vs, cols
+}
+
+// worldTris is WorldTris with the corners' normals, turned by their bones.
+func (s *Studio) worldTris(t, rate float64, origin [3]float64) ([][3][3]float64, [][3][3]float64, [][3]float64) {
 	R, T := s.boneMats(t, rate)
 	vs := make([][3][3]float64, len(s.tris))
+	ns := make([][3][3]float64, len(s.tris))
 	cols := make([][3]float64, len(s.tris))
 	for i, tr := range s.tris {
 		for j := range 3 {
@@ -291,26 +308,93 @@ func (s *Studio) WorldTris(t, rate float64, origin [3]float64) ([][3][3]float64,
 			if b < 0 || b >= len(R) {
 				b = 0
 			}
-			v := tr.v[j]
+			v, n := tr.v[j], tr.n[j]
 			for k := range 3 {
 				vs[i][j][k] = R[b][k][0]*v[0] + R[b][k][1]*v[1] + R[b][k][2]*v[2] + T[b][k] + origin[k]
+				ns[i][j][k] = R[b][k][0]*n[0] + R[b][k][1]*n[1] + R[b][k][2]*n[2]
 			}
 		}
 		cols[i] = tr.col
 	}
-	return vs, cols
+	return vs, ns, cols
 }
 
-// drawModels draws the env_sprite studio models additively, tested against the depth buffer.
+// drawModels draws the env_sprite studio models: additive ones (rendermode 5: particles) added to the image,
+// tested against the depth buffer; solid ones (rendermode 0: props) opaque, depth-tested and depth-writing, lit
+// the way the game lights models: the light of the floor under the model, brighter where a corner faces the
+// light.
 func (r *Renderer) drawModels(t float64, eye, fwd, right, up [3]float64, f float64, width, height int, zbuf []float64, img [][3]float64) {
 	cam := camera{eye, fwd, right, up, f, width, height}
 	for _, md := range r.models {
 		if !md.on {
 			continue
 		}
+		if md.solid {
+			vs, ns, _ := md.studio.worldTris(t, md.rate, md.origin)
+			for i, tri := range vs {
+				var cc [3][3]float64
+				for j := range 3 {
+					k := modelAmbient + modelShade*math.Max(0, dot(ns[i][j], modelLightDir))
+					for q := range 3 {
+						cc[j][q] = md.studio.tris[i].cc[j][q] * md.light[q] / 128 * k
+					}
+				}
+				cam.drawSolidTri(tri, cc, zbuf, img)
+			}
+			continue
+		}
 		vs, cols := md.studio.WorldTris(t, md.rate, md.origin)
 		for i, tri := range vs {
 			cam.drawTri(tri, [3]float64{cols[i][0] * md.amt, cols[i][1] * md.amt, cols[i][2] * md.amt}, zbuf, img)
+		}
+	}
+}
+
+// The game lights a model with the light at the floor under it: part of it everywhere (ambient), the rest by how
+// much a corner faces the light. modelLightDir is the direction the light comes from (high, from one side).
+const modelAmbient, modelShade = 0.62, 0.5
+
+var modelLightDir = [3]float64{0.37, 0.25, 0.89}
+
+// drawSolidTri draws a triangle opaque, with per-pixel depth and its corners' colours blended across it.
+func (c camera) drawSolidTri(tri [3][3]float64, col [3][3]float64, zbuf []float64, img [][3]float64) {
+	hw, hh := float64(c.w)/2, float64(c.h)/2
+	var sx, sy, iz [3]float64
+	for j := range 3 {
+		rel := sub(tri[j], c.eye)
+		cz := dot(rel, c.fwd)
+		if cz < 4 {
+			return
+		}
+		sx[j], sy[j], iz[j] = hw+c.f*dot(rel, c.right)/cz, hh-c.f*dot(rel, c.up)/cz, 1/cz
+	}
+	area := (sx[1]-sx[0])*(sy[2]-sy[0]) - (sx[2]-sx[0])*(sy[1]-sy[0])
+	if area == 0 {
+		return
+	}
+	x0, x1 := max(int(math.Floor(min(sx[0], sx[1], sx[2]))), 0), min(int(math.Ceil(max(sx[0], sx[1], sx[2]))), c.w-1)
+	y0, y1 := max(int(math.Floor(min(sy[0], sy[1], sy[2]))), 0), min(int(math.Ceil(max(sy[0], sy[1], sy[2]))), c.h-1)
+	for y := y0; y <= y1; y++ {
+		for x := x0; x <= x1; x++ {
+			px, py := float64(x)+0.5, float64(y)+0.5
+			var w [3]float64
+			for j := range 3 {
+				a, b := (j+1)%3, (j+2)%3
+				w[j] = ((sx[b]-sx[a])*(py-sy[a]) - (sy[b]-sy[a])*(px-sx[a])) / area
+			}
+			if w[0] < 0 || w[1] < 0 || w[2] < 0 {
+				continue
+			}
+			inv := w[0]*iz[0] + w[1]*iz[1] + w[2]*iz[2]
+			depth := 1 / inv
+			idx := y*c.w + x
+			if !(zbuf[idx]*c.f > depth) {
+				continue
+			}
+			zbuf[idx] = depth / c.f
+			for q := range 3 {
+				img[idx][q] = (w[0]*iz[0]*col[0][q] + w[1]*iz[1]*col[1][q] + w[2]*iz[2]*col[2][q]) / inv
+			}
 		}
 	}
 }
@@ -381,4 +465,6 @@ type studioEnt struct {
 	studio *Studio
 	amt    float64
 	rate   float64
+	solid  bool       // rendermode 0 (normal): an opaque, lit prop; otherwise additive
+	light  [3]float64 // solid: the lightmap value at the floor under it (128 is full)
 }

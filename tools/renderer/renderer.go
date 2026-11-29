@@ -208,6 +208,11 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 		}
 		r.lm[i] = lm
 	}
+	for i, md := range r.models {
+		if md.solid {
+			r.models[i].light = r.lightBelow(md.origin)
+		}
+	}
 	return r, nil
 }
 
@@ -232,9 +237,10 @@ func (r *Renderer) addSprite(e bspfile.Entity, ac *assetCache) error {
 			}
 			ac.mdl[path] = st
 		}
-		r.models = append(r.models, studioEnt{
-			startsOn(e), vec3(e.Get("origin")), ac.mdl[path], numOr(e, "renderamt", 255) / 255, numOr(e, "framerate", 1),
-		})
+		o := vec3(e.Get("origin"))
+		se := studioEnt{on: startsOn(e), origin: o, studio: ac.mdl[path], amt: numOr(e, "renderamt", 255) / 255, rate: numOr(e, "framerate", 1)}
+		se.solid = numOr(e, "rendermode", 0) == 0 // lit in New, once the faces' lightmaps are loaded
+		r.models = append(r.models, se)
 		return nil
 	}
 	if _, ok := ac.spr[path]; !ok {
@@ -474,6 +480,39 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 }
 
 // inPoly is whether p (on the face's plane) is inside the convex polygon vs, whose edges are b - a.
+// lightBelow is the lightmap value of the highest floor under p (as the game lights a model from the ground under
+// it), or a dim grey if there's none.
+func (r *Renderer) lightBelow(p [3]float64) [3]float64 {
+	m := r.M
+	best, out := math.Inf(-1), [3]float64{40, 40, 40}
+	for fi, n := range r.n {
+		lm := r.lm[fi]
+		if n[2] < 0.7 || lm == nil {
+			continue
+		}
+		z := (r.d[fi] - n[0]*p[0] - n[1]*p[1]) / n[2]
+		if z > p[2]+1 || z <= best {
+			continue
+		}
+		q := [3]float64{p[0], p[1], z}
+		vs := r.lverts[fi]
+		edges := make([][3]float64, len(vs))
+		for i := range vs {
+			edges[i] = sub(vs[(i+1)%len(vs)], vs[i])
+		}
+		if !inPoly(q, vs, edges, n) {
+			continue
+		}
+		ti := m.TexInfo[m.Faces[fi].TexInfo]
+		s := q[0]*float64(ti.S[0]) + q[1]*float64(ti.S[1]) + q[2]*float64(ti.S[2]) + float64(ti.S[3])
+		t := q[0]*float64(ti.T[0]) + q[1]*float64(ti.T[1]) + q[2]*float64(ti.T[2]) + float64(ti.T[3])
+		li := min(max(int(math.Round((s-float64(lm.smin))/16)), 0), lm.w-1)
+		lj := min(max(int(math.Round((t-float64(lm.tmin))/16)), 0), lm.h-1)
+		best, out = z, lm.rgb[lj*lm.w+li]
+	}
+	return out
+}
+
 func inPoly(p [3]float64, vs, edges [][3]float64, n [3]float64) bool {
 	for i, e := range edges {
 		if !(dotM(cross(e, sub(p, vs[i])), n) <= 1e-3) {

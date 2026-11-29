@@ -10,6 +10,7 @@ const (
 	texBattleaxe    = "BATTLEAXE"
 	texBreaker      = "BREAKER"
 	texCarblue      = "CARBLUE"
+	texCarsilver    = "CARSILVER"
 	texCarglass     = "CARGLASS"
 	texCarred       = "CARRED"
 	texCeiling      = "CEILING"

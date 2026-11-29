@@ -66,6 +66,7 @@ type gen struct {
 	w, decor, glass []string
 	terrain         []string // the hills around the town: scenery behind the clip walls (func_illusionary)
 	snowModels      []mapkit.SnowModel
+	carModels       []sdfCar
 	ents, bents     []string
 	items, spawns   []item
 	earthN          int
@@ -222,6 +223,9 @@ func (g *gen) write(out string) error {
 		return err
 	}
 	if err := g.writeSnow(valve); err != nil {
+		return err
+	}
+	if err := g.writeCarModels(valve); err != nil {
 		return err
 	}
 	fmt.Printf("world brushes %d (detail %d, earth %d)  decor %d  brush ents %d  items %d  spawns %d  snow models %d  point ents %d\n",

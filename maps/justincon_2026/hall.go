@@ -129,18 +129,12 @@ func (g *gen) outdoors() {
 	for _, p := range [][2]float64{{-420, -260}, {420, 260}, {-420, 260}, {420, -260}} {
 		g.light(p[0], p[1], 160, [3]int{220, 230, 255}, 160)
 	}
-	for _, c := range []struct {
-		x, y   float64
-		paint  string
-		alongX bool
-	}{
+	g.sdfCars([]sdfCar{ // smooth studio-model sedans (sdfcars.go)
 		{-480, 650, texCarred, true},
-		{-1080, 200, "CARSILVER", false},
+		{-1080, 200, texCarsilver, false},
 		{-2000, -80, texCarblue, true},
 		{1080, -150, texCarred, false},
-	} {
-		g.car(c.x, c.y, c.paint, c.alongX)
-	}
+	})
 	g.minivan(560, -650, texCarblue, true) // a 1990s blue minivan
 	g.w = append(g.w, g.box(xw+32, yn-40, 0, xe-32, yn-32, 96, texWoodfence), g.box(xw+32, ys+32, 0, xe-32, ys+40, 96, texWoodfence),
 		g.box(xe-40, ys+40, 0, xe-32, yn-40, 96, texWoodfence),

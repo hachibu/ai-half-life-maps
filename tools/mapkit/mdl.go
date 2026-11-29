@@ -22,11 +22,12 @@ const (
 )
 
 // MDLVert is one corner of a triangle strip: the bone it rides on, its position in the model at frame 0 (bone
-// positions are relative to their frame-0 pose) and its texture coordinates in texels.
+// positions are relative to their frame-0 pose), its texture coordinates in texels and its normal.
 type MDLVert struct {
 	Bone int
 	Pos  V3
 	S, T int
+	N    V3 // the vertex normal (for the game's model lighting); zero means straight up
 }
 
 // MDLStrip is a GL triangle strip: triangle i is corners i, i+1, i+2.
@@ -359,19 +360,25 @@ func (w *mdlBuf) anim(m *StudioModel, ch []chan3) error {
 func (w *mdlBuf) part(pi int, part MDLPart, bpAt, modAt int) error {
 	idx := map[vkey]int{}
 	var verts []vkey
+	var norms []V3
 	for _, st := range part {
 		for _, v := range st {
 			k := vkey{v.Bone, [3]float32{float32(v.Pos[0]), float32(v.Pos[1]), float32(v.Pos[2])}}
 			if _, ok := idx[k]; !ok {
 				idx[k] = len(verts)
 				verts = append(verts, k)
+				n := v.N
+				if n == (V3{}) {
+					n = V3{0, 0, 1}
+				}
+				norms = append(norms, n)
 			}
 		}
 	}
 	if len(verts) > MDLMaxVerts {
 		return fmt.Errorf("%w: %d", errMDLVerts, len(verts))
 	}
-	// vertex bones, normal bones (one up-facing normal per vertex), positions, normals
+	// vertex bones, normal bones (one normal per vertex), positions, normals
 	vinfo := len(w.b)
 	for _, v := range verts {
 		w.b = append(w.b, byte(v.bone)) //nolint:gosec // check() keeps bones under 128
@@ -390,8 +397,8 @@ func (w *mdlBuf) part(pi int, part MDLPart, bpAt, modAt int) error {
 		radius = math.Max(radius, p.Norm())
 	}
 	npos := len(w.b)
-	for range verts {
-		w.v3(V3{0, 0, 1})
+	for _, n := range norms {
+		w.v3(n)
 	}
 	tris := 0
 	cmds := len(w.b)
