@@ -592,4 +592,5 @@ var emissive = []mapkit.Glow{
 	{Name: texBluestrip, Glow: 255},
 	{Name: texSuites, Glow: 105},
 	{Name: texAxelogo, Glow: 200},
+	{Name: texBtnLock, Glow: 120}, // the LOCK CAGE buttons glow so players can find them in the dark
 }
