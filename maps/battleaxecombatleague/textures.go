@@ -131,10 +131,6 @@ func panels(w, h int, c0, c1 col, cell int) tx.Draw {
 	return func() *paint.Canvas { return panelsArr(w, h, c0, c1, cell).Canvas() }
 }
 
-func noiseTex(w int, blur, k float64, c0, c1 col) tx.Draw {
-	return func() *paint.Canvas { return paint.Colorize(tx.Noise(w, w, blur).Mul(k), c0, c1).Canvas() }
-}
-
 // roof is the dark ceiling deck with a beam grid and strip-light fixtures (drawn for scale 4).
 func roof() *paint.Canvas {
 	a := paint.Colorize(tx.Noise(128, 128, 2).Mul(0.25), col{30, 32, 37}, col{42, 44, 50})
