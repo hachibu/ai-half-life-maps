@@ -28,12 +28,15 @@ func bridges() [][4]float64 {
 		[4]float64{1408, -448, 1472, -256}, [4]float64{1312, -832, 1376, -704})
 }
 
-// shelters are everything with a roof slab from roof-16 to roof: houses, garages and bridges. Under them no flake
-// may fall (rooms, and the open space under the bridges).
+// shelters are everything with a roof slab ending at roof: houses (and their eaves), garages and bridges. Under
+// them no flake may fall (rooms, the open space under the eaves and the bridges).
 func shelters() [][4]float64 {
 	var out [][4]float64
 	for _, h := range layout.Houses {
 		out = append(out, layout.Footprint(h))
+		for _, e := range eaveStrips(h) { // the roof overhangs (12 units thick: see End)
+			out = append(out, e.r)
+		}
 	}
 	return append(append(out, layout.Garages...), bridges()...)
 }
@@ -52,7 +55,7 @@ func snowfall() mapkit.Snowfall {
 		End: func(x, y float64) (float64, float64, bool) {
 			for _, r := range sh {
 				if inShelter(r, x, y, -6) {
-					return roof - 13, roof - 3, true // inside the roof slab
+					return roof - 10, roof - 3, true // inside the roof slab (or the eave, 12 thick)
 				}
 				if inShelter(r, x, y, 6) {
 					return 0, 0, false // too close to a wall

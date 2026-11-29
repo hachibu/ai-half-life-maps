@@ -272,3 +272,43 @@ func tunnelFloor() *paint.Canvas {
 		return c
 	})
 }
+
+// shutter is a painted louvred shutter: horizontal slats with a shadow under each, a frame around them.
+func shutter() *paint.Canvas {
+	r := tx.Seeded("shutter")
+	return tx.Paint(32, 64, func(x, y int) paint.Col {
+		c := tx.Mix(col{28, 52, 44}, col{40, 70, 60}, 0.6+0.3*r.Float64())
+		switch {
+		case x < 3 || x > 28 || y < 3 || y > 60:
+			c = c.Scale(1.1)
+		case y%6 == 5:
+			c = c.Scale(0.55)
+		case y%6 == 0:
+			c = c.Scale(1.15)
+		}
+		return c
+	})
+}
+
+// lens is a car lamp lens: a soft hot spot in the middle of col.
+func lens(c col) tx.Draw {
+	return func() *paint.Canvas {
+		return tx.Paint(16, 16, func(x, y int) paint.Col {
+			d := math.Hypot(float64(x)-7.5, float64(y)-7.5) / 8
+			return c.Scale(1.25 - 0.5*d)
+		})
+	}
+}
+
+// numberPlate is a number plate: white with a dark border and a row of characters (blocks: unreadable at this size).
+func numberPlate() *paint.Canvas {
+	return tx.Paint(32, 16, func(x, y int) paint.Col {
+		switch {
+		case x < 1 || x > 30 || y < 1 || y > 14:
+			return col{40, 50, 90}
+		case y >= 5 && y <= 10 && x >= 4 && x <= 27 && x%4 != 3:
+			return col{30, 34, 50}
+		}
+		return col{230, 232, 236}
+	})
+}

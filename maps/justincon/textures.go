@@ -490,6 +490,10 @@ func textureList() []mapkit.Texture {
 	// outdoor
 	add(texSnow, snowDetail(1, snow(1)))
 	add(texRoofsnow, snowDetail(2, snow(2)))
+	add(texShutter, shutter)
+	add(texCarlamp, lens(col{235, 228, 190}))
+	add(texCartail, lens(col{170, 30, 30}))
+	add(texCarplate, numberPlate)
 	add(texSnowroad, roadDetail)
 	add(texSnowroadX, roadDetailX)
 	add(texIce, ice)

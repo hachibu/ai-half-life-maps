@@ -40,6 +40,10 @@ const (
 	texPlank        = "PLANK"
 	texRinkboard    = "RINKBOARD"
 	texRoofsnow     = "ROOFSNOW"
+	texShutter      = "SHUTTER"  // painted louvred window shutters
+	texCarlamp      = "CARLAMP"  // headlight lens
+	texCartail      = "CARTAIL"  // tail-light lens
+	texCarplate     = "CARPLATE" // number plate
 	texScarf        = "SCARF"
 	texServerdoor   = "SERVERDOOR"
 	texServerrack   = "SERVERRACK"

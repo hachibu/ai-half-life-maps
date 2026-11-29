@@ -303,6 +303,7 @@ func (g *gen) house(h layout.House) {
 	k.b(-40, 124, 0, 200, 128, 36, texTrim, nil, &g.decor)
 	g.houseWalls(k)
 	g.houseInterior(k)
+	g.exterior(k)
 }
 
 func (g *gen) houseWalls(k houseKit) {
