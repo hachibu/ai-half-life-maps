@@ -2,7 +2,7 @@ package main
 
 import "halflifemaps/tools/mapkit"
 
-// routes are the walks that must stay passable (make test MAP=justincon_2 walks them).
+// routes are the walks that must stay passable (make test MAP=justincon_2026 walks them).
 func routes() []mapkit.Route {
 	n := func(cx, x, y float64) mapkit.V2 { return mapkit.V2{cx + x, 1056 + y} }  // north-row house: local -> world
 	s := func(cx, x, y float64) mapkit.V2 { return mapkit.V2{cx - x, -1056 - y} } // south-row house: local -> world

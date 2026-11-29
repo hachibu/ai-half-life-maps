@@ -12,18 +12,18 @@ compiler: `make build` fetches and builds [SDHLT](https://github.com/seedee/SDHL
 ```
 make tools                               # build the Go tools into build/bin/ (make build does this for you)
 make sdhlt                               # fetch + build the pinned SDHLT compiler (make build does this for you)
-make build MAP=justincon_2               # describe, compile (SDHLT: full VIS + full lighting), package -> build/justincon_2_2/justincon_2.zip
-make build MAP=justincon_2 LIGHT=quick VIS=fast   # a quick draft compile while iterating
-make test  MAP=justincon_2               # limits, placements, wiring, walk routes (Go)
-make views MAP=justincon_2               # preview images
-make video MAP=justincon_2               # walkthrough video (maps that have one; needs ffmpeg)
+make build MAP=justincon_2026               # describe, compile (SDHLT: full VIS + full lighting), package -> build/justincon_2026/justincon_2026.zip
+make build MAP=justincon_2026 LIGHT=quick VIS=fast   # a quick draft compile while iterating
+make test  MAP=justincon_2026               # limits, placements, wiring, walk routes (Go)
+make views MAP=justincon_2026               # preview images
+make video MAP=justincon_2026               # walkthrough video (maps that have one; needs ffmpeg)
 make unit                                # Go unit tests
 make lint                                # golangci-lint on the Go code
 make readme V=<previews commit>          # refresh the README screenshot sections (and their image version)
 make all                                 # every map
 ```
 
-A full build takes about a minute for justincon_2 and three to four minutes for battleaxecombatleague on
+A full build takes about a minute for justincon_2026 and three to four minutes for battleaxecombatleague on
 GitHub's runners (mostly lighting); a draft build takes seconds.
 
 ## Contribute (agents and humans)

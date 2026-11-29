@@ -1,13 +1,13 @@
 ---
 title: Build scenery players can't reach as func_illusionary with zhlt_noclip, chunked big, and watch the leafs count
 area: geometry
-tags: [justincon_2]
-source: snowy hills around Justin Con 2027
+tags: [justincon_2026]
+source: snowy hills around JustinCon 2026
 ---
 
 ## What happened
 
-The hills around Justin Con 2027 are about a thousand terrain triangles. In the world they blew MAX_MAP_CLIPNODES; as func_illusionary they still did, because hlcsg builds clip hulls for brush entities too; chunked by 256 units they blew MAX_MAP_MODELS. Even when it built, the map's leafs went from 5,686 to 7,583 of 8,192.
+The hills around JustinCon 2026 are about a thousand terrain triangles. In the world they blew MAX_MAP_CLIPNODES; as func_illusionary they still did, because hlcsg builds clip hulls for brush entities too; chunked by 256 units they blew MAX_MAP_MODELS. Even when it built, the map's leafs went from 5,686 to 7,583 of 8,192.
 
 ## Why
 

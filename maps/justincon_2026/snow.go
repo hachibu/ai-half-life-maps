@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"halflifemaps/maps/justincon_2/layout"
+	"halflifemaps/maps/justincon_2026/layout"
 	"halflifemaps/tools/mapkit"
 )
 
@@ -13,7 +13,7 @@ import (
 const (
 	snowTop    = 760.0 // flakes appear below this (the sky ceiling is at 1100; above here they are rarely seen)
 	snowGround = -42.0 // columns end hidden in the ground's top layer: the hall ceiling is the shallowest, at -48
-	snowDir    = "models/justincon_2"
+	snowDir    = "models/justincon_2026"
 )
 
 // bridges are the rooftop bridges' x0, y0, x1, y1 (slabs from roof-16 to roof).

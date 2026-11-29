@@ -1,8 +1,8 @@
-// Command justincon_2 generates Justin Con 2027 (Half-Life 1 deathmatch; once Prairie Loop, then JustinCon): a snowed-in
+// Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Prairie Loop, then JustinCon): a snowed-in
 // prairie loop street; nine basements joined by a ring tunnel; the blue house's second staircase reveals
 // JustinCon, a 32-PC neon LAN hall where BattleAxe faces Crescent.
 //
-//	go run ./maps/justincon    (or: make build MAP=justincon_2)
+//	go run ./maps/justincon    (or: make build MAP=justincon_2026)
 package main
 
 import (
@@ -12,11 +12,11 @@ import (
 	"sort"
 	"strings"
 
-	"halflifemaps/maps/justincon_2/layout"
+	"halflifemaps/maps/justincon_2026/layout"
 	"halflifemaps/tools/mapkit"
 )
 
-const name = "justincon_2"
+const name = "justincon_2026"
 
 func main() {
 	mapkit.Main(mapkit.Program{Name: name, Generate: generate, Routes: routes, Views: views})
@@ -197,14 +197,14 @@ func (g *gen) write(out string) error {
 	// MaxRange is how far the game draws (sv_zmax; 4096 if unset): with the hills the world is about 10,000 corner
 	// to corner.
 	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "skyname", name,
-		"message", "Justin Con 2027", "MaxRange", 12288)
+		"message", "JustinCon 2026", "MaxRange", 12288)
 	text := world + mapkit.DetailEntity(detail) + strings.Join(g.bents, "") + strings.Join(g.ents, "") + tl
 	if err := mapkit.WriteMapFile(filepath.Join(out, name+".map"), text); err != nil {
 		return err
 	}
 	// generated assets in the game's valve/ layout (sky, sprites, sounds)
 	valve := filepath.Join(out, "valve")
-	for _, sub := range []string{"gfx/env", "sprites", "sound/justincon_2", snowDir} {
+	for _, sub := range []string{"gfx/env", "sprites", "sound/justincon_2026", snowDir} {
 		if err := os.MkdirAll(filepath.Join(valve, sub), 0o750); err != nil {
 			return err
 		}
@@ -212,13 +212,13 @@ func (g *gen) write(out string) error {
 	if err := writeSkybox(filepath.Join(valve, "gfx", "env", name)); err != nil {
 		return err
 	}
-	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_2_burst.spr"), 128, 128, burstFrames(), snowPal, 64); err != nil {
+	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_2026_burst.spr"), 128, 128, burstFrames(), snowPal, 64); err != nil {
 		return err
 	}
-	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_2_steam.spr"), 64, 64, steamFrames(), snowPal, 32); err != nil {
+	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_2026_steam.spr"), 64, 64, steamFrames(), snowPal, 32); err != nil {
 		return err
 	}
-	if err := makeSounds(filepath.Join(valve, "sound", "justincon_2")); err != nil {
+	if err := makeSounds(filepath.Join(valve, "sound", "justincon_2026")); err != nil {
 		return err
 	}
 	if err := g.writeSnow(valve); err != nil {

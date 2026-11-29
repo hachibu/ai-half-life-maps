@@ -6,7 +6,7 @@ Plain language, short sentences, no internal jargon. Replace every comment; dele
 ## Summary
 
 <!-- 1-3 sentences: what this pull request does and why.
-Example: "Adds a frozen pond to the park zone of justincon_2. Shooting the ice drops players into a weapons cache." -->
+Example: "Adds a frozen pond to the park zone of justincon_2026. Shooting the ice drops players into a weapons cache." -->
 
 ## What a player will notice
 
