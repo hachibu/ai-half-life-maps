@@ -97,12 +97,6 @@ func noiseTex(w, h int, blur, k, base float64, c0, c1 col) tx.Draw {
 	}
 }
 
-func mixTex(rk, nk, blur float64, c0, c1 col) tx.Draw {
-	return func() *paint.Canvas {
-		return paint.Colorize(paint.Random(prng, 64, 64).Mul(rk).Add(tx.Noise(64, 64, blur).Mul(nk)), c0, c1).Canvas()
-	}
-}
-
 func pine() *paint.Canvas {
 	a := paint.Colorize(paint.Random(prng, 64, 64).Mul(0.6).Add(tx.Noise(64, 64, 1).Mul(0.4)), col{14, 38, 24}, col{40, 80, 50})
 	m := paint.Random(prng, 64, 64)
@@ -491,10 +485,6 @@ func textureList() []mapkit.Texture {
 		"TVBLACK", texStep, texTrim, texMetal, "BRICK", "CARPET", texLamp, "GLASS", texCarglass, texTire, texCarred, texCarblue,
 		"CARSILVER", texWoodfence, "sky",
 	} {
-		if k == "BRICK" {
-			add(k, brickDetail(tx.Base(k)))
-			continue
-		}
 		add(k, tx.Base(k))
 	}
 	// outdoor
@@ -521,7 +511,7 @@ func textureList() []mapkit.Texture {
 		add(s.name, tx.Siding(s.c0, s.c1))
 	}
 	add(texGaragedoor, garagedoor)
-	add(texBark, noiseTex(32, 64, 0.7, 1, 0, col{45, 32, 22}, col{90, 65, 45}))
+	add(texBark, bark)
 	add("PINE", pine)
 	add("SNOWMAN", noiseTex(32, 32, 2, 0.3, 0.7, col{215, 220, 232}, col{245, 247, 252}))
 	add(texCoal, noiseTex(16, 16, 1, 1, 0, col{10, 10, 12}, col{40, 40, 44}))
@@ -531,8 +521,8 @@ func textureList() []mapkit.Texture {
 	add("STREETSIGN", plate("PRAIRIE LOOP", col{255, 255, 255}, col{30, 110, 60}, 14))
 	add("DEADEND", plate("DEAD END", col{20, 20, 20}, col{240, 200, 40}, 16))
 	// tunnels
-	add(texTunnelwall, mixTex(0.4, 0.6, 2, col{60, 60, 66}, col{100, 100, 108}))
-	add(texTunnelfloor, mixTex(0.5, 0.5, 1, col{45, 45, 50}, col{80, 80, 88}))
+	add(texTunnelwall, tunnelWall)
+	add(texTunnelfloor, tunnelFloor)
 	add(texStripPink, strip(col{255, 60, 190}))
 	add(texStripCoral, strip(col{255, 120, 90}))
 	add(texStripCyan, strip(col{40, 230, 255}))
@@ -545,17 +535,17 @@ func textureList() []mapkit.Texture {
 	add(texTsJc, plate("JUSTINCON  v", col{255, 240, 255}, col{30, 10, 45}, 13))
 	// the hall
 	add(texArcadecarpet, arcadeCarpet)
-	add(texHallwall, gridTex(128, 2, 0.3, col{26, 14, 44}, col{50, 28, 78}, 64, col{90, 50, 140}, col{90, 50, 140}))
-	add(texHallceil, gridTex(64, 1, 0.2, col{10, 8, 20}, col{25, 20, 40}, 32, col{60, 40, 90}, col{60, 40, 90}))
+	add(texHallwall, hallWall)
+	add(texHallceil, hallCeil)
 	add("STAGEFLOOR", gridTex(64, 2, 0.2, col{8, 8, 14}, col{30, 26, 44}, 16, col{255, 60, 190}, col{40, 230, 255}))
 	add(texStageback, stageback)
 	add(texNeonJc, neonSign)
 	add(texMatchboard, matchboard)
 	add("BANNER_AXE", banner(true))
 	add("BANNER_MOON", banner(false))
-	add(texDesk, noiseTex(32, 32, 2, 0.2, 0.8, col{60, 55, 70}, col{85, 80, 95}))
+	add(texDesk, desk)
 	add(texCrt, noiseTex(32, 32, 2, 0.2, 0.8, col{175, 165, 140}, col{215, 205, 180}))
-	add(texChair, noiseTex(16, 16, 1, 0.4, 0, col{20, 20, 30}, col{55, 50, 80}))
+	add(texChair, chair)
 	add("KEYBOARD", keyboard(noiseTex(16, 16, 1, 0.3, 0.7, col{170, 165, 150}, col{210, 205, 190})))
 	for i, h := range handles {
 		add(handleTex(h), handleScreen(h, i%2 == 0))

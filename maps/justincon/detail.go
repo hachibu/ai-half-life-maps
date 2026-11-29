@@ -2,7 +2,6 @@ package main
 
 import (
 	"math"
-	"math/rand/v2"
 
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
@@ -15,48 +14,6 @@ import (
 
 const detailN = 256 // ground tiles: 256 px at scale 1 = 256 units
 
-// tileNoise is smooth noise in 0..1 that wraps at the edges: octaves of value noise on lattices of cells, 2*cells,
-// ... cells across the n x n tile.
-func tileNoise(r *rand.Rand, n, cells, octaves int) *paint.Field {
-	f := paint.NewField(n, n)
-	amp, total := 1.0, 0.0
-	for o := range octaves {
-		c := cells << o
-		lat := make([]float64, c*c)
-		for i := range lat {
-			lat[i] = r.Float64()
-		}
-		at := func(i, j int) float64 { return lat[((j%c+c)%c)*c+(i%c+c)%c] }
-		for y := range n {
-			gy := float64(y) * float64(c) / float64(n)
-			j := int(gy)
-			ty := gy - float64(j)
-			ty = ty * ty * (3 - 2*ty)
-			for x := range n {
-				gx := float64(x) * float64(c) / float64(n)
-				i := int(gx)
-				t := gx - float64(i)
-				t = t * t * (3 - 2*t)
-				top := at(i, j)*(1-t) + at(i+1, j)*t
-				bot := at(i, j+1)*(1-t) + at(i+1, j+1)*t
-				f.V[y*n+x] += amp * (top*(1-ty) + bot*ty)
-			}
-		}
-		total += amp
-		amp *= 0.5
-	}
-	return f.Mul(1 / total)
-}
-
-func smooth(e0, e1, v float64) float64 {
-	t := min(max((v-e0)/(e1-e0), 0), 1)
-	return t * t * (3 - 2*t)
-}
-
-func mix(a, b col, t float64) col {
-	return col{a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, a[2] + (b[2]-a[2])*t}
-}
-
 // snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. The range stops short of
 // white so lighting still shows.
 func snowDetail(seed uint64, old tx.Draw) tx.Draw {
@@ -64,14 +21,14 @@ func snowDetail(seed uint64, old tx.Draw) tx.Draw {
 		old()
 		r := seeded(seed + 100)
 		const n = detailN
-		drift := tileNoise(r, n, 2, 3)
-		ripple := tileNoise(r, n, 16, 2)
+		drift := tx.TileNoise(r, n, n, 2, 2, 3)
+		ripple := tx.TileNoise(r, n, n, 16, 16, 2)
 		a := paint.NewArr(n, n)
 		lo, hi := col{150, 160, 184}, col{220, 227, 240}
 		for y := range n {
 			for x := range n {
 				v := 0.35*drift.At(x, y) + 0.3*ripple.At(x, y) + 0.35*r.Float64()
-				c := mix(lo, hi, smooth(0.1, 0.9, v))
+				c := tx.Mix(lo, hi, tx.Smooth(0.1, 0.9, v))
 				if r.Float64() < 0.004 { // ice glints
 					c = col{236, 240, 250}
 				}
@@ -95,12 +52,12 @@ func roadDetail() *paint.Canvas {
 	snowroad() // consumes the shared generators as before
 	r := seeded(77)
 	const n = detailN
-	wobble := tileNoise(r, n, 4, 2) // tracks drift a little sideways along the road
-	wear := tileNoise(r, n, 8, 3)   // where the tracks are worn through
-	blot := tileNoise(r, n, 6, 3)   // slush between the tracks
-	grain := tileNoise(r, n, 64, 1)
-	width := tileNoise(r, n, 6, 2)   // tracks narrow and widen
-	ragged := tileNoise(r, n, 32, 2) // frayed edges
+	wobble := tx.TileNoise(r, n, n, 4, 4, 2) // tracks drift a little sideways along the road
+	wear := tx.TileNoise(r, n, n, 8, 8, 3)   // where the tracks are worn through
+	blot := tx.TileNoise(r, n, n, 6, 6, 3)   // slush between the tracks
+	grain := tx.TileNoise(r, n, n, 64, 64, 1)
+	width := tx.TileNoise(r, n, n, 6, 6, 2)    // tracks narrow and widen
+	ragged := tx.TileNoise(r, n, n, 32, 32, 2) // frayed edges
 	snowLo, snowHi := col{150, 156, 174}, col{206, 212, 226}
 	slush := col{112, 114, 120}
 	asphalt := col{44, 46, 52}
@@ -111,16 +68,16 @@ func roadDetail() *paint.Canvas {
 			u := float64(x) + 10*(wobble.At(x, y)-0.5)
 			d := math.Abs(math.Mod(u-32+640, 64)-32) + 6*(ragged.At(x, y)-0.5)
 			w0 := 3 + 8*width.At(x, y)
-			track := 1 - smooth(w0, w0+5, d)
+			track := 1 - tx.Smooth(w0, w0+5, d)
 			w := wear.At(x, y)
-			c := mix(snowLo, snowHi, 0.6*grain.At(x, y)+0.4*r.Float64())
-			if b := smooth(0.6, 0.66, blot.At(x, y)+0.12*(ragged.At(x, y)-0.5)); b > 0 { // slush blotches off the tracks
-				c = mix(c, slush.Scale(1.15), 0.7*b)
+			c := tx.Mix(snowLo, snowHi, 0.6*grain.At(x, y)+0.4*r.Float64())
+			if b := tx.Smooth(0.6, 0.66, blot.At(x, y)+0.12*(ragged.At(x, y)-0.5)); b > 0 { // slush blotches off the tracks
+				c = tx.Mix(c, slush.Scale(1.15), 0.7*b)
 			}
-			c = mix(c, mix(slush, slush.Scale(0.8), wear.At(x, y)), track)
-			if bare := track * smooth(0.5, 0.56, w+0.1*(ragged.At(x, y)-0.5)); bare > 0 { // worn through to asphalt
+			c = tx.Mix(c, tx.Mix(slush, slush.Scale(0.8), wear.At(x, y)), track)
+			if bare := track * tx.Smooth(0.5, 0.56, w+0.1*(ragged.At(x, y)-0.5)); bare > 0 { // worn through to asphalt
 				ag := 0.85 + 0.3*r.Float64() // aggregate speckle
-				c = mix(c, asphalt.Scale(ag), bare)
+				c = tx.Mix(c, asphalt.Scale(ag), bare)
 			}
 			a.SetPx(x, y, c)
 		}
@@ -203,28 +160,115 @@ func keyboardTex(kx, ky, dx, dy float64) mapkit.Tex {
 		WithOU(-(cu - length/2) / su).WithOV(-(cv - depth/2) / sv)
 }
 
-// brickDetail is the chimney brick: thin mortar, each brick its own shade, a little grain.
-func brickDetail(old tx.Draw) tx.Draw {
-	return func() *paint.Canvas {
-		old()
-		r := seeded(31)
-		a := paint.Colorize(tileNoise(r, 128, 16, 2), col{120, 50, 38}, col{168, 80, 60})
-		mortar := col{176, 168, 150}
-		for row, y := 0, 0; y < 128; row, y = row+1, y+16 {
-			off := 16 * (row % 2)
-			for x := off - 32; x < 128; x += 32 {
-				f := 0.82 + 0.3*r.Float64()
-				for yy := y; yy < y+16; yy++ {
-					for xx := max(x, 0); xx < min(x+32, 128); xx++ {
-						a.SetPx(xx, yy, a.Px(xx, yy).Scale(f))
-					}
-				}
-				if x >= 0 {
-					a.SetRect(x, y, x+2, y+16, mortar)
-				}
-			}
-			a.SetRect(0, y, 128, y+2, mortar)
+// tunnelWall is painted concrete block: 32 x 16 px blocks in running bond, paint over the mortar, scuffs.
+func tunnelWall() *paint.Canvas {
+	r := tx.Seeded("tunnelwall")
+	scuff := tx.TileNoise(r, 128, 128, 3, 6, 3)
+	return tx.Paint(128, 128, func(x, y int) paint.Col {
+		c := tx.Mix(col{64, 64, 70}, col{102, 102, 110}, 0.6+0.25*scuff.At(x, y)+0.15*r.Float64())
+		row := y / 16
+		bx := (x + 16*(row%2)) % 32
+		switch {
+		case y%16 == 0 || bx == 0:
+			c = c.Scale(0.72)
+		case y%16 == 1 || bx == 1:
+			c = c.Scale(1.06)
 		}
-		return a.Canvas()
-	}
+		if r.Float64() < 0.02 { // pores in the block
+			c = c.Scale(0.85)
+		}
+		return c
+	})
+}
+
+// hallWall is the LAN hall's purple acoustic fabric panels with glowing-trim seams every 64 px.
+func hallWall() *paint.Canvas {
+	r := tx.Seeded("hallwall")
+	tone := tx.TileNoise(r, 128, 128, 2, 2, 3)
+	return tx.Paint(128, 128, func(x, y int) paint.Col {
+		w := 0.0
+		if (x+y)%2 == 0 {
+			w = 0.1
+		}
+		c := tx.Mix(col{26, 14, 44}, col{50, 28, 78}, 0.4+w+0.3*tone.At(x, y)+0.1*r.Float64())
+		switch gx, gy := x%64, y%64; {
+		case gx == 0 || gy == 0:
+			c = col{90, 50, 140}
+		case gx == 1 || gy == 1 || gx == 63 || gy == 63:
+			c = c.Scale(0.7)
+		}
+		return c
+	})
+}
+
+// hallCeil is the hall's dark acoustic ceiling tile: pinholes and a purple grid every 64 px.
+func hallCeil() *paint.Canvas {
+	r := tx.Seeded("hallceil")
+	return tx.Paint(128, 128, func(x, y int) paint.Col {
+		c := tx.Mix(col{10, 8, 20}, col{25, 20, 40}, 0.5+0.3*r.Float64())
+		if r.Float64() < 0.04 {
+			c = c.Scale(0.6)
+		}
+		if x%64 == 0 || y%64 == 0 {
+			c = col{60, 40, 90}
+		}
+		return c
+	})
+}
+
+// desk is the LAN desks' laminate: dark plum with fine speckle, a soft sheen and wear.
+func desk() *paint.Canvas {
+	r := tx.Seeded("desk")
+	sheen := tx.TileNoise(r, 128, 128, 2, 3, 3)
+	return tx.Paint(128, 128, func(x, y int) paint.Col {
+		c := tx.Mix(col{60, 55, 70}, col{90, 85, 100}, 0.5*sheen.At(x, y)+0.3*r.Float64()+0.1)
+		if r.Float64() < 0.03 {
+			c = c.Scale(1.2)
+		}
+		return c
+	})
+}
+
+// chair is black office-chair mesh: a diagonal weave over a dark frame tone.
+func chair() *paint.Canvas {
+	r := tx.Seeded("chair")
+	return tx.Paint(64, 64, func(x, y int) paint.Col {
+		c := tx.Mix(col{20, 20, 30}, col{40, 38, 60}, 0.3*r.Float64())
+		if (x+y)%4 == 0 || (x-y+64)%4 == 0 {
+			c = tx.Mix(col{45, 42, 66}, col{60, 56, 86}, r.Float64())
+		}
+		return c
+	})
+}
+
+// bark is pine bark: vertical ridges (they wander a little) broken into plates by short horizontal cracks.
+func bark() *paint.Canvas {
+	r := tx.Seeded("bark")
+	wander := tx.TileNoise(r, 64, 128, 4, 2, 2)
+	crack := tx.TileNoise(r, 64, 128, 8, 16, 1)
+	return tx.Paint(64, 128, func(x, y int) paint.Col {
+		g := float64(x)/64*6 + 1.5*wander.At(x, y)
+		v := 0.5 + 0.5*math.Sin(2*math.Pi*g)
+		c := tx.Mix(col{38, 26, 18}, col{104, 76, 52}, 0.25+0.6*tx.Smooth(0.2, 0.9, v)+0.15*r.Float64())
+		if v > 0.4 && crack.At(x, y) > 0.72 {
+			c = c.Scale(0.6)
+		}
+		return c
+	})
+}
+
+// tunnelFloor is the tunnels' sealed concrete floor: stains, aggregate and a joint every 128 px.
+func tunnelFloor() *paint.Canvas {
+	r := tx.Seeded("tunnelfloor")
+	stain := tx.TileNoise(r, 128, 128, 3, 3, 4)
+	return tx.Paint(128, 128, func(x, y int) paint.Col {
+		c := tx.Mix(col{45, 45, 50}, col{84, 84, 92}, 0.55*stain.At(x, y)+0.3*r.Float64()+0.1)
+		if r.Float64() < 0.03 {
+			c = c.Scale(0.8)
+		}
+		if x%128 < 2 || y%128 < 2 {
+			c = c.Scale(0.6)
+		}
+		return c
+	})
 }
