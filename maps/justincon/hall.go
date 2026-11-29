@@ -69,27 +69,6 @@ func (g *gen) tree(x, y, s float64) {
 	}
 }
 
-func (g *gen) car(x, y float64, paint string, alongX bool) {
-	const l, wd = 200.0, 84.0
-	snowTop := mapkit.Sides{Top: mapkit.T(texSnow)}
-	if alongX {
-		g.w = append(g.w, g.box(x-l/2, y-wd/2, 14, x+l/2, y+wd/2, 46, paint, snowTop),
-			g.box(x-50, y-wd/2+6, 46, x+50, y+wd/2-6, 82, texCarglass, snowTop))
-	} else {
-		g.w = append(g.w, g.box(x-wd/2, y-l/2, 14, x+wd/2, y+l/2, 46, paint, snowTop),
-			g.box(x-wd/2+6, y-50, 46, x+wd/2-6, y+50, 82, texCarglass, snowTop))
-	}
-	for _, dx := range []float64{-62, 62} {
-		for _, dy := range []float64{-wd / 2, wd/2 - 12} {
-			if alongX {
-				g.w = append(g.w, g.box(x+dx-14, y+dy-2, 0, x+dx+14, y+dy+14, 26, texTire))
-			} else {
-				g.w = append(g.w, g.box(x+dy-2, y+dx-14, 0, x+dy+14, y+dx+14, 26, texTire))
-			}
-		}
-	}
-}
-
 func (g *gen) outdoors() {
 	g.w = append(g.w, g.box(-384, -192, 0, 384, 192, 2, texIce))
 	for _, b := range [][4]float64{

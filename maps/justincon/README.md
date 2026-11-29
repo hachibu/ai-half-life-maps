@@ -6,6 +6,8 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
 32-PC neon LAN hall where BattleAxe faces Crescent.
 
 ## Above ground
+- Prairie-style houses: low flat roofs (all walkable) with deep eaves and gutters, framed windows with shutters,
+  porch roofs on posts. Parked cars with sloped hoods and windshields, round wheels and lights.
 - Nine houses around a loop road, a long street running west into the storm, a skating rink in the park,
   and a snowman in a top hat outside the blue house.
 - Snow falls constantly: thousands of single flakes drifting east on the wind, everywhere outdoors and never
@@ -75,5 +77,6 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/basementStairs.jpg?v=b1bc7e3" alt="basementStairs" width="400"><br>`basementStairs` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/hallStairs.jpg?v=b1bc7e3" alt="hallStairs" width="400"><br>`hallStairs` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/stageSteps.jpg?v=b1bc7e3" alt="stageSteps" width="400"><br>`stageSteps` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/roofStairs.jpg?v=b1bc7e3" alt="roofStairs" width="400"><br>`roofStairs` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/snowfall.jpg?v=b1bc7e3" alt="snowfall" width="400"><br>`snowfall` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/streetCorner.jpg?v=b1bc7e3" alt="streetCorner" width="400"><br>`streetCorner` |
-| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/lanDesk.jpg?v=b1bc7e3" alt="lanDesk" width="400"><br>`lanDesk` |  |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/lanDesk.jpg?v=b1bc7e3" alt="lanDesk" width="400"><br>`lanDesk` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/parkedCar.jpg?v=b1bc7e3" alt="parkedCar" width="400"><br>`parkedCar` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/houseCorner.jpg?v=b1bc7e3" alt="houseCorner" width="400"><br>`houseCorner` |  |
 <!-- screenshots:end -->
