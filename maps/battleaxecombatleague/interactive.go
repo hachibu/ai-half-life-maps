@@ -119,12 +119,19 @@ func (g *gen) cageGates() {
 				"movesnd", 1, "stopsnd", 1, "rendermode", 4, "renderamt", 255)
 		}
 	}
-	// the button on the broadcast desk (side 1), in front of the monitors
-	c := onoct(452, 1, 0.5) // on the desk top, clear of its front edge and the monitors
-	x0, y0, x1, y1 := c[0]-16, c[1]-8, c[0]+16, c[1]+8
-	top := g.Fit(texBtnLock, x0, x1, y0, y1) // the label reads from the cage side
-	g.bent("func_button", []string{g.box(x0, y0, 32, x1, y1, 32+btnDepth, texMetal, mapkit.Sides{Top: top})},
-		"target", "cage_mm", "angles", "0 -2 0", "lip", btnLip, "speed", 20, "wait", gateWait+5, "sounds", 9)
+	// The lock buttons: a big one on the broadcast desk (side 1), in front of the monitors, and a glowing pedestal
+	// beside each gate on the apron, where players walking up to the cage look for one. All three do the same.
+	c := onoct(452, 1, 0.5)                                                                     // on the desk top, clear of its front edge and the monitors
+	g.lockButton(c[0], c[1], 32, 48, 24, mapkit.V2{-c[0], -c[1]}.Mul(1/math.Hypot(c[0], c[1]))) // label reads from the cage side
+	for _, sy := range []float64{1, -1} {
+		px, py := 102.0, sy*322                                                       // on the apron (fa .. pa), between the gate opening (|x| < 70) and the corner post
+		face := map[bool]string{true: "n", false: "s"}[sy > 0]                        // the side facing the walkway up to this gate
+		panel := g.FitBox(texBtnLock, face, px-20, py-10, px+20, py+10, pz+20, pz+40) // 40 x 20: the label's 2:1
+		g.w = append(g.w, g.box(px-20, py-10, pz, px+20, py+10, pz+20, texCagepad),
+			g.box(px-20, py-10, pz+20, px+20, py+10, pz+40, texCagepad, mapkit.SetSide(mapkit.Sides{}, face, panel)))
+		g.lockButton(px, py, pz+40, 32, 16, mapkit.V2{0, sy})
+		g.light(px, py+sy*20, pz+90, [3]int{255, 200, 90}, 60)
+	}
 	g.point("multi_manager", c[0], c[1], 80, "targetname", "cage_mm", "cage_gate", 0, "cage_bell", 0, "cage_text", 0,
 		"cage_bell#2", bellTime)
 	g.point("ambient_generic", 0, 0, 300, "targetname", "cage_bell", "message", soundDir+"/bell.wav", "health", 10,
@@ -132,6 +139,28 @@ func (g *gen) cageGates() {
 	g.point("game_text", c[0], c[1], 90, "targetname", "cage_text", "message", "THE CAGE IS LOCKED!  Gates open in 15 seconds.",
 		"x", -1, "y", 0.25, "effect", 0, "color", "255 230 120", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.6,
 		"holdtime", 4, "channel", 1, "spawnflags", 1)
+}
+
+// lockButton is a LOCK CAGE button lying on a surface at height z, centred at (x, y), w across and d deep, its
+// label reading for a player standing on the side toward (reader is a unit vector pointing at them).
+func (g *gen) lockButton(x, y, z, w, d float64, reader mapkit.V2) {
+	if math.Abs(reader[0]) > math.Abs(reader[1]) { // the button is a box on the axes: label along its nearest axis
+		reader = mapkit.V2{math.Copysign(1, reader[0]), 0}
+	} else {
+		reader = mapkit.V2{0, math.Copysign(1, reader[1])}
+	}
+	right := mapkit.V3{-reader[1], reader[0], 0} // the reader faces -reader; their right
+	near := mapkit.V3{reader[0], reader[1], 0}   // down the image: towards the reader
+	alongX := math.Abs(reader[1]) >= math.Abs(reader[0])
+	hx, hy := w/2, d/2
+	if !alongX {
+		hx, hy = d/2, w/2
+	}
+	su, sv := w/128, d/64
+	cu, cv := x*right[0]+y*right[1], x*near[0]+y*near[1]
+	top := mapkit.T(texBtnLock).WithAxes(right, near).WithScale(su, sv).WithOU(-(cu - w/2) / su).WithOV(-(cv - d/2) / sv)
+	g.bent("func_button", []string{g.box(x-hx, y-hy, z, x+hx, y+hy, z+btnDepth, texMetal, mapkit.Sides{Top: top})},
+		"target", "cage_mm", "angles", "0 -2 0", "lip", btnLip, "speed", 20, "wait", gateWait+5, "sounds", 9)
 }
 
 // jumbotron is the centre-hung screen: it turns on its own (func_rotating) between a fixed crown, which the tower
