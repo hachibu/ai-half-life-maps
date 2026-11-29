@@ -2,7 +2,7 @@ package main
 
 import "halflifemaps/tools/mapkit"
 
-// views are the preview shots (name, eye, target); make views MAP=prairieloop renders them.
+// views are the preview shots (name, eye, target); make views MAP=justincon renders them.
 func views() []mapkit.View {
 	v := func(name string, ex, ey, ez, tx, ty, tz float64) mapkit.View {
 		return mapkit.View{Name: name, Eye: mapkit.V3{ex, ey, ez}, Target: mapkit.V3{tx, ty, tz}}

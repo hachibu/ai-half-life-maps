@@ -1,7 +1,7 @@
 ---
 title: Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail
 area: geometry
-tags: [battleaxecombatleague, prairieloop]
+tags: [battleaxecombatleague, justincon]
 source: this session (Nov 26)
 ---
 

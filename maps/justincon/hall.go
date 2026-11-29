@@ -3,7 +3,7 @@ package main
 import (
 	"math"
 
-	"halflifemaps/maps/prairieloop/layout"
+	"halflifemaps/maps/justincon/layout"
 	"halflifemaps/tools/mapkit"
 )
 
@@ -408,7 +408,7 @@ func (g *gen) restoreThePower() {
 	// steam-vent updraft behind S2 house: jump in to ride up to the roof
 	g.w = append(g.w, g.box(344, -1356, 0, 424, -1284, 6, "VENT"))
 	g.bent("trigger_push", []string{g.box(352, -1348, 6, 416, -1286, 176, "AAATRIGGER")}, "angles", "0 -1 0", "speed", 1100)
-	g.point("env_sprite", 384, -1316, 40, "model", "sprites/prairie_steam.spr", "rendermode", 5, "renderamt", 160,
+	g.point("env_sprite", 384, -1316, 40, "model", "sprites/justincon_steam.spr", "rendermode", 5, "renderamt", 160,
 		"rendercolor", "255 255 255", "framerate", 12, "scale", 2.5, "spawnflags", 1)
 	// rotating ceiling fans over the LAN hall
 	for _, fx := range []float64{-320, 320} {
@@ -466,7 +466,7 @@ func (g *gen) weather() error {
 		return err
 	}
 	for _, b := range [][3]float64{{-2850, 0, 7}, {-2650, -160, 9}, {-2950, 200, 11}, {-2500, 120, 8}} {
-		g.point("env_sprite", b[0], b[1], 380, "model", "sprites/prairie_burst.spr", "rendermode", 5, "renderamt", 210,
+		g.point("env_sprite", b[0], b[1], 380, "model", "sprites/justincon_burst.spr", "rendermode", 5, "renderamt", 210,
 			"rendercolor", "255 255 255", "framerate", int(b[2]), "scale", 6, "spawnflags", 1)
 	}
 	for _, p := range [][2]float64{

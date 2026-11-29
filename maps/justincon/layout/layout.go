@@ -1,4 +1,4 @@
-// Package layout is Prairie Loop's street plan: the playable extent, the houses and garages. The map and its
+// Package layout is JustinCon's street plan: the playable extent, the houses and garages. The map and its
 // walkthrough video both use it.
 package layout
 

@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"halflifemaps/maps/prairieloop/layout"
+	"halflifemaps/maps/justincon/layout"
 	"halflifemaps/tools/mapkit"
 )
 

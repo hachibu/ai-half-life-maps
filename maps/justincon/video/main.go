@@ -1,12 +1,12 @@
-// Command video renders Prairie Loop's walkthrough: the 'Restore the Power' event in motion (fans, door,
+// Command video renders JustinCon's walkthrough: the 'Restore the Power' event in motion (fans, door,
 // messages, alarm, teleport).
 //
-//	go run ./maps/prairieloop/video check     # camera never inside solid
-//	go run ./maps/prairieloop/video render    # build/prairieloop/video/chunk_*.mp4 (2 workers)
-//	go run ./maps/prairieloop/video audio     # build/prairieloop/video/audio.wav
-//	go run ./maps/prairieloop/video stills T… # single-frame clips at the given times
+//	go run ./maps/justincon/video check     # camera never inside solid
+//	go run ./maps/justincon/video render    # build/justincon/video/chunk_*.mp4 (2 workers)
+//	go run ./maps/justincon/video audio     # build/justincon/video/audio.wav
+//	go run ./maps/justincon/video stills T… # single-frame clips at the given times
 //
-// make video MAP=prairieloop runs check, render and audio, joins them and makes a Discord-size copy.
+// make video MAP=justincon runs check, render and audio, joins them and makes a Discord-size copy.
 package main
 
 import (
@@ -22,7 +22,7 @@ import (
 	"strconv"
 	"sync"
 
-	"halflifemaps/maps/prairieloop/layout"
+	"halflifemaps/maps/justincon/layout"
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
 	tx "halflifemaps/tools/mapkit/textures"
@@ -187,11 +187,11 @@ func (m message) draw(img []byte, alpha float64) {
 type paths struct{ bd, vid, bsp, valve string }
 
 func getPaths() (paths, error) {
-	bd, err := mapkit.BuildDir("prairieloop")
+	bd, err := mapkit.BuildDir("justincon")
 	if err != nil {
 		return paths{}, err
 	}
-	p := paths{bd, filepath.Join(bd, "video"), filepath.Join(bd, "prairieloop.bsp"), filepath.Join(bd, "valve")}
+	p := paths{bd, filepath.Join(bd, "video"), filepath.Join(bd, "justincon.bsp"), filepath.Join(bd, "valve")}
 	return p, os.MkdirAll(p.vid, 0o750)
 }
 

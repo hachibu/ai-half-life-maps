@@ -1,11 +1,11 @@
 # Half-Life 1 map pipeline.  Every map lives in maps/<name>/ and builds into build/<name>/.
-#   make build MAP=prairieloop     generate (go run ./maps/<name>) + compile (SDHLT: full VIS + full lighting) + package -> build/prairieloop/prairieloop.zip
+#   make build MAP=justincon     generate (go run ./maps/<name>) + compile (SDHLT: full VIS + full lighting) + package -> build/justincon/justincon.zip
 #   make build MAP=x LIGHT=quick VIS=fast   a much faster draft compile while iterating locally
 #   make lint                      golangci-lint: gofumpt, go vet, staticcheck, errcheck, unused (tools/.golangci.yml)
-#   make test  MAP=prairieloop     structure/limits, placements, wiring, walk routes
+#   make test  MAP=justincon     structure/limits, placements, wiring, walk routes
 #   make unit                      Go unit tests (go test): the helpers that must match the old generator's output
-#   make views MAP=prairieloop     preview images  -> build/prairieloop/previews/
-#   make video MAP=prairieloop     walkthrough mp4 + Discord-size copy (maps with video/main.go)
+#   make views MAP=justincon     preview images  -> build/justincon/previews/
+#   make video MAP=justincon     walkthrough mp4 + Discord-size copy (maps with video/main.go)
 #   make all                       build + test every map
 #   make readme [V=<commit>]       regenerate README screenshot sections (V: a previews commit, so browsers refetch
 #                                  images) and the lessons index in AGENTS.md

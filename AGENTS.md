@@ -50,7 +50,7 @@ The repo is laid out so that two agent sessions almost never edit the same file:
 - **Shared files change rarely and alone:** `tools/`, `.github/`, `Makefile`, `AGENTS.md`, a zone-based map's
   helper files (the files that aren't `zone_*.go`). Change them in a dedicated pull request, not mixed into map work.
 - **Don't reformat files you didn't otherwise change.** No mass renames or style sweeps mixed into map work.
-- **The original maps** (`battleaxecombatleague`, `prairieloop`) are hand-written programs, not zone-based.
+- **The original maps** (`battleaxecombatleague`, `justincon`) are hand-written programs, not zone-based.
   Converting one into zones is its own pull request; until then, one session at a time works on each of those
   maps.
 
@@ -98,7 +98,7 @@ make lint                              # golangci-lint (gofumpt, go vet, staticc
 make all                               # build + test every map
 ```
 
-Build times on GitHub's runners: about a minute for prairieloop, three to four minutes for battleaxecombatleague
+Build times on GitHub's runners: about a minute for justincon, three to four minutes for battleaxecombatleague
 (mostly full lighting); `LIGHT=quick VIS=fast` drafts take seconds. Full VIS taking minutes means a map lost
 its func_detail split.
 
@@ -127,27 +127,27 @@ CI's checks name what's wrong, and they've been right every time so far.
 
 - Put decoration players never touch in a func_illusionary (battleaxecombatleague; [details](docs/lessons/2026-11-21-decoration-is-noclip.md))
 - Place items relative to the geometry they sit on, and re-run `make test` after moving geometry (battleaxecombatleague; [details](docs/lessons/2026-11-22-items-move-with-geometry.md))
-- Build stairs with 8-unit risers (16 at most) and 72+ units of headroom; add a route for every new walkable area (prairieloop; [details](docs/lessons/2026-11-22-routes-step-height-and-headroom.md))
-- Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail (battleaxecombatleague, prairieloop; [details](docs/lessons/2026-11-26-full-vis-needs-func-detail.md))
+- Build stairs with 8-unit risers (16 at most) and 72+ units of headroom; add a route for every new walkable area (justincon; [details](docs/lessons/2026-11-22-routes-step-height-and-headroom.md))
+- Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail (battleaxecombatleague, justincon; [details](docs/lessons/2026-11-26-full-vis-needs-func-detail.md))
 - Keep overhead decoration 72+ units above every walkable floor (battleaxecombatleague; [details](docs/lessons/2026-11-26-overhead-decoration-headroom.md))
 
 **Lighting**
 
 - Keep light samples under ~700k: coarse texture scale on big, distant or plain surfaces (battleaxecombatleague; [details](docs/lessons/2026-11-21-light-sample-budget.md))
 - List only real light sources in a map's EMISSIVE table; each becomes many lights (battleaxecombatleague; [details](docs/lessons/2026-11-26-emissive-means-real-lights.md))
-- Cut lighting time in the map: NULL hidden faces, real lights only, bigger patches on big plain surfaces (battleaxecombatleague, prairieloop; [details](docs/lessons/2026-11-26-what-makes-lighting-slow.md))
+- Cut lighting time in the map: NULL hidden faces, real lights only, bigger patches on big plain surfaces (battleaxecombatleague, justincon; [details](docs/lessons/2026-11-26-what-makes-lighting-slow.md))
 
 **Textures**
 
 - Name the sky texture lowercase `sky`, or the game crashes ([details](docs/lessons/2026-11-20-sky-texture-must-be-lowercase.md))
 - Register every frame of an animated texture; it plays at 10 frames per second ([details](docs/lessons/2026-11-25-animated-textures-need-every-frame.md))
 - Make anything that flows one way (rain sheets, a waterfall, a river) a scroll texture on a func_conveyor, not a looping +0 animation ([details](docs/lessons/2026-11-28-falling-particles-scroll-not-animate.md))
-- Draw walked-on ground and close-up props at about one texel per unit, with real detail; keep coarse scales for surfaces players don't approach (prairieloop; [details](docs/lessons/2026-11-29-detail-where-players-look.md))
+- Draw walked-on ground and close-up props at about one texel per unit, with real detail; keep coarse scales for surfaces players don't approach (justincon; [details](docs/lessons/2026-11-29-detail-where-players-look.md))
 
 **Entities**
 
-- Design vertical trigger_push launch pads for players dropping or jumping in (prairieloop; [details](docs/lessons/2026-11-25-trigger-push-needs-a-jump.md))
-- Make snow 3-D flakes (mapkit.Snowfall models on env_sprites); every flake column must end inside solid (prairieloop; [details](docs/lessons/2026-11-29-snow-is-3d-flake-models.md))
+- Design vertical trigger_push launch pads for players dropping or jumping in (justincon; [details](docs/lessons/2026-11-25-trigger-push-needs-a-jump.md))
+- Make snow 3-D flakes (mapkit.Snowfall models on env_sprites); every flake column must end inside solid (justincon; [details](docs/lessons/2026-11-29-snow-is-3d-flake-models.md))
 
 **Content**
 

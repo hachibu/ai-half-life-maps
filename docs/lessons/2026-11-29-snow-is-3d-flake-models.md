@@ -1,7 +1,7 @@
 ---
 title: Make snow 3-D flakes (mapkit.Snowfall models on env_sprites); every flake column must end inside solid
 area: entities
-tags: [prairieloop]
+tags: [justincon]
 source: Prairie Loop snow; the human's friend's map had 3-D model snow and looked better than our scrolling sheets
 ---
 
@@ -22,7 +22,7 @@ visible blink, and a column whose path crosses a roof shows snow indoors.
 
 ## Rule
 
-- Use `mapkit.Snowfall` (writes the models; `maps/prairieloop/snow.go` is the example). Give it `End`: where a
+- Use `mapkit.Snowfall` (writes the models; `maps/justincon/snow.go` is the example). Give it `End`: where a
   column may end hidden in solid (the ground's top layer above the shallowest room below, a roof slab), and
   `Bad`: rooms, the space under roofs and bridges, below the ground layer. It rejects columns that break them.
 - Keep a bodypart under 2,048 vertices and a model under 128 bones (the writer checks), and chain flakes into
