@@ -78,15 +78,29 @@ func snowfall() mapkit.Snowfall {
 }
 
 // weatherSnow builds the snow models and their env_sprites; write() saves the models.
+// snowLayers is how many overlapping models share each patch of sky. Each plays at its own rate (snowRates), so
+// their loops drift apart: when one wraps, only its share of the flakes is replaced, and the moments spread out
+// over time instead of the whole storm renewing at once every few seconds.
+const snowLayers = 3
+
+var snowRates = []float64{0.83, 1.0, 1.19, 0.91, 1.11, 0.87, 1.06, 0.95, 1.15} // per model, cycled
+
+// weatherSnow builds the snow models (snowLayers sets, each with its share of the flakes and its own random
+// layout) and their env_sprites; write() saves the models.
 func (g *gen) weatherSnow() error {
-	ms, err := snowfall().Build()
-	if err != nil {
-		return err
+	for layer := range snowLayers {
+		sf := snowfall()
+		sf.Flakes /= snowLayers
+		sf.Seed += uint64(100 * layer)
+		ms, err := sf.Build()
+		if err != nil {
+			return err
+		}
+		g.snowModels = append(g.snowModels, ms...)
 	}
-	g.snowModels = ms
-	for i, m := range ms {
+	for i, m := range g.snowModels {
 		g.point("env_sprite", m.Origin[0], m.Origin[1], m.Origin[2], "model", fmt.Sprintf("%s/snow%02d.mdl", snowDir, i),
-			"spawnflags", 1, "framerate", 1, "rendermode", 5, "renderamt", 255, "rendercolor", "255 255 255")
+			"spawnflags", 1, "framerate", snowRates[i%len(snowRates)], "rendermode", 5, "renderamt", 255, "rendercolor", "255 255 255")
 	}
 	return nil
 }
