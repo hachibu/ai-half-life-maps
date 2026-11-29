@@ -22,7 +22,7 @@ func main() {
 }
 
 var scale = map[string]float64{
-	texArenafloor: 4, texStands: 2, texSeats: 4, texStadwall: 4, texConcrete: 2, texCrowdtop: 4,
+	texArenafloor: 1, texStands: 1, texSeats: 2, texStadwall: 4, texConcrete: 1, texCrowdtop: 4,
 	texCeiltile: 2, texRoof: 4, texTruss: 4, texRedstrip: 4, texBluestrip: 4,
 }
 

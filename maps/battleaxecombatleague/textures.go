@@ -131,10 +131,6 @@ func panels(w, h int, c0, c1 col, cell int) tx.Draw {
 	return func() *paint.Canvas { return panelsArr(w, h, c0, c1, cell).Canvas() }
 }
 
-func noiseTex(w int, blur, k float64, c0, c1 col) tx.Draw {
-	return func() *paint.Canvas { return paint.Colorize(tx.Noise(w, w, blur).Mul(k), c0, c1).Canvas() }
-}
-
 // roof is the dark ceiling deck with a beam grid and strip-light fixtures (drawn for scale 4).
 func roof() *paint.Canvas {
 	a := paint.Colorize(tx.Noise(128, 128, 2).Mul(0.25), col{30, 32, 37}, col{42, 44, 50})
@@ -518,20 +514,14 @@ func textureList() []mapkit.Texture {
 	}
 	add(texStadwall, panels(128, 128, col{66, 70, 78}, col{88, 92, 100}, 32))
 	add("TUNNELWALL", panels(64, 64, col{52, 55, 62}, col{68, 71, 78}, 32))
-	add(texArenafloor, func() *paint.Canvas {
-		return paint.Colorize(tx.Rand(64, 64).Mul(0.35).Add(tx.Noise(64, 64, 2).Mul(0.65)), col{34, 36, 40}, col{56, 58, 63}).Canvas()
-	})
-	add(texStands, func() *paint.Canvas {
-		return paint.Colorize(tx.Rand(64, 64).Mul(0.4).Add(tx.Noise(64, 64, 1).Mul(0.6)), col{76, 78, 84}, col{100, 102, 108}).Canvas()
-	})
-	add(texSeats, noiseTex(64, 1, 0.3, col{46, 48, 54}, col{64, 66, 72}))
-	add(texStage, func() *paint.Canvas {
-		return paint.Colorize(tx.Noise(64, 64, 3).Mul(0.3).Add(tx.Rand(64, 64).Mul(0.1)), col{12, 12, 14}, col{34, 34, 38}).Canvas()
-	})
-	add(texApron, noiseTex(64, 2, 0.3, col{10, 10, 12}, col{30, 30, 34}))
-	add(texCagepad, noiseTex(32, 1, 0.4, col{10, 10, 12}, col{36, 36, 40}))
-	add(texCouch, noiseTex(32, 1, 0.4, col{26, 26, 30}, col{44, 44, 50}))
-	add(texCamera, noiseTex(32, 1, 0.4, col{20, 20, 22}, col{60, 60, 66}))
+	add(texArenafloor, arenaFloor)
+	add(texStands, risers)
+	add(texSeats, seats)
+	add(texStage, stage)
+	add(texApron, vinyl("APRON", 128, 32))
+	add(texCagepad, vinyl("CAGEPAD", 64, 16))
+	add(texCouch, tx.Fabric("BA COUCH", col{26, 26, 30}, col{50, 50, 58}, 64, 32))
+	add(texCamera, tx.Brushed("CAMERA", col{18, 18, 20}, col{62, 62, 68}, 64, 32))
 	add(texRedstrip, tx.Solid(16, 16, col{255, 45, 55}))
 	add(texBluestrip, tx.Solid(16, 16, col{60, 130, 255}))
 	add(texRoof, roof)
