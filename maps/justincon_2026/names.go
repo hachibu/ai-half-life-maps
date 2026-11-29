@@ -10,6 +10,7 @@ const (
 	texBattleaxe    = "BATTLEAXE"
 	texBreaker      = "BREAKER"
 	texCarblue      = "CARBLUE"
+	texCarsilver    = "CARSILVER"
 	texCarglass     = "CARGLASS"
 	texCarred       = "CARRED"
 	texCeiling      = "CEILING"
@@ -47,6 +48,7 @@ const (
 	texNull         = "NULL"     // tool texture: faces nobody sees (not drawn, not lit)
 	texClip         = "CLIP"     // tool texture: invisible, blocks players
 	texCarlamp      = "CARLAMP"  // headlight lens
+	texCaramber     = "CARAMBER"
 	texCartail      = "CARTAIL"  // tail-light lens
 	texCarplate     = "CARPLATE" // number plate
 	texScarf        = "SCARF"
