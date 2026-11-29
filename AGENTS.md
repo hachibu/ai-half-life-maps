@@ -161,6 +161,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Measure speed-ups on GitHub's runners, not only in the sandbox (battleaxecombatleague; [details](docs/lessons/2026-11-26-measure-where-it-runs.md))
 - Check which commit a release came from before calling it wrong ([details](docs/lessons/2026-11-26-releases-follow-merge-order.md))
 - Add non-map folders under maps/<map>/ to map-check's map-change filter ([details](docs/lessons/2026-11-26-video-scripts-arent-map-changes.md))
+- Key cached compiles on the generated files, not the source, and leave packaging output out of the key ([details](docs/lessons/2026-11-29-cache-compiles-by-generated-output.md))
 - Place every preview camera in open space; `make test` fails a view whose camera is inside solid ([details](docs/lessons/2026-11-29-cameras-in-open-space.md))
 
 **GitHub**

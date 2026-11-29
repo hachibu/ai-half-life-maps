@@ -7,6 +7,7 @@
 #   make views MAP=justincon_2026     preview images  -> build/justincon_2026/previews/
 #   make video MAP=justincon_2026     walkthrough mp4 + Discord-size copy (maps with video/main.go)
 #   make all                       build + test every map
+#   make buildkey MAP=x            a fingerprint of what `make build` compiles (CI reuses a compiled map when it matches)
 #   make readme [V=<commit>]       regenerate README screenshot sections (V: a previews commit, so browsers refetch
 #                                  images) and the lessons index in AGENTS.md
 # Long steps run under `timeout` and print progress; a silent process is a bug.
@@ -16,7 +17,7 @@ MAPS    := $(filter-out _template,$(notdir $(wildcard maps/*)))
 BD       = build/$(MAP)
 TIMEOUT ?= 1800
 
-.PHONY: tools sdhlt lint unit build test views video all check-map readme
+.PHONY: tools sdhlt lint unit build buildkey test views video all check-map readme
 
 check-map:
 	@test -n "$(MAP)" || (echo "usage: make <target> MAP=<one of: $(MAPS)>"; exit 2)
@@ -80,6 +81,14 @@ build: check-map $(SDHLT)/sdHLRAD $(CI)
 	@echo "compiling $(MAP) with SDHLT ($(LIGHT) lighting, $(VIS) vis)"
 	$(call compile,$(BD),$(MAP))
 	$(CI) package $(MAP)
+
+# buildkey: a fingerprint of everything `make build` turns into the .bsp: the generated map, textures and assets
+# (so a refactor that generates the same files keeps the key), the compiler version and this Makefile (compile
+# flags); valve/maps/ is left out because packaging writes the .bsp and .res there. CI keys its cache of compiled maps on it (lighting is most of a build).
+buildkey: check-map
+	@timeout $(TIMEOUT) go run ./maps/$(MAP) > /dev/null
+	@{ find $(BD)/$(MAP).map $(BD)/$(MAP).wad $(BD)/valve -type f ! -path "$(BD)/valve/maps/*" 2>/dev/null | LC_ALL=C sort | xargs sha256sum; \
+	  sha256sum Makefile tools/sdhlt.rev; } | sha256sum | cut -c1-20
 
 test: check-map $(MAPCHECK)
 	$(MAPCHECK) structure $(BD)/$(MAP).bsp
