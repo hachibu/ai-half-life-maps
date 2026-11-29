@@ -1,9 +1,10 @@
-// Package renderer is the software preview renderer for compiled BSPs (Go port of the old Python renderer, same
-// pixels): textures, baked lightmaps, skybox, additive brushes, animated sprites, moving brush entities (rotating
-// fans, sliding doors via Dyn), and, added since the port, animated (+0..+9) and scrolling (scroll* on
-// func_conveyor) textures and studio models shown by env_sprite (studio.go). It approximates the game (no texture filtering); it's for previews and videos.
+// Package renderer is the software preview renderer for compiled BSPs (a Go port of the old Python renderer):
+// textures and baked lightmaps filtered like the game (filter.go; Raw turns that off), skybox, additive
+// brushes, animated sprites, moving brush entities (rotating fans, sliding doors via Dyn), animated (+0..+9) and
+// scrolling (scroll* on func_conveyor) textures, and studio models shown by env_sprite (studio.go). It
+// approximates the game; it's for previews and videos.
 //
-// Floating point follows numpy's operation order exactly (see dot/dotM below), so images match the Python
+// Floating point follows numpy's operation order (see dot/dotM below): with Raw set, images match the old Python
 // renderer pixel for pixel.
 package renderer
 
@@ -85,7 +86,11 @@ type Renderer struct {
 	sky    map[string]image3
 	sprite []sprite
 	models []studioEnt // env_sprites showing studio models (.mdl)
-	add    map[int]float64
+	mips   map[*bspfile.Texture][]mipLevel
+	// Raw draws textures and lightmaps unfiltered (nearest texel, flat light squares), as the renderer did before
+	// it filtered like the game (filter.go).
+	Raw bool
+	add map[int]float64
 	// anim maps an animated texture (+0NAME .. +9NAME) to its frames in order; scroll maps a face of a scroll*
 	// texture on a func_conveyor to its scroll speed in texels a second (the pattern moves towards +u).
 	anim   map[int][]int
@@ -126,6 +131,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 		}
 		r.sky[k] = im
 	}
+	r.mips = buildMips(m)
 	ac := &assetCache{root: assetRoot, spr: map[string][]sprFrame{}, mdl: map[string]*Studio{}}
 	for _, e := range m.Entities {
 		if e.Get("classname") == "env_sprite" && e.Get("model") != "" {
@@ -551,9 +557,9 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 	tr, hasTr := ftr[fi]
 	lm := r.lm[fi]
 	ne := dot(n, eye)
-	sv := [3]float64{float64(ti.S[0]), float64(ti.S[1]), float64(ti.S[2])}
-	tv := [3]float64{float64(ti.T[0]), float64(ti.T[1]), float64(ti.T[2])}
-	edges := make([][3]float64, k) // b - a for each edge, the same every pixel
+	sv, tv := [3]float64{float64(ti.S[0]), float64(ti.S[1]), float64(ti.S[2])}, [3]float64{float64(ti.T[0]), float64(ti.T[1]), float64(ti.T[2])}
+	mips, rho := r.faceMips(tex, cutout), math.Max(norm3(sv), norm3(tv)) // rho: texels per unit
+	edges := make([][3]float64, k)                                       // b - a for each edge, the same every pixel
 	for i := range k {
 		edges[i] = sub(vs[(i+1)%k], vs[i])
 	}
@@ -592,7 +598,7 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 			}
 			s := dotM(pl, sv) + float64(ti.S[3])
 			tq := dotM(pl, tv) + float64(ti.T[3])
-			col, hole := shade(tex, lm, s, tq, soff, cutout)
+			col, hole := shadePixel(mips, tex, lm, s, tq, soff, cutout, pixelLOD(rho, tt, D, n))
 			if hole {
 				continue // a hole in a see-through ({name) texture: whatever is behind shows instead
 			}
