@@ -19,5 +19,7 @@ func views() []mapkit.View {
 		v("stageSteps", 0, -60, -415, 0, -280, -455), v("roofStairs", -1620, 820, 100, -1440, 1110, 50),
 		// snowfall against the sky and the north row, from the park
 		v("snowfall", -300, 250, 40, 300, 900, 260),
+		// eye height: the loop road up to the north-west corner, and a LAN desk from its chair
+		v("streetCorner", -1100, -150, 64, -960, 700, 0), v("lanDesk", -480, 236, -400, -480, 186, -432),
 	}
 }
