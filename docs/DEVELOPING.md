@@ -5,7 +5,7 @@ Agents: [AGENTS.md](../AGENTS.md) is your rulebook.
 
 ## Build
 
-You need Go 1.24+ (the map programs, checks, previews, packaging), and git, cmake and a C++
+You need Go 1.25+ (the map programs, checks, previews, packaging), and git, cmake and a C++
 compiler: `make build` fetches and builds [SDHLT](https://github.com/seedee/SDHLT) once, at the commit pinned in
 `tools/sdhlt.rev`.
 

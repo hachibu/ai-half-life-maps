@@ -65,6 +65,8 @@ tools/mapkit/paint/         the drawing kit textures use: float colour arrays, a
                             blur and resize (standard library only)
 tools/mapkit/textures/      shared base textures, noise helpers and the fonts
 tools/mapkit/fonts/         the only fonts textures may use (licences included)
+tools/mapkit/noise/         noise for terrain and textures: a thin wrapper on FastNoiseLite (MIT; OpenSimplex2
+                            fBm): Fractal, and Tiler for seamless texture noise
 tools/cmd/mapcheck/         `make test`: structure (engine limits), placements, wiring, walk routes, view cameras;
                             `mapcheck lightbudget MAP.bsp`: light samples per texture
 tools/cmd/render/           `make views` (views render concurrently)
@@ -89,7 +91,7 @@ build/                      everything generated (git-ignored); build/bin/ holds
 ## Commands
 
 ```
-# needs Go 1.24, git, cmake and a C++ compiler (for SDHLT), and ffmpeg for videos
+# needs Go 1.25, git, cmake and a C++ compiler (for SDHLT), and ffmpeg for videos
 make build MAP=<name>                  # generate, compile (SDHLT), package -> build/<name>/<name>.zip
 make test  MAP=<name>                  # structure + limits, placements, wiring, routes, view cameras
 make views MAP=<name>                  # preview PNGs in build/<name>/previews/

@@ -449,16 +449,14 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 	bands := make(chan band)
 	var wg sync.WaitGroup
 	for range runtime.GOMAXPROCS(0) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for b := range bands {
 				for _, fi := range vis {
 					r.drawFace(fi, wverts, ftr, nw[fi], dw[fi], eye, fwd, right, up, f, W, H, b, zbuf, img)
 				}
 				r.drawSprites(t, eye, fwd, right, up, f, W, H, b, zbuf, img)
 			}
-		}()
+		})
 	}
 	for y0 := 0; y0 < H; y0 += bandRows {
 		bands <- band{y0, min(y0+bandRows, H) - 1, dx}

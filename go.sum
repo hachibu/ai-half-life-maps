@@ -1,0 +1,10 @@
+github.com/Auburn/FastNoiseLite v1.1.1 h1:ezkEt1+MJUcZa4+7uXONiztapr+IJ9NMY0EMhkn+7VE=
+github.com/Auburn/FastNoiseLite v1.1.1/go.mod h1:L4QQUME0Wkn7Rq5S0oif42SLLpSCk224uw4AbF2H9sc=
+github.com/Auburn/FastNoiseLite v1.1.2-0.20260621193559-785f37a9ad76 h1:xeQCW8e3KEiF73LyO+31NtMNzRFufxqn4W98gr25F/E=
+github.com/Auburn/FastNoiseLite v1.1.2-0.20260621193559-785f37a9ad76/go.mod h1:2I9vhRlMS0uFc54l+iCQ4U+Boj5j5G55Corju0dDGow=
+github.com/chewxy/math32 v1.11.2 h1:IufN08Zwr1NKuWfY+4Tz55BcwKmyKKNdOP7KtumehnM=
+github.com/chewxy/math32 v1.11.2/go.mod h1:dOB2rcuFrCn6UHrze36WSLVPKtzPMRAQvBvUwkSsLqs=
+github.com/soypat/geometry v0.0.0-20260615162427-dce6cc7451b3 h1:v13jusDBfJqtQB0mBuz9NdnBqf4EdYAjyIVkW7i0f7Y=
+github.com/soypat/geometry v0.0.0-20260615162427-dce6cc7451b3/go.mod h1:8sjIu2Uy3XSHX8MxxCENgMmActBY3KnZa5+c71Gvxp4=
+github.com/soypat/gsdf v0.1.0 h1:2npRlV/NnAPCk4e/CPkzKw5jL7qPaOR8Mws4mC8A4hQ=
+github.com/soypat/gsdf v0.1.0/go.mod h1:ORA1rWI+xrltM3Qe1+lMIpbAOVkKnDJedICd4kArExE=
