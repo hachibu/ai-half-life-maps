@@ -227,7 +227,10 @@ func (g *gen) write(out string) error {
 	if err != nil {
 		return err
 	}
-	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "message", "BattleAxe Combat League - Fight Night")
+	// MaxRange is how far the game draws (sv_zmax; 4096 if unset). The stadium is 5600 across and 8060 corner to
+	// corner, so at 4096 the far side wasn't drawn and the upper deck saw a hall of mirrors.
+	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "message", "BattleAxe Combat League - Fight Night",
+		"MaxRange", 8192)
 	chopEnt := mapkit.BrushEntity("info_chopscale", nil, chop...)
 	text := world + mapkit.DetailEntity(detail) + strings.Join(g.bents, "") + strings.Join(g.ents, "") + chopEnt + tl
 	if err := mapkit.WriteMapFile(filepath.Join(out, name+".map"), text); err != nil {

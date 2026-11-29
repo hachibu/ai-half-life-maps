@@ -186,8 +186,10 @@ func (g *gen) write(out string) error {
 	if err != nil {
 		return err
 	}
+	// MaxRange is how far the game draws (sv_zmax; 4096 if unset): the street is about 5900 corner to corner, so the
+	// far end could go undrawn.
 	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "skyname", name,
-		"message", "JustinCon")
+		"message", "JustinCon", "MaxRange", 8192)
 	text := world + mapkit.DetailEntity(detail) + strings.Join(g.bents, "") + strings.Join(g.ents, "") + tl
 	if err := mapkit.WriteMapFile(filepath.Join(out, name+".map"), text); err != nil {
 		return err
