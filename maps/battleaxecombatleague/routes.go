@@ -49,6 +49,7 @@ func views() []mapkit.View {
 		v("aisleSteps", 720, -60, 44, 900, 0, 30), v("balconyStairs", 1890, 830, 440, 1632, 1208, 560), // 8-unit stairs
 		// interactive: the walkout buttons, the cage-lock button, a cage gate (resting open) and the blue pyro
 		v("redButton", -40, -1880, 90, 104, -1732, 76), v("blueButton", 60, 1640, 70, -104, 1476, 52),
+		v("arenaFloor", 560, -160, 64, 300, 120, 0), // eye height: the floor around the cage, the cage apron and padding
 		v("lockButton", 250, 250, 90, 330, 330, 30), v("cageGate", 110, 410, 120, 0, 296, 70),
 	}
 }
