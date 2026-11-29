@@ -5,6 +5,7 @@ import (
 	"math"
 	"math/rand/v2"
 
+	"halflifemaps/tools/mapkit/noise"
 	"halflifemaps/tools/mapkit/paint"
 )
 
@@ -19,35 +20,20 @@ func Seeded(key string) *rand.Rand {
 	return rand.New(rand.NewPCG(h.Sum64(), 0x7e47)) //nolint:gosec // repeatable art, not security
 }
 
-// TileNoise is smooth noise in 0..1 that wraps at the edges of a w x h tile: octaves of value noise on lattices of
-// cx x cy cells, then twice as many each octave, each half as strong. Unequal cx and cy stretch it (grain, streaks).
+// TileNoise is smooth noise in 0..1 that wraps at the edges of a w x h tile: OpenSimplex2 (package noise) with
+// cx x cy features across the tile in the first octave, then twice as many each octave, each half as strong.
+// Unequal cx and cy stretch it (grain, streaks). It is centred on 0.5 with about the spread the older value noise
+// had (sd about 0.11), so textures keep their contrast.
 func TileNoise(r *rand.Rand, w, h, cx, cy, octaves int) *paint.Field {
 	f := paint.NewField(w, h)
-	amp, total := 1.0, 0.0
-	for o := range octaves {
-		nx, ny := cx<<o, cy<<o
-		lat := make([]float64, nx*ny)
-		for i := range lat {
-			lat[i] = r.Float64()
+	seed := r.Int64()
+	for y := range h {
+		v := float64(y) / float64(h)
+		for x := range w {
+			f.V[y*w+x] = min(1, max(0, 0.5+0.6*noise.Tile(seed, float64(x)/float64(w), v, cx, cy, octaves)))
 		}
-		at := func(i, j int) float64 { return lat[(j%ny)*nx+i%nx] }
-		for y := range h {
-			gy := float64(y) * float64(ny) / float64(h)
-			j := int(gy)
-			ty := ease(gy - float64(j))
-			for x := range w {
-				gx := float64(x) * float64(nx) / float64(w)
-				i := int(gx)
-				tx := ease(gx - float64(i))
-				top := at(i, j)*(1-tx) + at(i+1, j)*tx
-				bot := at(i, j+1)*(1-tx) + at(i+1, j+1)*tx
-				f.V[y*w+x] += amp * (top*(1-ty) + bot*ty)
-			}
-		}
-		total += amp
-		amp *= 0.5
 	}
-	return f.Mul(1 / total)
+	return f
 }
 
 func ease(t float64) float64 { return t * t * (3 - 2*t) }
