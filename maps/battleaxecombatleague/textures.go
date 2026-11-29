@@ -246,9 +246,15 @@ func axeLogo() *paint.Canvas {
 
 // ------------------------------------------------------------------ crowd
 
-func personRow(width int, seed uint64, phones, signs float64) *paint.Canvas {
+// transparent is the colour see-through ({name) textures leave out: palette index 255 in the WAD.
+var transparent = col{0, 0, 255}
+
+// personRow is a row of seated fans, heads and shoulders, on a see-through background: a {texture on a thin
+// sheet shows them as silhouettes with the stands showing between them. back draws the same row from behind
+// (hair instead of faces, no phone screens). Shapes are drawn unsmoothed so no edge pixel mixes with the blue.
+func personRow(width int, seed uint64, phones, signs float64, back bool) *paint.Canvas {
 	r := seeded(seed)
-	im := paint.NewCanvas(width, 64, col{36, 36, 42})
+	im := paint.NewCanvas(width, 64, transparent)
 	shirts := []col{
 		{120, 45, 45},
 		{72, 62, 52},
@@ -269,18 +275,32 @@ func personRow(width int, seed uint64, phones, signs float64) *paint.Canvas {
 		pw := 15 + r.IntN(5)
 		cx := float64(x + pw/2)
 		top := float64(12 + r.IntN(8))
-		sc, sk := shirts[r.IntN(len(shirts))], skins[r.IntN(len(skins))]
+		sc, sk, hc := shirts[r.IntN(len(shirts))], skins[r.IntN(len(skins))], hairs[r.IntN(len(hairs))]
 		fx := float64(x)
-		im.RoundedRect(fx, top+12, fx+float64(pw)-1, 64, 5, sc)
-		im.Ellipse(cx-5, top, cx+5, top+13, sk)
-		im.Chord(cx-5, top-1, cx+5, top+8, 180, 360, hairs[r.IntN(len(hairs))])
+		if r.Float64() < 0.08 { // an empty seat now and then
+			x += pw
+			continue
+		}
+		im.RoundedRect(fx+1, top+12, fx+float64(pw)-2, 64, 5, sc)
+		if back {
+			im.Ellipse(cx-5, top-1, cx+5, top+13, hc)
+		} else {
+			im.Ellipse(cx-5, top, cx+5, top+13, sk)
+			im.Chord(cx-5, top-1, cx+5, top+8, 180, 360, hc)
+		}
 		switch q := r.Float64(); {
 		case q < phones:
-			im.Rect(cx+5, top-6, cx+8, top, col{235, 240, 255})
+			c := col{235, 240, 255}
+			if back {
+				c = col{20, 20, 24}
+			}
+			im.Rect(cx+5, top-6, cx+8, top, c)
 		case q < phones+signs:
 			im.Line([]float64{cx, top + 14, cx, top - 6}, col{170, 170, 170}, 1)
 			im.Rect(cx-9, top-16, cx+9, top-6, ink)
-			im.Line([]float64{cx - 6, top - 11, cx + 6, top - 11}, red, 2)
+			if !back {
+				im.Line([]float64{cx - 6, top - 11, cx + 6, top - 11}, red, 2)
+			}
 		case q < phones+signs+0.1:
 			im.Line([]float64{fx + 2, top + 16, fx - 2, top - 4}, sk, 3)
 			im.Line([]float64{fx + float64(pw) - 2, top + 16, fx + float64(pw) + 2, top - 4}, sk, 3)
@@ -290,22 +310,15 @@ func personRow(width int, seed uint64, phones, signs float64) *paint.Canvas {
 	return im
 }
 
-func crowd(seed uint64, phones, signs float64, w, h int) tx.Draw {
-	return func() *paint.Canvas { return personRow(256, seed, phones, signs).ResizeLanczos(w, h) }
-}
-
-func crowdtop() *paint.Canvas {
-	r := seeded(9)
-	a := paint.Full(64, 64, col{36, 36, 42})
-	cols := []col{{30, 20, 15}, {70, 45, 25}, {180, 150, 95}, {15, 15, 15}, {160, 115, 80}, {110, 110, 110}}
-	for y := 0; y < 64; y += 3 {
-		for x := r.IntN(3); x < 64; x += 3 {
-			if r.Float64() < 0.8 {
-				a.SetRect(x, y, x+2, y+2, cols[r.IntN(len(cols))])
-			}
+// crowd is a crowd row texture: the front at full resolution (256 x 64), the back at half (128 x 32).
+func crowd(seed uint64, phones, signs float64, back bool) tx.Draw {
+	return func() *paint.Canvas {
+		im := personRow(256, seed, phones, signs, back)
+		if back {
+			return im.ResizeNearest(128, 32)
 		}
+		return im
 	}
-	return a.Canvas()
 }
 
 // ------------------------------------------------------------------ boards and signs
@@ -533,18 +546,12 @@ func textureList() []mapkit.Texture {
 	add("CANVAS", canvas)
 	add("APRONSIDE", apronside)
 	add(texAxelogo, axeLogo)
+	// the crowd: see-through rows of fans, fronts ({CROWD*) and backs at half resolution ({CROWDB*)
 	rows := []struct{ phones, signs float64 }{{0.04, 0.02}, {0.08, 0.02}, {0.04, 0.06}}
 	for i, r := range rows {
-		add(fmt.Sprintf("CROWD%d", i+1), crowd(uint64(i+1), r.phones, r.signs, 128, 32))
+		add(fmt.Sprintf("{CROWD%d", i+1), crowd(uint64(i+1), r.phones, r.signs, false))
+		add(fmt.Sprintf("{CROWDB%d", i+1), crowd(uint64(i+1), r.phones, r.signs, true))
 	}
-	// The stands' crowd (CROWDF*): the same rows at half resolution, drawn at twice the scale, so they cover the same
-	// area with a quarter of the light samples (lighting is most of the compile). Only the floor rows next to the
-	// octagon, which players see up close, use the full-resolution CROWD*.
-	for i, r := range rows {
-		full := crowd(uint64(i+1), r.phones, r.signs, 128, 32)
-		add(fmt.Sprintf("CROWDF%d", i+1), func() *paint.Canvas { return full().ResizeLanczos(64, 16) })
-	}
-	add(texCrowdtop, crowdtop)
 	add(texRibbon1, ribbon(1))
 	add(texRibbon2, ribbon(2))
 	add(texRibbon3, ribbon(3))

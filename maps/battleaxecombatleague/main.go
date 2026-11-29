@@ -22,7 +22,7 @@ func main() {
 }
 
 var scale = map[string]float64{
-	texArenafloor: 1, texStands: 1, texSeats: 2, texStadwall: 4, texConcrete: 1, texCrowdtop: 4,
+	texArenafloor: 1, texStands: 1, texSeats: 2, texStadwall: 4, texConcrete: 1,
 	texCeiltile: 2, texRoof: 4, texTruss: 4, texRedstrip: 4, texBluestrip: 4,
 }
 
@@ -205,8 +205,10 @@ func generate(out string) error {
 	g.octagon()
 	g.rig()
 	g.floor()
-	for _, part := range mapkit.Chunks(g.crowd, 384) { // the crowd: decoration only, no collision; in chunks so each has a small bbox
-		g.bent("func_illusionary", part)
+	// the crowd: decoration only, no collision; in chunks so each has a small bbox. Render mode 4 makes the
+	// {textures' blue pixels see-through, so the fans are silhouettes.
+	for _, part := range mapkit.Chunks(g.crowd, 384) {
+		g.bent("func_illusionary", part, "rendermode", 4, "renderamt", 255)
 	}
 	g.pyroAndLights()
 	g.interactive()
@@ -220,7 +222,7 @@ func (g *gen) write(out string) error {
 	// most of hlrad's time (visibility between patches, form factors, bounces). Direct light keeps full detail.
 	// (Not the walls the locker rooms and tunnels are built from: STANDS, STADWALL, CONCRETE. Those rooms are lit
 	// mostly by bounces, and bigger patches there visibly darkened them.)
-	chop := []any{texSeats, 2, texRoof, 2, texCrowdtop, 2, "CROWDF1", 2, "CROWDF2", 2, "CROWDF3", 2, texMetal, 2, texTruss, 2, texLightbeam, 4}
+	chop := []any{texSeats, 2, texRoof, 2, "{CROWDB1", 2, "{CROWDB2", 2, "{CROWDB3", 2, texMetal, 2, texTruss, 2, texLightbeam, 4}
 	tl, err := mapkit.Texlights(filepath.Join(out, name+".wad"), emissive, 2)
 	if err != nil {
 		return err
