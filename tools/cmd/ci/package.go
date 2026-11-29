@@ -12,7 +12,7 @@ import (
 )
 
 // cmdPackage makes a built map a drop-in zip. build/<MAP>/valve/ is laid out like the game's valve/ folder
-// (maps/, gfx/env/, sprites/, sound/). This copies the compiled .bsp into it, writes maps/<MAP>.res so servers
+// (maps/, gfx/env/, models/, sprites/, sound/). This copies the compiled .bsp into it, writes maps/<MAP>.res so servers
 // send the custom files to joining players, and zips valve/ plus the map's README into build/<MAP>/<MAP>.zip.
 func cmdPackage(root, name string) error {
 	bd := filepath.Join(root, "build", name)
@@ -24,7 +24,7 @@ func cmdPackage(root, name string) error {
 		return err
 	}
 	var extras []string
-	for _, sub := range []string{"gfx", "sprites", "sound"} {
+	for _, sub := range []string{"gfx", "models", "sprites", "sound"} {
 		files, err := filesUnder(valve, sub)
 		if err != nil {
 			return err

@@ -60,7 +60,7 @@ The repo is laid out so that two agent sessions almost never edit the same file:
 tools/sdhlt.rev             the SDHLT commit `make build` compiles maps with (hlcsg/hlbsp/hlvis/hlrad)
 tools/mapkit/               what map programs import: brushes and entities (Valve 220 .map text), zone assembly
                             (ZoneMap), SplitDetail (func_detail), Chunks, Texlights (glowing textures), WAD
-                            writer, skybox/sprite/WAV writers, Main (generate, or print routes / views as JSON)
+                            writer, skybox/sprite/WAV/studio-model writers, Snowfall (3-D snow models), Main (generate, or print routes / views as JSON)
 tools/mapkit/paint/         the drawing kit textures use: float colour arrays, aliased shapes, TrueType text,
                             blur and resize (standard library only)
 tools/mapkit/textures/      shared base textures, noise helpers and the fonts

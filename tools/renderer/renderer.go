@@ -1,7 +1,7 @@
 // Package renderer is the software preview renderer for compiled BSPs (Go port of the old Python renderer, same
 // pixels): textures, baked lightmaps, skybox, additive brushes, animated sprites, moving brush entities (rotating
 // fans, sliding doors via Dyn), and, added since the port, animated (+0..+9) and scrolling (scroll* on
-// func_conveyor) textures. It approximates the game (no texture filtering); it's for previews and videos.
+// func_conveyor) textures and studio models shown by env_sprite (studio.go). It approximates the game (no texture filtering); it's for previews and videos.
 //
 // Floating point follows numpy's operation order exactly (see dot/dotM below), so images match the Python
 // renderer pixel for pixel.
@@ -84,6 +84,7 @@ type Renderer struct {
 	M      *bspfile.BSP
 	sky    map[string]image3
 	sprite []sprite
+	models []studioEnt // env_sprites showing studio models (.mdl)
 	add    map[int]float64
 	// anim maps an animated texture (+0NAME .. +9NAME) to its frames in order; scroll maps a face of a scroll*
 	// texture on a func_conveyor to its scroll speed in texels a second (the pattern moves towards +u).
@@ -125,25 +126,12 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 		}
 		r.sky[k] = im
 	}
-	sprCache := map[string][]sprFrame{}
+	ac := &assetCache{root: assetRoot, spr: map[string][]sprFrame{}, mdl: map[string]*Studio{}}
 	for _, e := range m.Entities {
 		if e.Get("classname") == "env_sprite" && e.Get("model") != "" {
-			path := filepath.Join(assetRoot, e.Get("model"))
-			if _, err := os.Stat(path); err != nil {
-				continue
+			if err := r.addSprite(e, ac); err != nil {
+				return nil, err
 			}
-			if _, ok := sprCache[path]; !ok {
-				fr, err := readSPR(path)
-				if err != nil {
-					return nil, fmt.Errorf("%s: %w", path, err)
-				}
-				sprCache[path] = fr
-			}
-			o := vec3(e.Get("origin"))
-			r.sprite = append(r.sprite, sprite{
-				e.Get("targetname"), startsOn(e), o, numOr(e, "scale", 1), sprCache[path],
-				numOr(e, "renderamt", 255) / 255, numOr(e, "framerate", 10),
-			})
 		}
 		if mi, ok := modelIndex(e.Get("model")); ok && e.Get("rendermode") == "5" && mi < len(m.Models) {
 			md := m.Models[mi]
@@ -210,6 +198,46 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 		r.lm[i] = lm
 	}
 	return r, nil
+}
+
+// assetCache holds the sprites and studio models already loaded, by path.
+type assetCache struct {
+	root string
+	spr  map[string][]sprFrame
+	mdl  map[string]*Studio
+}
+
+// addSprite loads env_sprite e's sprite (.spr) or studio model (.mdl); a missing file is skipped.
+func (r *Renderer) addSprite(e bspfile.Entity, ac *assetCache) error {
+	path := filepath.Join(ac.root, e.Get("model"))
+	if _, err := os.Stat(path); err != nil {
+		return nil //nolint:nilerr // the game would show nothing either
+	}
+	if strings.HasSuffix(strings.ToLower(path), ".mdl") {
+		if _, ok := ac.mdl[path]; !ok {
+			st, err := ReadStudio(path)
+			if err != nil {
+				return fmt.Errorf("%s: %w", path, err)
+			}
+			ac.mdl[path] = st
+		}
+		r.models = append(r.models, studioEnt{
+			startsOn(e), vec3(e.Get("origin")), ac.mdl[path], numOr(e, "renderamt", 255) / 255, numOr(e, "framerate", 1),
+		})
+		return nil
+	}
+	if _, ok := ac.spr[path]; !ok {
+		fr, err := readSPR(path)
+		if err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
+		ac.spr[path] = fr
+	}
+	r.sprite = append(r.sprite, sprite{
+		e.Get("targetname"), startsOn(e), vec3(e.Get("origin")), numOr(e, "scale", 1), ac.spr[path],
+		numOr(e, "renderamt", 255) / 255, numOr(e, "framerate", 10),
+	})
+	return nil
 }
 
 // faceTex is the texture a face shows at the current time (an animated texture's current frame) and its scroll
@@ -426,6 +454,7 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 	}
 	close(bands)
 	wg.Wait()
+	r.drawModels(t, eye, fwd, right, up, f, W, H, zbuf, img) // after every band: the depth buffer is complete
 	out := make([]byte, W*H*3)
 	for i, c := range img {
 		for k := range 3 {
