@@ -51,7 +51,8 @@ func drifts(r *rand.Rand, n int) *paint.Field {
 
 var roadTex *paint.Canvas
 
-// snowroad is packed road snow with two pairs of tyre ruts running along the image's y axis (world y on a floor).
+// snowroad is the old road texture, still drawn (and discarded, see roadDetail) for the generators it consumes:
+// packed road snow with two pairs of tyre ruts running along the image's y axis (world y on a floor).
 // It is drawn once: its noise comes from generators the later textures share, so a second draw would change them.
 func snowroad() *paint.Canvas {
 	if roadTex == nil {
@@ -63,18 +64,6 @@ func snowroad() *paint.Canvas {
 		roadTex = c.Canvas()
 	}
 	return roadTex
-}
-
-// snowroadX is snowroad transposed: the ruts run along x, for the roads that do.
-func snowroadX() *paint.Canvas {
-	src := snowroad()
-	out := paint.NewCanvas(src.H, src.W, col{})
-	for y := range src.H {
-		for x := range src.W {
-			copy(out.Pix[4*(x*out.W+y):4*(x*out.W+y)+4], src.Pix[4*(y*src.W+x):4*(y*src.W+x)+4])
-		}
-	}
-	return out
 }
 
 func ice() *paint.Canvas {
@@ -502,13 +491,17 @@ func textureList() []mapkit.Texture {
 		"TVBLACK", texStep, texTrim, texMetal, "BRICK", "CARPET", texLamp, "GLASS", texCarglass, texTire, texCarred, texCarblue,
 		"CARSILVER", texWoodfence, "sky",
 	} {
+		if k == "BRICK" {
+			add(k, brickDetail(tx.Base(k)))
+			continue
+		}
 		add(k, tx.Base(k))
 	}
 	// outdoor
-	add(texSnow, snow(1))
-	add(texRoofsnow, snow(2))
-	add(texSnowroad, snowroad)
-	add(texSnowroadX, snowroadX)
+	add(texSnow, snowDetail(1, snow(1)))
+	add(texRoofsnow, snowDetail(2, snow(2)))
+	add(texSnowroad, roadDetail)
+	add(texSnowroadX, roadDetailX)
 	add(texIce, ice)
 	add(texRinkboard, rinkboard)
 	for _, s := range []struct {
@@ -563,7 +556,7 @@ func textureList() []mapkit.Texture {
 	add(texDesk, noiseTex(32, 32, 2, 0.2, 0.8, col{60, 55, 70}, col{85, 80, 95}))
 	add(texCrt, noiseTex(32, 32, 2, 0.2, 0.8, col{175, 165, 140}, col{215, 205, 180}))
 	add(texChair, noiseTex(16, 16, 1, 0.4, 0, col{20, 20, 30}, col{55, 50, 80}))
-	add("KEYBOARD", noiseTex(16, 16, 1, 0.3, 0.7, col{170, 165, 150}, col{210, 205, 190}))
+	add("KEYBOARD", keyboard(noiseTex(16, 16, 1, 0.3, 0.7, col{170, 165, 150}, col{210, 205, 190})))
 	for i, h := range handles {
 		add(handleTex(h), handleScreen(h, i%2 == 0))
 	}

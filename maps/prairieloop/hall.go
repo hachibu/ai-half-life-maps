@@ -344,7 +344,7 @@ func (g *gen) pod(pi int, px, py float64) {
 		kx, ky := px+dx*44, py+dy*44
 		chx, chy := px+dx*86, py+dy*86
 		bx, by := px+dx*98, py+dy*98
-		g.decor = append(g.decor, g.box(kx-kw, ky-kd, tableH, kx+kw, ky+kd, tableH+2, "KEYBOARD"),
+		g.decor = append(g.decor, g.box(kx-kw, ky-kd, tableH, kx+kw, ky+kd, tableH+2, texCrt, mapkit.Sides{Top: keyboardTex(kx, ky, dx, dy)}),
 			g.box(chx-12, chy-12, hf, chx+12, chy+12, hf+18, texChair),
 			g.box(bx-cw, by-cd, hf+18, bx+cw, by+cd, hf+50, texChair))
 	}
