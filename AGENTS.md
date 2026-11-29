@@ -91,7 +91,7 @@ build/                      everything generated (git-ignored); build/bin/ holds
 ## Commands
 
 ```
-# needs Go 1.24, git, cmake and a C++ compiler (for SDHLT), and ffmpeg for videos
+# needs Go 1.25, git, cmake and a C++ compiler (for SDHLT), and ffmpeg for videos
 make build MAP=<name>                  # generate, compile (SDHLT), package -> build/<name>/<name>.zip
 make test  MAP=<name>                  # structure + limits, placements, wiring, routes, view cameras
 make views MAP=<name>                  # preview PNGs in build/<name>/previews/
