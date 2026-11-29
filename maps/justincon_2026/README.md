@@ -31,7 +31,7 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
 Three breaker switches: inside the north garage (smash the garage door first), on the south side of the
 loop tunnel, and on a pole at the far west end of the street. Flip all three and everyone sees
 "POWER RESTORED", the park transformer explodes, the screen shakes, an alarm sounds, and the JustinCon
-server-room door opens for a while. Inside: an ARMORY button that gives every weapon. It can happen again
+server-room door opens for a while. A sign beside the door (and a message when you walk up to it) says where the breakers are. Inside: an ARMORY button that gives every weapon. It can happen again
 after 45 seconds.
 
 Also: breakable garage door and crates, a steam-vent updraft (jump in) behind a south-row house, a teleport
@@ -77,6 +77,7 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/axeTunnel.jpg?v=b1bc7e3" alt="axeTunnel" width="400"><br>`axeTunnel` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/moonTunnel.jpg?v=b1bc7e3" alt="moonTunnel" width="400"><br>`moonTunnel` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/serverroom.jpg?v=b1bc7e3" alt="serverroom" width="400"><br>`serverroom` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/farend.jpg?v=b1bc7e3" alt="farend" width="400"><br>`farend` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/basementStairs.jpg?v=b1bc7e3" alt="basementStairs" width="400"><br>`basementStairs` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/hallStairs.jpg?v=b1bc7e3" alt="hallStairs" width="400"><br>`hallStairs` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/kitchenStairs.jpg?v=b1bc7e3" alt="kitchenStairs" width="400"><br>`kitchenStairs` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/serverDoor.jpg?v=b1bc7e3" alt="serverDoor" width="400"><br>`serverDoor` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/stageSteps.jpg?v=b1bc7e3" alt="stageSteps" width="400"><br>`stageSteps` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/roofStairs.jpg?v=b1bc7e3" alt="roofStairs" width="400"><br>`roofStairs` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/snowfall.jpg?v=b1bc7e3" alt="snowfall" width="400"><br>`snowfall` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/streetCorner.jpg?v=b1bc7e3" alt="streetCorner" width="400"><br>`streetCorner` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/lanDesk.jpg?v=b1bc7e3" alt="lanDesk" width="400"><br>`lanDesk` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/parkedCar.jpg?v=b1bc7e3" alt="parkedCar" width="400"><br>`parkedCar` |

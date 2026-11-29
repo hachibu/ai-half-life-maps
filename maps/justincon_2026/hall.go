@@ -361,7 +361,7 @@ func (g *gen) restoreThePower() {
 	}
 	g.point("multi_manager", -100, -560, -120, "targetname", "breaker_mm", "breaker_count", 0, "breaker_msg", 0)
 	g.point("game_counter", -100, -560, -110, "targetname", "breaker_count", "target", "power_mm", "health", 3, "frags", 0, "spawnflags", 2)
-	g.point("game_text", -100, -560, -100, "targetname", "breaker_msg", "message", "A breaker was switched on.  (Flip all 3 to restore power)",
+	g.point("game_text", -100, -560, -100, "targetname", "breaker_msg", "message", "A breaker was switched on.  Flip all 3 (north garage, south tunnel, west street pole) to restore power.",
 		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 3,
 		"channel", 2, "spawnflags", 1)
 	g.point("multi_manager", -100, -560, -90, "targetname", "power_mm", "msg_power", 0, "boom", 0.2, "shake", 0.2, "alarm_snd", 0.6,
@@ -377,6 +377,13 @@ func (g *gen) restoreThePower() {
 		g.point("ambient_generic", p[0], p[1], p[2], "targetname", "alarm_snd", "message", "justincon_2026/alarm.wav", "health", 9,
 			"spawnflags", 4|16, "pitch", 100, "pitchstart", 100)
 	}
+	// how to get in: a sign beside the door, and a hint when you walk up to it
+	g.decor = append(g.decor, g.sign(texPowerHint, sdoorX1+12, hallY0+8, hf+20, sdoorX1+100, hallY0+12, hf+108, "n"))
+	g.bent("trigger_multiple", []string{g.box(sdoorX0, hallY0+8, hf, sdoorX1, hallY0+72, hf+72, "AAATRIGGER")}, "target", "door_hint", "wait", 8)
+	g.point("game_text", sdoorX0, hallY0+40, hf+80, "targetname", "door_hint", "message",
+		"SERVER ROOM: no power.  Flip the 3 breakers: north garage (smash the door), south side of the loop tunnel, pole at the far west of the street.",
+		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 5,
+		"channel", 3)
 	g.serverRoom()
 	// stage marquee (animated) + teleport pad on the stage -> blue house roof
 	g.decor = append(g.decor, g.sign(texMarquee0, -320, -280, hf, 320, -278, hf+32, "n"),

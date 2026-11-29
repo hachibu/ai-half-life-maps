@@ -301,7 +301,9 @@ func (g *gen) house(h layout.House) {
 	for j := 1.0; j <= 21; j++ { // 8-unit risers down to the basement floor (bf = -176)
 		k.b(200-12*j, 128, bf, 212-12*j, 208, -8*j, texBasewall, faces{sideTop: texStep})
 	}
-	k.b(-40, 124, 0, 200, 128, 36, texTrim, nil, &g.decor)
+	// railing along the stairwell; it stops short of the landing so the way onto the stairs (past the fridge) stays
+	// wide. Solid, so routes check the way around it.
+	k.b(-40, 124, 0, 176, 128, 36, texTrim, nil)
 	g.houseWalls(k)
 	g.houseInterior(k)
 	g.exterior(k)
@@ -365,8 +367,8 @@ func (g *gen) houseInterior(k houseKit) {
 	k.b(-240, -150, 0, -228, -30, 56, texCouch, nil)
 	k.s(texNewscast, 30, -140, 36, 40, -80, 76, "w", &g.w, "TVBLACK")
 	k.b(-140, -120, 0, -90, -60, 18, texStep, nil)
-	k.b(200, -200, 0, 240, 60, 36, texTrim, faces{sideTop: "COUNTER"})
-	k.b(206, 70, 0, 240, 110, 80, "FRIDGE", nil)
+	k.b(200, -200, 0, 240, 4, 36, texTrim, faces{sideTop: "COUNTER"})
+	k.b(206, 10, 0, 240, 50, 80, "FRIDGE", nil) // leaves y 50-128 clear to walk onto the stair landing
 	// porch
 	k.b(-64, -272, 0, 64, -224, 8, texTrim, faces{sideTop: texWoodfloor})
 	k.b(56, -232, 92, 68, -224, 110, texMetal, faces{"s": texLamp}, &g.decor)
