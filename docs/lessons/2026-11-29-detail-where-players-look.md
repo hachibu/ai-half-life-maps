@@ -19,10 +19,11 @@ What a player sees at their feet and on desks matters most; plain noise has noth
 
 ## Rule
 
-- Ground players walk on: 256-px tiles at scale 1, drawn to tile without seams (`tileNoise` in
-  `maps/prairieloop/detail.go` wraps), with shapes, not just noise: tyre tracks worn to asphalt, slush patches.
+- Ground players walk on: 256-px tiles at scale 1, drawn to tile without seams (`textures.TileNoise` wraps), with shapes, not just noise: tyre tracks worn to asphalt, slush patches.
 - Props seen up close (keyboards, signs): draw the object and fit the texture to the face (`keyboardTex`).
 - Keep coarse scales for big surfaces players don't get near (sky-facing walls, far fields), and check
   `make test`'s light-sample line after changing scales.
+- Draw new textures with their own generator (`textures.Seeded(name)`) and wrapping noise (`textures.TileNoise`);
+  the shared kit has helpers for wood, concrete, siding, fabric, brushed metal and plaster (`textures/detail.go`).
 - Replacing a texture that drew from a shared generator (`tx.RNG`, `prng`)? Run the old drawing first and discard
   it, or every texture after it changes.
