@@ -1,8 +1,8 @@
-// Command prairieloop generates Prairie Loop Winter: JustinCon After Hours (Half-Life 1 deathmatch): a snowed-in
+// Command justincon generates JustinCon (Half-Life 1 deathmatch; it was called Prairie Loop): a snowed-in
 // prairie loop street; nine basements joined by a ring tunnel; the blue house's second staircase reveals
 // JustinCon, a 32-PC neon LAN hall where BattleAxe faces Crescent.
 //
-//	go run ./maps/prairieloop    (or: make build MAP=prairieloop)
+//	go run ./maps/justincon    (or: make build MAP=justincon)
 package main
 
 import (
@@ -12,11 +12,11 @@ import (
 	"sort"
 	"strings"
 
-	"halflifemaps/maps/prairieloop/layout"
+	"halflifemaps/maps/justincon/layout"
 	"halflifemaps/tools/mapkit"
 )
 
-const name = "prairieloop"
+const name = "justincon"
 
 func main() {
 	mapkit.Main(mapkit.Program{Name: name, Generate: generate, Routes: routes, Views: views})
@@ -187,7 +187,7 @@ func (g *gen) write(out string) error {
 		return err
 	}
 	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "skyname", name,
-		"message", "Prairie Loop Winter: JustinCon After Hours")
+		"message", "JustinCon")
 	text := world + mapkit.DetailEntity(detail) + strings.Join(g.bents, "") + strings.Join(g.ents, "") + tl
 	if err := mapkit.WriteMapFile(filepath.Join(out, name+".map"), text); err != nil {
 		return err
@@ -202,10 +202,10 @@ func (g *gen) write(out string) error {
 	if err := writeSkybox(filepath.Join(valve, "gfx", "env", name)); err != nil {
 		return err
 	}
-	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "prairie_burst.spr"), 128, 128, burstFrames(), snowPal, 64); err != nil {
+	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_burst.spr"), 128, 128, burstFrames(), snowPal, 64); err != nil {
 		return err
 	}
-	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "prairie_steam.spr"), 64, 64, steamFrames(), snowPal, 32); err != nil {
+	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_steam.spr"), 64, 64, steamFrames(), snowPal, 32); err != nil {
 		return err
 	}
 	if err := makeSounds(filepath.Join(valve, "sound", "justincon")); err != nil {

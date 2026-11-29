@@ -4,7 +4,7 @@
 //	    VIEWS.json = [[name, [x,y,z] eye, [x,y,z] target], ...]; renders every view concurrently and writes
 //	    OUTDIR/<name>.png plus OUTDIR/_sheet.png (half-size tiles, 3 per row)
 //
-// Videos use package renderer directly (see maps/prairieloop/video).
+// Videos use package renderer directly (see maps/justincon/video).
 package main
 
 import (

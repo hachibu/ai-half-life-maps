@@ -20,12 +20,12 @@ you can download each one ready to play.
 </td>
 </tr>
 <tr>
-<td width="50%"><a href="maps/prairieloop/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/street.jpg?v=b1bc7e3" alt="Prairie Loop Winter: JustinCon After Hours" width="100%"></a></td>
+<td width="50%"><a href="maps/justincon/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/street.jpg?v=b1bc7e3" alt="JustinCon" width="100%"></a></td>
 <td>
-<h3><a href="maps/prairieloop/">Prairie Loop Winter: JustinCon After Hours</a></h3>
+<h3><a href="maps/justincon/">JustinCon</a></h3>
 <p>Snowstorm on a prairie loop street; nine basements and tunnels lead to a neon LAN hall where BattleAxe faces Crescent. Includes the Restore the Power event.</p>
-<p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/prairieloop_walkthrough.mp4">Watch the walkthrough</a></b> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/prairieloop.zip">Download</a></b> · <a href="maps/prairieloop/">More screenshots</a></p>
-<p><a href="maps/prairieloop/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/reveal.jpg?v=b1bc7e3" alt="reveal" width="130"></a> <a href="maps/prairieloop/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/compRoom.jpg?v=b1bc7e3" alt="compRoom" width="130"></a> <a href="maps/prairieloop/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/prairieloop/bluehouse.jpg?v=b1bc7e3" alt="bluehouse" width="130"></a></p>
+<p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_walkthrough.mp4">Watch the walkthrough</a></b> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon.zip">Download</a></b> · <a href="maps/justincon/">More screenshots</a></p>
+<p><a href="maps/justincon/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/reveal.jpg?v=b1bc7e3" alt="reveal" width="130"></a> <a href="maps/justincon/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/compRoom.jpg?v=b1bc7e3" alt="compRoom" width="130"></a> <a href="maps/justincon/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon/bluehouse.jpg?v=b1bc7e3" alt="bluehouse" width="130"></a></p>
 </td>
 </tr>
 </table>
@@ -35,7 +35,7 @@ you can download each one ready to play.
 
 1. **Download** a map's zip from the table above, or every map from the [latest release](../../releases/latest).
 2. **Unzip** it and copy its `valve` folder into your Half-Life folder, merging with what's there.
-3. **Start a server** (or a LAN game) and run `map <name>` in the console, for example `map prairieloop`.
+3. **Start a server** (or a LAN game) and run `map <name>` in the console, for example `map justincon`.
 
 ## How they're made
 

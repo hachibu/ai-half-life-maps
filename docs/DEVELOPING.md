@@ -12,18 +12,18 @@ compiler: `make build` fetches and builds [SDHLT](https://github.com/seedee/SDHL
 ```
 make tools                               # build the Go tools into build/bin/ (make build does this for you)
 make sdhlt                               # fetch + build the pinned SDHLT compiler (make build does this for you)
-make build MAP=prairieloop               # describe, compile (SDHLT: full VIS + full lighting), package -> build/prairieloop/prairieloop.zip
-make build MAP=prairieloop LIGHT=quick VIS=fast   # a quick draft compile while iterating
-make test  MAP=prairieloop               # limits, placements, wiring, walk routes (Go)
-make views MAP=prairieloop               # preview images
-make video MAP=prairieloop               # walkthrough video (maps that have one; needs ffmpeg)
+make build MAP=justincon               # describe, compile (SDHLT: full VIS + full lighting), package -> build/justincon/justincon.zip
+make build MAP=justincon LIGHT=quick VIS=fast   # a quick draft compile while iterating
+make test  MAP=justincon               # limits, placements, wiring, walk routes (Go)
+make views MAP=justincon               # preview images
+make video MAP=justincon               # walkthrough video (maps that have one; needs ffmpeg)
 make unit                                # Go unit tests
 make lint                                # golangci-lint on the Go code
 make readme V=<previews commit>          # refresh the README screenshot sections (and their image version)
 make all                                 # every map
 ```
 
-A full build takes about a minute for prairieloop and three to four minutes for battleaxecombatleague on
+A full build takes about a minute for justincon and three to four minutes for battleaxecombatleague on
 GitHub's runners (mostly lighting); a draft build takes seconds.
 
 ## Contribute (agents and humans)

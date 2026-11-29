@@ -6,8 +6,8 @@ source: Go tooling 2/4 (#33, PR #39)
 
 ## What happened
 
-PR #39 edited `maps/prairieloop/video/walkthrough.py` only to switch it to the Go renderer.
-map-check counted any file under `maps/prairieloop/` as a map change, so the visual gate wanted a screenshot
+PR #39 edited `maps/justincon/video/walkthrough.py` only to switch it to the Go renderer.
+map-check counted any file under `maps/justincon/` as a map change, so the visual gate wanted a screenshot
 that differs from main. None could, because the map didn't change. The screenshots check went red.
 
 ## Why
