@@ -87,6 +87,9 @@ type Renderer struct {
 	sprite []sprite
 	models []studioEnt // env_sprites showing studio models (.mdl)
 	mips   map[*bspfile.Texture][]mipLevel
+	// ZMax is how far the game draws: the map's worldspawn MaxRange (sv_zmax), 4096 if unset. Nothing farther along
+	// the view is drawn (it shows black; in the game, a hall of mirrors).
+	ZMax float64
 	// Raw draws textures and lightmaps unfiltered (nearest texel, flat light squares), as the renderer did before
 	// it filtered like the game (filter.go).
 	Raw bool
@@ -121,8 +124,10 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 	}
 	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, anim: animFrames(m.Textures), scroll: scrollFaces(m), MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
 	skyname := ""
+	r.ZMax = 4096
 	if len(m.Entities) > 0 {
 		skyname = m.Entities[0].Get("skyname")
+		r.ZMax = numOr(m.Entities[0], "MaxRange", 4096)
 	}
 	for _, k := range []string{"rt", "lf", "bk", "ft", "up", "dn"} {
 		im, err := readTGA(filepath.Join(assetRoot, "gfx", "env", skyname+k+".tga"))
@@ -411,7 +416,7 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 	f := hw / math.Tan(fov/2*(math.Pi/180))
 	zbuf := make([]float64, W*H)
 	for i := range zbuf {
-		zbuf[i] = math.Inf(1)
+		zbuf[i] = r.ZMax / f // depth is stored as tt (distance along the view / f): the far plane
 	}
 	img := make([][3]float64, W*H)
 
