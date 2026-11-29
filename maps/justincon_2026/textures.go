@@ -496,7 +496,7 @@ func textureList() []mapkit.Texture {
 	for _, k := range []string{
 		texWallpaper, texWoodfloor, texCeiling, texBasewall, texCeiltile, texCouch, "COUNTER", "FRIDGE",
 		"TVBLACK", texStep, texTrim, texMetal, "BRICK", "CARPET", texLamp, "GLASS", texCarglass, texTire, texCarred, texCarblue,
-		"CARSILVER", texWoodfence, "sky",
+		texCarsilver, texWoodfence, "sky",
 	} {
 		add(k, tx.Base(k))
 	}
@@ -509,6 +509,7 @@ func textureList() []mapkit.Texture {
 	add(texClip, tx.Solid(16, 16, col{255, 128, 0}))
 	add(texCarlamp, lens(col{235, 228, 190}))
 	add(texCartail, lens(col{170, 30, 30}))
+	add(texCaramber, lens(col{225, 140, 35}))
 	add(texCarplate, numberPlate)
 	add(texSnowroad, roadDetail)
 	add(texSnowroadX, roadDetailX)

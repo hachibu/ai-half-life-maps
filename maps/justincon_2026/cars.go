@@ -70,9 +70,11 @@ func (g *gen) car(x, y float64, paint string, alongX bool) {
 	box(-101, -8, 27, -99, 8, 33, texCarplate, &g.decor)
 }
 
-// minivan is a 1990s one-box minivan parked at (x, y): short sloping nose, a long glass cabin with painted
-// pillars, a sliding-door seam, grey lower cladding, roof rails and tall tail lights. Same frame and solidity
-// rules as car.
+// minivan is an early-1990s family minivan parked at (x, y), modelled on the second-generation (1991-95) vans:
+// a short rounded nose that runs into a steeply raked windshield, a long low roof, flush glass with blacked-out
+// pillars, one sliding door on the passenger (right) side, two-tone paint with grey lower body and bumpers,
+// wraparound headlamps with amber corners, tall tail lamps beside the liftgate, a roof rack and alloy wheels.
+// No badges. Same frame and solidity rules as the other cars: body, glass, roof and wheels solid, trim decoration.
 func (g *gen) minivan(x, y float64, paint string, alongX bool) {
 	at := func(u, v, z float64) mapkit.V3 {
 		if alongX {
@@ -84,6 +86,7 @@ func (g *gen) minivan(x, y float64, paint string, alongX bool) {
 		a, b := at(u0, v0, z0), at(u1, v1, z1)
 		g.decor = append(g.decor, g.box(min(a[0], b[0]), min(a[1], b[1]), z0, max(a[0], b[0]), max(a[1], b[1]), z1, tex))
 	}
+	side := func(sv, v0, v1 float64) (float64, float64) { return min(sv*v0, sv*v1), max(sv*v0, sv*v1) }
 	hull := func(pts [][3]float64, tex, top string) {
 		var vs []mapkit.V3
 		for _, p := range pts {
@@ -93,47 +96,77 @@ func (g *gen) minivan(x, y float64, paint string, alongX bool) {
 		}
 		g.w = append(g.w, g.Hull(vs, tex, top))
 	}
-	// lower body: the nose slopes up from the bumper to the windshield
-	hull([][3]float64{{96, 30, 14}, {96, 30, 36}, {88, 38, 14}, {86, 38, 42}, {56, 39, 52}, {-92, 39, 14}, {-92, 39, 52}, {-97, 33, 14}, {-97, 33, 52}},
-		paint, texSnow)
-	// glass cabin: steep windshield, long flat roof, near-vertical back
-	hull([][3]float64{{56, 37, 51}, {18, 34, 90}, {-84, 34, 90}, {-95, 36, 51}}, texCarglass, "")
-	hull([][3]float64{{17, 32, 89}, {17, 31, 95}, {-83, 32, 89}, {-83, 31, 95}}, paint, texSnow) // painted roof, snow on top
-	// pillars (A, B behind the front door, C at the sliding door's rear, D) in body colour, and the door seams
+	// lower body: rounded nose rising to the windshield base, near-vertical tail
+	hull([][3]float64{
+		{97, 26, 15},
+		{97, 26, 31},
+		{94, 33, 14},
+		{93, 33, 36},
+		{87, 37, 14},
+		{84, 37, 41},
+		{52, 38, 47},
+		{-93, 38, 14},
+		{-93, 38, 47},
+		{-97, 32, 15},
+		{-97, 32, 47},
+	}, paint, texSnow)
+	// greenhouse: raked windshield, long roof, slightly sloped liftgate glass; tumblehome to the roof
+	hull([][3]float64{{52, 36, 46}, {16, 33, 79}, {-85, 33, 79}, {-93, 36, 46}}, texCarglass, "")
+	hull([][3]float64{{15, 31, 78}, {14, 30, 83}, {-84, 31, 78}, {-83, 30, 83}}, paint, texSnow) // painted roof, snow on top
+	black := texTire
 	for _, sv := range []float64{-1, 1} {
-		o0, o1 := sv*34, sv*38
-		for _, p := range [][2]float64{{14, 22}, {-24, -18}, {-62, -56}} {
-			box(p[0], min(o0, o1), 52, p[1], max(o0, o1), 89, paint)
+		g0, g1 := side(sv, 33.5, 37.5)
+		for _, p := range [][2]float64{{12, 17}, {-40, -36}} { // flush-glass look: B and C pillars blacked out
+			box(p[0], g0, 47, p[1], g1, 79, black)
 		}
-		box(-95, min(o0, o1), 52, -88, max(o0, o1), 89, paint)
-		s0, s1 := sv*39, sv*40
-		box(-19, min(s0, s1), 18, -18, max(s0, s1), 52, texTire) // front door / sliding door seam
-		box(-60, min(s0, s1), 18, -59, max(s0, s1), 52, texTire) // sliding door's rear edge
-		box(-50, min(s0, s1), 47, -18, max(s0, s1), 48, texTire) // sliding-door track under the window
-		c0, c1 := sv*38, sv*41
-		box(-92, min(c0, c1), 14, 86, max(c0, c1), 24, "CARSILVER") // grey lower cladding
-		r0, r1 := sv*24, sv*27
-		box(-80, min(r0, r1), 95, 12, max(r0, r1), 99, texTire) // roof rails
-		box(97, sv*12, 26, 98, sv*30, 34, texCarlamp)           // wide headlights
-		l0, l1 := sv*26, sv*34
-		box(-98, min(l0, l1), 38, -97, max(l0, l1), 74, texCartail) // tall tail lights
-		m0, m1 := sv*38, sv*44
-		box(38, min(m0, m1), 52, 42, max(m0, m1), 57, texTire) // mirror
+		box(-93, g0, 47, -86, g1, 79, paint) // D pillar in body colour
+		s0, s1 := side(sv, 38, 39)
+		box(48, s0, 18, 49, s1, 46, black) // front door's leading edge
+		box(14, s0, 18, 15, s1, 46, black) // front door's trailing edge (at the B pillar)
+		if sv < 0 {                        // the one sliding door, passenger side
+			box(-58, s0, 18, -57, s1, 46, black)
+			box(-56, s0, 44, -16, s1, 45, black) // its track, under the window
+		}
+		c0, c1 := side(sv, 37.5, 40)
+		box(-93, c0, 14, 86, c1, 30, texCarsilver) // two-tone: grey lower body
+		p0, p1 := side(sv, 39.8, 40.2)
+		box(-93, p0, 30, 86, p1, 31, texCartail) // pinstripe on the colour break
+		r0, r1 := side(sv, 23, 26)
+		box(-78, r0, 83, 8, r1, 86, black) // roof rails
+		h0, h1 := side(sv, 14, 30)
+		box(96, h0, 31, 97.5, h1, 37, texCarlamp) // wraparound headlamps: the front ...
+		w0, w1 := side(sv, 36, 37.6)
+		box(84, w0, 31, 91, w1, 37, texCaramber) // ... and the amber corner round the side
+		l0, l1 := side(sv, 27, 35)
+		box(-98, l0, 33, -97, l1, 70, texCartail) // tall tail lamps beside the liftgate
+		m0, m1 := side(sv, 37, 44)
+		box(46, m0, 48, 50, m1, 54, black) // mirror
 	}
-	box(97, -12, 26, 98, 12, 34, texTire) // grille between the lights
-	box(96, -38, 12, 103, 38, 22, "CARSILVER")
-	box(-104, -38, 12, -97, 38, 22, "CARSILVER")
-	box(-99, -8, 28, -98, 8, 34, texCarplate)
+	for _, u := range []float64{-60, -12} {
+		box(u-1.5, -26, 86, u+1.5, 26, 88, black) // roof-rack crossbars
+	}
+	box(96.5, -12, 30, 97.5, 12, 38, black) // grille between the lamps
+	for _, z := range []float64{32.5, 35.5} {
+		box(97.5, -12, z, 98, 12, z+0.8, texCarsilver)
+	}
+	box(95, -38, 12, 102, 38, 25, texCarsilver)   // grey front bumper
+	box(-103, -38, 12, -96, 38, 25, texCarsilver) // grey rear bumper
+	box(-98, -8, 40, -97.5, 8, 46, texCarplate)   // plate on the liftgate
+	box(-97.6, -20, 47, -97.2, 20, 48, black)     // liftgate glass seal
 	for _, wu := range []float64{-60, 58} {
 		for _, sv := range []float64{-1, 1} {
-			var wh []mapkit.V3
+			var wh, rim []mapkit.V3
 			for k := range 10 {
 				a := 2 * math.Pi * (float64(k) + 0.5) / 10
-				for _, v := range []float64{31, 41} {
+				for _, v := range []float64{31, 40} {
 					wh = append(wh, at(wu+14*math.Cos(a), sv*v, 14+14*math.Sin(a)))
+				}
+				for _, v := range []float64{40, 40.8} {
+					rim = append(rim, at(wu+9*math.Cos(a), sv*v, 14+9*math.Sin(a)))
 				}
 			}
 			g.w = append(g.w, g.Hull(wh, texTire, ""))
+			g.decor = append(g.decor, g.Hull(rim, texCarsilver, "")) // alloy wheel face
 		}
 	}
 }

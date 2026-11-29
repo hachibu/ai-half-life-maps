@@ -135,7 +135,7 @@ func (g *gen) outdoors() {
 		alongX bool
 	}{
 		{-480, 650, texCarred, true},
-		{-1080, 200, "CARSILVER", false},
+		{-1080, 200, texCarsilver, false},
 		{-2000, -80, texCarblue, true},
 		{1080, -150, texCarred, false},
 	} {
