@@ -1,0 +1,98 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+
+	"halflifemaps/maps/prairieloop/layout"
+	"halflifemaps/tools/mapkit"
+)
+
+// Snowfall: 3-D flakes in studio models shown by env_sprites (see mapkit.Snowfall). The wind blows from the
+// west end of the street towards the east house.
+const (
+	snowTop    = 760.0 // flakes appear below this (the sky ceiling is at 1100; above here they are rarely seen)
+	snowGround = -42.0 // columns end hidden in the ground's top layer: the hall ceiling is the shallowest, at -48
+	snowDir    = "models/prairieloop"
+)
+
+// bridges are the rooftop bridges' x0, y0, x1, y1 (slabs from roof-16 to roof).
+func bridges() [][4]float64 {
+	hx := layout.HouseXs
+	var out [][4]float64
+	for i := range len(hx) - 1 {
+		a1, b0 := hx[i][1], hx[i+1][0]
+		out = append(out, [4]float64{a1, 1024, b0, 1088}, [4]float64{a1, -1088, b0, -1024})
+	}
+	return append(out, [4]float64{1312, 704, 1376, 832}, [4]float64{1408, 256, 1472, 448},
+		[4]float64{1408, -448, 1472, -256}, [4]float64{1312, -832, 1376, -704})
+}
+
+// shelters are everything with a roof slab from roof-16 to roof: houses, garages and bridges. Under them no flake
+// may fall (rooms, and the open space under the bridges).
+func shelters() [][4]float64 {
+	var out [][4]float64
+	for _, h := range layout.Houses {
+		out = append(out, layout.Footprint(h))
+	}
+	return append(append(out, layout.Garages...), bridges()...)
+}
+
+func inShelter(r [4]float64, x, y, grow float64) bool {
+	return r[0]-grow <= x && x <= r[2]+grow && r[1]-grow <= y && y <= r[3]+grow
+}
+
+func snowfall() mapkit.Snowfall {
+	sh := shelters()
+	return mapkit.Snowfall{
+		X0: xw + 8, Y0: ys + 8, X1: xe - 8, Y1: yn - 8, Top: snowTop, Sector: 1024,
+		Flakes: 32000, Loop: 4, Frames: 33, Bones: 96,
+		Fall: [2]float64{55, 85}, Wind: mapkit.V3{32, 4, 0}, WindJitter: 8, Sway: 10, Size: [2]float64{1.8, 3.0},
+		Seed: 7,
+		End: func(x, y float64) (float64, float64, bool) {
+			for _, r := range sh {
+				if inShelter(r, x, y, -6) {
+					return roof - 13, roof - 3, true // inside the roof slab
+				}
+				if inShelter(r, x, y, 6) {
+					return 0, 0, false // too close to a wall
+				}
+			}
+			return snowGround, -4, true
+		},
+		Bad: func(p mapkit.V3) bool {
+			if p[2] < snowGround-2 {
+				return true
+			}
+			for _, r := range sh {
+				if p[2] < roof-14 && inShelter(r, p[0], p[1], 4) {
+					return true
+				}
+			}
+			return false
+		},
+	}
+}
+
+// weatherSnow builds the snow models and their env_sprites; write() saves the models.
+func (g *gen) weatherSnow() error {
+	ms, err := snowfall().Build()
+	if err != nil {
+		return err
+	}
+	g.snowModels = ms
+	for i, m := range ms {
+		g.point("env_sprite", m.Origin[0], m.Origin[1], m.Origin[2], "model", fmt.Sprintf("%s/snow%02d.mdl", snowDir, i),
+			"spawnflags", 1, "framerate", 1, "rendermode", 5, "renderamt", 255, "rendercolor", "255 255 255")
+	}
+	return nil
+}
+
+func (g *gen) writeSnow(valve string) error {
+	for i, m := range g.snowModels {
+		if err := m.Model.WriteMDL(filepath.Join(valve, snowDir, fmt.Sprintf("snow%02d.mdl", i))); err != nil {
+			return err
+		}
+	}
+	return nil
+}

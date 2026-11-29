@@ -434,16 +434,9 @@ func (g *gen) bridge(x0, y0, x1, y1 float64) {
 }
 
 func (g *gen) roofs() {
-	hx := layout.HouseXs
-	for i := range len(hx) - 1 {
-		a1, b0 := hx[i][1], hx[i+1][0]
-		g.bridge(a1, 1024, b0, 1088)
-		g.bridge(a1, -1088, b0, -1024)
+	for _, b := range bridges() {
+		g.bridge(b[0], b[1], b[2], b[3])
 	}
-	g.bridge(1312, 704, 1376, 832)
-	g.bridge(1408, 256, 1472, 448)
-	g.bridge(1408, -448, 1472, -256)
-	g.bridge(1312, -832, 1376, -704)
 	snowTop := mapkit.Sides{Top: mapkit.T(texRoofsnow)}
 	for j := 1.0; j <= 18; j++ { // exterior stairs (8-unit risers): N0 west side
 		g.w = append(g.w, g.box(-1472, 1000+12*(j-1), 0, -1408, 1000+12*j, 8*j, texPlank, snowTop))

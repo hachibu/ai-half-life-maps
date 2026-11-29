@@ -460,85 +460,10 @@ func (g *gen) serverRoom() {
 
 // ------------------------------------------------------------------ weather + wind
 
-// snowSpans splits the line x = fixed (or y = fixed when alongX) from lo to hi into (a, b, z_bottom) runs:
-// over a roof a snow sheet starts at the roof, so it never snows indoors.
-func snowSpans(fixed, lo, hi float64, alongX bool, roofs [][4]float64) [][3]float64 {
-	cuts := []float64{lo, hi}
-	for _, r := range roofs {
-		c0, c1, f0, f1 := r[1], r[3], r[0], r[2]
-		if alongX {
-			c0, c1, f0, f1 = r[0], r[2], r[1], r[3]
-		}
-		if f0-8 < fixed && fixed < f1+8 {
-			cuts = append(cuts, min(max(c0-8, lo), hi), min(max(c1+8, lo), hi))
-		}
-	}
-	cuts = uniqSorted(cuts)
-	var out [][3]float64
-	for i := range len(cuts) - 1 {
-		a, b := cuts[i], cuts[i+1]
-		if b-a < 8 {
-			continue
-		}
-		m := (a + b) / 2
-		px, py := fixed, m
-		if alongX {
-			px, py = m, fixed
-		}
-		z0 := snowBot
-		for _, r := range roofs {
-			if r[0]-8 < px && px < r[2]+8 && r[1]-8 < py && py < r[3]+8 {
-				z0 = roof + 2
-				break
-			}
-		}
-		if n := len(out); n > 0 && out[n-1][2] == z0 {
-			out[n-1][1] = b
-		} else {
-			out = append(out, [3]float64{a, b, z0})
-		}
-	}
-	return out
-}
-
-// weather is continuous snowfall: a crossing grid of see-through (additive) sheets over the whole outdoor area,
-// so snow is everywhere instead of in sprite patches. Each sheet carries SCROLLSNOW with its u axis pointing
-// straight down and is a func_conveyor (no push, not solid, no clip hull): the engine scrolls a scroll* texture
-// towards +u at the conveyor's speed (confirmed in the game) (texels a second, times the texture scale), so the flakes fall without ever
-// looping back. The two directions fall at slightly different speeds, which keeps the crossing sheets from
-// moving in lockstep.
-func (g *gen) weather() {
-	var roofs [][4]float64
-	for _, h := range layout.Houses {
-		roofs = append(roofs, layout.Footprint(h))
-	}
-	roofs = append(roofs, layout.Garages...)
-	// Only a sheet's two broad faces point the texture down; its thin top, bottom and ends keep the usual axes
-	// (u = down would lie along their normals, which compilers reject).
-	plain := mapkit.T(texScrollsnow).WithScale(snowScale, snowScale)
-	down := mapkit.V3{0, 0, -1}
-	alongY := plain.WithAxes(down, mapkit.V3{0, 1, 0})
-	alongX := plain.WithAxes(down, mapkit.V3{1, 0, 0})
-	var xSheets, ySheets []string
-	for x := xw + snowGap/2; x < xe; x += snowGap {
-		for _, s := range snowSpans(x, ys, yn, false, roofs) {
-			xSheets = append(xSheets, g.BoxT(x-1, s[0], s[2], x+1, s[1], snowTop, plain, mapkit.Sides{E: alongY, W: alongY}))
-		}
-	}
-	for y := ys + snowGap/2; y < yn; y += snowGap {
-		for _, s := range snowSpans(y, xw, xe, true, roofs) {
-			ySheets = append(ySheets, g.BoxT(s[0], y-1, s[2], s[1], y+1, snowTop, plain, mapkit.Sides{N: alongX, S: alongX}))
-		}
-	}
-	for _, set := range []struct {
-		sheets []string
-		speed  int
-	}{{xSheets, snowFallX}, {ySheets, snowFallY}} {
-		g.snow = append(g.snow, set.sheets...)
-		for _, part := range mapkit.Chunks(set.sheets, 512) { // in chunks so each has a small bbox
-			g.bent("func_conveyor", part, "speed", set.speed, "spawnflags", 3, "zhlt_noclip", 1,
-				"rendermode", 5, "renderamt", 200)
-		}
+// weather is the snowfall (snow.go), heavy bursts at the far west end of the street, wind, and storm light.
+func (g *gen) weather() error {
+	if err := g.weatherSnow(); err != nil {
+		return err
 	}
 	for _, b := range [][3]float64{{-2850, 0, 7}, {-2650, -160, 9}, {-2950, 200, 11}, {-2500, 120, 8}} {
 		g.point("env_sprite", b[0], b[1], 380, "model", "sprites/prairie_burst.spr", "rendermode", 5, "renderamt", 210,
@@ -564,6 +489,7 @@ func (g *gen) weather() {
 	for _, p := range [][2]float64{{-2500, 0}, {-1200, 900}, {-1200, -900}, {300, 1000}, {300, -1000}, {1500, 0}, {0, 0}} {
 		g.light(p[0], p[1], 950, [3]int{140, 155, 185}, 800)
 	}
+	return nil
 }
 
 // ------------------------------------------------------------------ weapons + spawns
