@@ -1,7 +1,7 @@
 ---
 title: Cut lighting time in the map: NULL hidden faces, real lights only, bigger patches on big plain surfaces
 area: lighting
-tags: [battleaxecombatleague, justincon]
+tags: [battleaxecombatleague, justincon_2]
 source: faster PR builds (BattleAxe full lighting 174 s -> 104 s locally)
 ---
 

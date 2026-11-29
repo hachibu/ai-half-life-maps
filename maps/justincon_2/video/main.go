@@ -1,12 +1,12 @@
 // Command video renders JustinCon's walkthrough: the 'Restore the Power' event in motion (fans, door,
 // messages, alarm, teleport).
 //
-//	go run ./maps/justincon/video check     # camera never inside solid
-//	go run ./maps/justincon/video render    # build/justincon/video/chunk_*.mp4 (2 workers)
-//	go run ./maps/justincon/video audio     # build/justincon/video/audio.wav
-//	go run ./maps/justincon/video stills T… # single-frame clips at the given times
+//	go run ./maps/justincon_2/video check     # camera never inside solid
+//	go run ./maps/justincon_2/video render    # build/justincon_2/video/chunk_*.mp4 (2 workers)
+//	go run ./maps/justincon_2/video audio     # build/justincon_2/video/audio.wav
+//	go run ./maps/justincon_2/video stills T… # single-frame clips at the given times
 //
-// make video MAP=justincon runs check, render and audio, joins them and makes a Discord-size copy.
+// make video MAP=justincon_2 runs check, render and audio, joins them and makes a Discord-size copy.
 package main
 
 import (
@@ -22,7 +22,7 @@ import (
 	"strconv"
 	"sync"
 
-	"halflifemaps/maps/justincon/layout"
+	"halflifemaps/maps/justincon_2/layout"
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
 	tx "halflifemaps/tools/mapkit/textures"
@@ -187,11 +187,11 @@ func (m message) draw(img []byte, alpha float64) {
 type paths struct{ bd, vid, bsp, valve string }
 
 func getPaths() (paths, error) {
-	bd, err := mapkit.BuildDir("justincon")
+	bd, err := mapkit.BuildDir("justincon_2")
 	if err != nil {
 		return paths{}, err
 	}
-	p := paths{bd, filepath.Join(bd, "video"), filepath.Join(bd, "justincon.bsp"), filepath.Join(bd, "valve")}
+	p := paths{bd, filepath.Join(bd, "video"), filepath.Join(bd, "justincon_2.bsp"), filepath.Join(bd, "valve")}
 	return p, os.MkdirAll(p.vid, 0o750)
 }
 
@@ -342,7 +342,7 @@ func interp(x float64, xs, ys []float64) float64 {
 func audio(p paths) error {
 	const sr = 22050
 	n := int(dur * sr)
-	snd := filepath.Join(p.valve, "sound", "justincon")
+	snd := filepath.Join(p.valve, "sound", "justincon_2")
 	var loops [3][]float64
 	for i, f := range []string{"wind_loop.wav", "fans_loop.wav", "alarm.wav"} {
 		x, err := readWAV(filepath.Join(snd, f))
