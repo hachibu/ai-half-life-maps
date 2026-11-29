@@ -114,13 +114,40 @@ jobs:
         with:
           go-version: "1.24"
           cache-dependency-path: go.mod
+      # Lighting is most of a build, so a compiled map is reused while its fingerprint (`make buildkey`: the
+      # generated files, the compiler version, the compile and package steps) matches. Tests and previews still
+      # run on it in full. Caches saved on main (release.yml) are shared with every PR.
+      - name: Fingerprint ${{ matrix.map }}
+        id: key
+        run: echo "key=compiled-${{ matrix.map }}-$(make -s buildkey MAP=${{ matrix.map }})" | tee -a "$GITHUB_OUTPUT"
+      - name: Reuse the compiled map if nothing it depends on changed
+        id: compiled
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/${{ matrix.map }}/${{ matrix.map }}.bsp
+            build/${{ matrix.map }}/*.log
+          key: ${{ steps.key.outputs.key }}
       - name: Cache SDHLT (the map compiler, built from tools/sdhlt.rev)
+        if: steps.compiled.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
           path: build/sdhlt
           key: sdhlt-${{ runner.os }}-${{ hashFiles('tools/sdhlt.rev') }}
       - name: Build ${{ matrix.map }}
+        if: steps.compiled.outputs.cache-hit != 'true'
         run: make build MAP=${{ matrix.map }}
+      - name: Save the compiled map
+        if: steps.compiled.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/${{ matrix.map }}/${{ matrix.map }}.bsp
+            build/${{ matrix.map }}/*.log
+          key: ${{ steps.key.outputs.key }}
+      - name: Package the reused map (the zip carries the map's README, which isn't in the fingerprint)
+        if: steps.compiled.outputs.cache-hit == 'true'
+        run: make build/bin/ci && build/bin/ci package ${{ matrix.map }}
       - name: Test ${{ matrix.map }}
         run: make test MAP=${{ matrix.map }}
       - name: Previews

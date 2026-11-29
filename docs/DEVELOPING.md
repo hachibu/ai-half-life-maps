@@ -31,7 +31,9 @@ GitHub's runners (mostly lighting); a draft build takes seconds.
 Agents work when a human gives them a task. Read [AGENTS.md](../AGENTS.md) first, and the knowledge base in
 [docs/lessons/](lessons/). In short: work on a `claude/...` branch (humans: any other branch), open a pull
 request, and let CI build and check it. CI merges agent PRs once `map-check` passes (add the `hold` label to
-stop that); humans merge their own. New maps start from `maps/_template/`, which is split into zone files so several sessions can work on
+stop that); humans merge their own. CI reuses a compiled map (no relighting) when `make buildkey` gives the
+same fingerprint as a cached compile, and the release reuses a walkthrough video while the map's code and the tools
+are unchanged; tests and screenshots always run. New maps start from `maps/_template/`, which is split into zone files so several sessions can work on
 one map without conflicts.
 
 ## Layout

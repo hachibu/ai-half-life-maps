@@ -1,7 +1,8 @@
 name: release
 
-# On every merge to main (automerge.yml dispatches this after it merges an agent PR): build and test every map,
-# render the walkthrough video of every map that has one (maps/<map>/video/), publish the playable zips and the
+# On every merge to main (automerge.yml dispatches this after it merges an agent PR): build and test every map
+# (reusing a cached compile when the map's fingerprint matches), render the walkthrough video of every map that has
+# one (maps/<map>/video/; reused from cache when the map's code and the tools are unchanged), publish the playable zips and the
 # videos (Discord size, one <map>_walkthrough.mp4 each) as a GitHub release, and store screenshots on the `previews`
 # branch as the "before" for pull requests. READMEs link releases/latest/download/<map>_walkthrough.mp4. GitHub
 # emails the owner if it fails.
@@ -33,26 +34,67 @@ jobs:
         map: ${{ fromJSON(needs.plan.outputs.maps) }}
     steps:
       - uses: actions/checkout@v4
-      - name: Cache SDHLT (the map compiler, built from tools/sdhlt.rev)
-        uses: actions/cache@v4
-        with:
-          path: build/sdhlt
-          key: sdhlt-${{ runner.os }}-${{ hashFiles('tools/sdhlt.rev') }}
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24"
           cache-dependency-path: go.mod
-      - run: make build MAP=${{ matrix.map }}
+      # A map whose fingerprint (`make buildkey`) matches a compile cached on main isn't lit again (PR caches are
+      # private to the PR, so the merged map itself is still compiled once here). A video is rendered again only when
+      # the map's code, the tools or the Makefile changed. Tests and screenshots always run.
+      - name: Fingerprint ${{ matrix.map }}
+        id: key
+        run: echo "key=compiled-${{ matrix.map }}-$(make -s buildkey MAP=${{ matrix.map }})" | tee -a "$GITHUB_OUTPUT"
+      - name: Reuse the compiled map if nothing it depends on changed
+        id: compiled
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/${{ matrix.map }}/${{ matrix.map }}.bsp
+            build/${{ matrix.map }}/*.log
+          key: ${{ steps.key.outputs.key }}
+      - name: Cache SDHLT (the map compiler, built from tools/sdhlt.rev)
+        if: steps.compiled.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: build/sdhlt
+          key: sdhlt-${{ runner.os }}-${{ hashFiles('tools/sdhlt.rev') }}
+      - if: steps.compiled.outputs.cache-hit != 'true'
+        run: make build MAP=${{ matrix.map }}
+      - name: Save the compiled map
+        if: steps.compiled.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/${{ matrix.map }}/${{ matrix.map }}.bsp
+            build/${{ matrix.map }}/*.log
+          key: ${{ steps.key.outputs.key }}
+      - name: Package the reused map (the zip carries the map's README, which isn't in the fingerprint)
+        if: steps.compiled.outputs.cache-hit == 'true'
+        run: make build/bin/ci && build/bin/ci package ${{ matrix.map }}
       - run: make test MAP=${{ matrix.map }}
       - run: make views MAP=${{ matrix.map }}
-      - name: Walkthrough video, Discord size (maps with video/; a failed video doesn't hold up the release)
+      - name: Reuse the walkthrough video if nothing it depends on changed
+        id: video
         if: hashFiles(format('maps/{0}/video/*', matrix.map)) != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
+          key: video-${{ matrix.map }}-${{ hashFiles(format('maps/{0}/**', matrix.map), format('!maps/{0}/README.md', matrix.map), 'tools/**', 'go.mod', 'Makefile') }}
+      - name: Walkthrough video, Discord size (maps with video/; a failed video doesn't hold up the release)
+        id: render
+        if: hashFiles(format('maps/{0}/video/*', matrix.map)) != '' && steps.video.outputs.cache-hit != 'true'
         continue-on-error: true
         timeout-minutes: 40
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
           make video MAP=${{ matrix.map }}
           mv -f build/${{ matrix.map }}/${{ matrix.map }}_walkthrough_discord.mp4 build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
+      - name: Save the walkthrough video
+        if: steps.render.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
+          key: video-${{ matrix.map }}-${{ hashFiles(format('maps/{0}/**', matrix.map), format('!maps/{0}/README.md', matrix.map), 'tools/**', 'go.mod', 'Makefile') }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.map }}
