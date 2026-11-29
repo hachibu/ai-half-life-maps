@@ -50,8 +50,8 @@ var (
 	road    = [4]float64{-1152, -704, 1152, 704} // outer edge of the loop road
 	wstreet = [4]float64{-3072, -128, -1152, 128}
 	scale   = map[string]float64{
-		texSnow: 1, texSnowroad: 1, texSnowroadX: 1, texRoofsnow: 1, texTunnelwall: 2, texTunnelfloor: 2,
-		texHallwall: 2, texHallceil: 2, texArcadecarpet: 1, texIce: 3, texCeiltile: 2, texCeiling: 2, texWallpaper: 1,
+		texSnow: 1, texSnowroad: 1, texSnowroadX: 1, texRoofsnow: 1, texTunnelwall: 1, texTunnelfloor: 1,
+		texHallwall: 1, texHallceil: 2, texArcadecarpet: 1, texIce: 3, texCeiltile: 2, texCeiling: 2, texWallpaper: 1,
 	}
 )
 
