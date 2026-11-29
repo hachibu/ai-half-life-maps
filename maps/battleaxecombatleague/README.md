@@ -16,8 +16,9 @@ sponsors).
   - **Walkout buttons:** each locker room has a lit WALKOUT button by its exit. Pressing it lines the
     runway (red) or walkway (blue) with flames for 7 s and strobes the corner's lights. The crowd roars, the
     floor shakes, and everyone sees "THE RED/BLUE CORNER IS WALKING OUT!" It works again after 20 s.
-  - **Lock the cage:** the LOCK CAGE button on the broadcast desk (the long desk on the north-east floor) rings
-    the bell and slides both cage gates shut for 15 s. The gates rest open, tucked inside the fence.
+  - **Lock the cage:** press USE on a glowing LOCK CAGE button: on the pedestal beside either cage gate, or on
+    the broadcast desk (the long desk on the north-east floor). The bell rings and both cage gates slide shut
+    for 15 s. The gates rest open, tucked inside the fence.
   - **The jumbotron turns**, slowly, between its fixed logo base and the crown the light-tower cables hold.
 
 Console: `map battleaxecombatleague`
