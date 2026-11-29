@@ -31,3 +31,6 @@ visible blink, and a column whose path crosses a roof shows snow indoors.
   entity.
 - The renderer draws env_sprite .mdl files, so previews show the snow. To check motion, render one view at two
   times; to check the seam, compare the last keyframe with the first against the compiled BSP's solids.
+- Every model of one framerate loops in step, so a whole storm renews at once (a visible pulse every loop). Split
+  each patch of sky into several overlapping models (different seeds, a share of the flakes each) and give their
+  env_sprites different `framerate`s (JustinCon: 3 layers, 0.83 to 1.19), so the loops drift apart.

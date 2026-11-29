@@ -80,7 +80,8 @@ maps/<name>/                a Go program (package main): `go run ./maps/<name>` 
 maps/<name>/zone_*.go       zones (zone-based maps); the map's other .go files are shared helpers
 maps/<name>/video/          the map's walkthrough video program, if it has one
 maps/<name>/map.toml        name, owner, sky, description
-go.mod                      one Go module for the repo (maps, checks, renderer, CI helpers), no dependencies;
+go.mod                      one Go module for the repo (maps, checks, renderer, CI helpers); prefer maintained
+                            open-source libraries to writing our own (lesson 2026-11-29-prefer-open-source-tooling);
                             lint config: tools/.golangci.yml
 build/                      everything generated (git-ignored); build/bin/ holds the Go binaries
 ```
@@ -122,6 +123,8 @@ CI's checks name what's wrong, and they've been right every time so far.
 - In a worktree, branch and rebase from FETCH_HEAD; origin/main can be stale ([details](docs/lessons/2026-11-26-rebase-onto-fetch-head.md))
 - Compare against main in a temporary worktree, never with git stash (battleaxecombatleague; [details](docs/lessons/2026-11-28-compare-main-in-a-worktree.md))
 - Delete build/<map>/video/chunk_*.mp4 before re-rendering a changed video; render resumes from finished chunks (battleaxecombatleague; [details](docs/lessons/2026-11-28-video-render-resumes-chunks.md))
+- Run `make readme` after adding, renaming or removing a view or a map, or CI's plan job fails ([details](docs/lessons/2026-11-29-make-readme-after-views.md))
+- Renaming a map renames every asset with the map's name in it; replace whole words and grep for leftovers (justincon_2026; [details](docs/lessons/2026-11-29-renaming-a-map.md))
 
 **Geometry**
 
@@ -132,6 +135,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Keep overhead decoration 72+ units above every walkable floor (battleaxecombatleague; [details](docs/lessons/2026-11-26-overhead-decoration-headroom.md))
 - Anything that looks like a barrier goes in the world, so routes walk around it like players do (justincon_2026; [details](docs/lessons/2026-11-29-barriers-must-be-solid-for-routes.md))
 - Build scenery players can't reach as func_illusionary with zhlt_noclip, chunked big, and watch the leafs count (justincon_2026; [details](docs/lessons/2026-11-29-scenery-out-of-reach.md))
+- Shape props from convex hulls (mapkit Hull), not stacked boxes; keep the solid part simple and the trim decoration (justincon_2026; [details](docs/lessons/2026-11-29-shaped-props-from-hulls.md))
 
 **Lighting**
 
@@ -144,11 +148,14 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Name the sky texture lowercase `sky`, or the game crashes ([details](docs/lessons/2026-11-20-sky-texture-must-be-lowercase.md))
 - Register every frame of an animated texture; it plays at 10 frames per second ([details](docs/lessons/2026-11-25-animated-textures-need-every-frame.md))
 - Make anything that flows one way (rain sheets, a waterfall, a river) a scroll texture on a func_conveyor, not a looping +0 animation ([details](docs/lessons/2026-11-28-falling-particles-scroll-not-animate.md))
+- For see-through cutouts (crowds, fences, foliage) use a `{` texture keyed on pure blue, with rendermode 4 (battleaxecombatleague; [details](docs/lessons/2026-11-29-cutouts-are-blue-keyed.md))
 - Draw walked-on ground and close-up props at about one texel per unit, with real detail; keep coarse scales for surfaces players don't approach (justincon_2026; [details](docs/lessons/2026-11-29-detail-where-players-look.md))
 
 **Entities**
 
 - Design vertical trigger_push launch pads for players dropping or jumping in (justincon_2026; [details](docs/lessons/2026-11-25-trigger-push-needs-a-jump.md))
+- Set worldspawn MaxRange past the map's longest sightline, or far walls smear into a hall of mirrors (battleaxecombatleague, justincon_2026; [details](docs/lessons/2026-11-29-draw-distance-maxrange.md))
+- Every interactive event needs an in-world hint at the place players get stuck (justincon_2026, battleaxecombatleague; [details](docs/lessons/2026-11-29-events-need-in-world-hints.md))
 - Make snow 3-D flakes (mapkit.Snowfall models on env_sprites); every flake column must end inside solid (justincon_2026; [details](docs/lessons/2026-11-29-snow-is-3d-flake-models.md))
 
 **Content**
@@ -173,6 +180,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 
 - Lint Go with the golangci-lint version CI pins (download its release), and re-lint after rebasing ([details](docs/lessons/2026-11-26-go-lint-matches-ci.md))
 - Name maps/_template's packages explicitly: Go's ./... skips directories starting with _ ([details](docs/lessons/2026-11-26-go-skips-underscore-dirs.md))
+- Use maintained open-source libraries and tools instead of writing our own; ask the human to add the Go module ([details](docs/lessons/2026-11-29-prefer-open-source-tooling.md))
 <!-- lessons:end -->
 
 ## Hard rules (the checks enforce most of these)

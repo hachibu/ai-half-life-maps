@@ -44,6 +44,6 @@ tools/mapkit/      what map programs import: brushes, zones, textures (paint/, t
 tools/cmd/         Go commands: mapcheck (map checks), render (screenshots), ci (CI helpers)
 tools/bspfile/, tools/walker/, tools/renderer/   Go libraries: read a .bsp, walk routes, render previews
 maps/              one Go program per map (+ _template): go run ./maps/<name>
-go.mod             one Go module for the repo, no dependencies
+go.mod             one Go module for the repo; we use maintained open-source libraries rather than writing our own
 build/             generated output (not in git); build/bin/ holds the Go binaries
 ```
