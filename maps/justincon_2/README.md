@@ -6,12 +6,14 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
 32-PC neon LAN hall where BattleAxe faces Crescent.
 
 ## Above ground
+- Snowy hills with pines all around the town, out to the sky (scenery: the fences and an invisible wall keep
+  play in town).
 - Prairie-style houses: low flat roofs (all walkable) with deep eaves and gutters, framed windows with shutters,
   porch roofs on posts. Parked cars with sloped hoods and windshields, round wheels and lights.
 - Nine houses around a loop road, a long street running west into the storm, a skating rink in the park,
   and a snowman in a top hat outside the blue house.
 - Snow falls constantly: thousands of single flakes drifting east on the wind, everywhere outdoors and never
-  indoors or under the rooftop bridges; heavy bursts sweep the far (west) end of the street.
+  indoors or under the rooftop bridges; three overlapping layers loop at different speeds, so it never pulses; heavy bursts sweep the far (west) end of the street.
   Wind is heard outdoors and fades into computer-fan hum underground.
 - Playable rooftops: exterior stairs (NW house, east house), a walkable snowbank (SW house), and short
   bridges that join every roof on both rows, the two garages and the east house.

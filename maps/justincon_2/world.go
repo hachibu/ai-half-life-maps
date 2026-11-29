@@ -196,14 +196,15 @@ func (g *gen) earth() {
 // ------------------------------------------------------------------ sky shell
 
 func (g *gen) skyShell() {
-	const sk0, sk1 = eb - 16, 1100.0
+	const sk0, sk1 = eb - 16, hillSky
+	x0, x1, y0, y1 := xw-hillRing, xe+hillRing, ys-hillRing, yn+hillRing // around the hills too
 	for _, b := range [][6]float64{
-		{xw - 32, ys - 32, sk1, xe + 32, yn + 32, sk1 + 16},
-		{xw - 32, ys - 32, sk0 - 16, xe + 32, yn + 32, sk0},
-		{xw - 32, ys - 32, sk0, xw, yn + 32, sk1},
-		{xe, ys - 32, sk0, xe + 32, yn + 32, sk1},
-		{xw, ys - 32, sk0, xe, ys, sk1},
-		{xw, yn, sk0, xe, yn + 32, sk1},
+		{x0 - 32, y0 - 32, sk1, x1 + 32, y1 + 32, sk1 + 16},
+		{x0 - 32, y0 - 32, sk0 - 16, x1 + 32, y1 + 32, sk0},
+		{x0 - 32, y0 - 32, sk0, x0, y1 + 32, sk1},
+		{x1, y0 - 32, sk0, x1 + 32, y1 + 32, sk1},
+		{x0, y0 - 32, sk0, x1, y0, sk1},
+		{x0, y1, sk0, x1, y1 + 32, sk1},
 	} {
 		g.w = append(g.w, g.box(b[0], b[1], b[2], b[3], b[4], b[5], "sky"))
 	}

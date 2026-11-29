@@ -130,6 +130,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Build stairs with 8-unit risers (16 at most) and 72+ units of headroom; add a route for every new walkable area (justincon_2; [details](docs/lessons/2026-11-22-routes-step-height-and-headroom.md))
 - Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail (battleaxecombatleague, justincon_2; [details](docs/lessons/2026-11-26-full-vis-needs-func-detail.md))
 - Keep overhead decoration 72+ units above every walkable floor (battleaxecombatleague; [details](docs/lessons/2026-11-26-overhead-decoration-headroom.md))
+- Build scenery players can't reach as func_illusionary with zhlt_noclip, chunked big, and watch the leafs count (justincon_2; [details](docs/lessons/2026-11-29-scenery-out-of-reach.md))
 
 **Lighting**
 

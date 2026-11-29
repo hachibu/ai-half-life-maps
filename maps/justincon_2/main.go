@@ -50,7 +50,7 @@ var (
 	road    = [4]float64{-1152, -704, 1152, 704} // outer edge of the loop road
 	wstreet = [4]float64{-3072, -128, -1152, 128}
 	scale   = map[string]float64{
-		texSnow: 1, texSnowroad: 1, texSnowroadX: 1, texRoofsnow: 1, texTunnelwall: 1, texTunnelfloor: 1,
+		texSnow: 1, texHillsnow: 4, texPineFar: 3, texBarkFar: 3, texSnowroad: 1, texSnowroadX: 1, texRoofsnow: 1, texTunnelwall: 1, texTunnelfloor: 1,
 		texHallwall: 1, texHallceil: 2, texArcadecarpet: 1, texIce: 3, texCeiltile: 2, texCeiling: 2, texWallpaper: 1,
 	}
 )
@@ -64,6 +64,7 @@ type item struct {
 type gen struct {
 	*mapkit.Maker
 	w, decor, glass []string
+	terrain         []string // the hills around the town: scenery behind the clip walls (func_illusionary)
 	snowModels      []mapkit.SnowModel
 	ents, bents     []string
 	items, spawns   []item
@@ -163,6 +164,7 @@ func generate(out string) error {
 	g.tunnelDressing()
 	g.hall()
 	g.restoreThePower()
+	g.hills()
 	if err := g.weather(); err != nil {
 		return err
 	}
@@ -178,6 +180,12 @@ func (g *gen) write(out string) error {
 		g.point("info_player_deathmatch", mapkit.Round1(s.x), mapkit.Round1(s.y), s.z, "angles",
 			fmt.Sprintf("0 %d 0", mapkit.PyMod(int(mapkit.Deg(atan2(-s.y, -s.x))), 360)))
 	}
+	// The hills need no collision (players can't reach them): zhlt_noclip keeps them out of the clip hulls; in chunks
+	// so each one's
+	// bbox is small enough to cull.
+	for _, part := range mapkit.Chunks(g.terrain, 2048) {
+		g.bent("func_illusionary", part, "zhlt_noclip", 1)
+	}
 	for _, part := range mapkit.Chunks(g.decor, 512) {
 		g.bent("func_illusionary", part)
 	}
@@ -186,10 +194,10 @@ func (g *gen) write(out string) error {
 	if err != nil {
 		return err
 	}
-	// MaxRange is how far the game draws (sv_zmax; 4096 if unset): the street is about 5900 corner to corner, so the
-	// far end could go undrawn.
+	// MaxRange is how far the game draws (sv_zmax; 4096 if unset): with the hills the world is about 10,000 corner
+	// to corner.
 	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "skyname", name,
-		"message", "Justin Con 2027", "MaxRange", 8192)
+		"message", "Justin Con 2027", "MaxRange", 12288)
 	text := world + mapkit.DetailEntity(detail) + strings.Join(g.bents, "") + strings.Join(g.ents, "") + tl
 	if err := mapkit.WriteMapFile(filepath.Join(out, name+".map"), text); err != nil {
 		return err

@@ -57,15 +57,22 @@ func (g *gen) cyl(cx, cy, r, z0, z1 float64, tex string) string {
 	return g.Hull(pts, tex, "")
 }
 
-func (g *gen) tree(x, y, s float64) {
-	g.w = append(g.w, g.box(x-8, y-8, 0, x+8, y+8, 40*s, texBark))
+func (g *gen) tree(x, y, s float64) { g.treeAt(&g.w, x, y, 0, s, "PINE", texBark) }
+
+// treeAt adds a pine standing at height z to dest, its needles and trunk in the given textures.
+func (g *gen) treeAt(dest *[]string, x, y, z, s float64, needles, bark string) {
+	bot := z
+	if z != 0 { // on a slope: sink the trunk so it never floats
+		bot = z - 24
+	}
+	*dest = append(*dest, g.box(x-8, y-8, bot, x+8, y+8, z+40*s, bark))
 	for _, t := range [][3]float64{{36, 70, 190}, {120, 52, 260}, {190, 34, 320}} {
 		var pts []mapkit.V3
 		for k := range 8 {
 			a := 2 * math.Pi * float64(k) / 8
-			pts = append(pts, mapkit.V3{x + t[1]*s*math.Cos(a), y + t[1]*s*math.Sin(a), t[0] * s})
+			pts = append(pts, mapkit.V3{x + t[1]*s*math.Cos(a), y + t[1]*s*math.Sin(a), z + t[0]*s})
 		}
-		g.w = append(g.w, g.Hull(append(pts, mapkit.V3{x, y, t[2] * s}), "PINE", ""))
+		*dest = append(*dest, g.Hull(append(pts, mapkit.V3{x, y, z + t[2]*s}), needles, ""))
 	}
 }
 
