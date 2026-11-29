@@ -1,11 +1,11 @@
 # Half-Life 1 map pipeline.  Every map lives in maps/<name>/ and builds into build/<name>/.
-#   make build MAP=justincon     generate (go run ./maps/<name>) + compile (SDHLT: full VIS + full lighting) + package -> build/justincon/justincon.zip
+#   make build MAP=justincon_2     generate (go run ./maps/<name>) + compile (SDHLT: full VIS + full lighting) + package -> build/justincon_2_2/justincon_2.zip
 #   make build MAP=x LIGHT=quick VIS=fast   a much faster draft compile while iterating locally
 #   make lint                      golangci-lint: gofumpt, go vet, staticcheck, errcheck, unused (tools/.golangci.yml)
-#   make test  MAP=justincon     structure/limits, placements, wiring, walk routes, preview cameras
+#   make test  MAP=justincon_2     structure/limits, placements, wiring, walk routes, preview cameras
 #   make unit                      Go unit tests (go test): the helpers that must match the old generator's output
-#   make views MAP=justincon     preview images  -> build/justincon/previews/
-#   make video MAP=justincon     walkthrough mp4 + Discord-size copy (maps with video/main.go)
+#   make views MAP=justincon_2     preview images  -> build/justincon_2/previews/
+#   make video MAP=justincon_2     walkthrough mp4 + Discord-size copy (maps with video/main.go)
 #   make all                       build + test every map
 #   make readme [V=<commit>]       regenerate README screenshot sections (V: a previews commit, so browsers refetch
 #                                  images) and the lessons index in AGENTS.md

@@ -1,7 +1,7 @@
 ---
 title: Draw walked-on ground and close-up props at about one texel per unit, with real detail; keep coarse scales for surfaces players don't approach
 area: textures
-tags: [justincon]
+tags: [justincon_2]
 source: Prairie Loop textures compared with a friend's generated map; the human preferred its sharper materials
 ---
 

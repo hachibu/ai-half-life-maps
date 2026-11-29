@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"halflifemaps/maps/justincon/layout"
+	"halflifemaps/maps/justincon_2/layout"
 	"halflifemaps/tools/mapkit"
 )
 
@@ -388,7 +388,7 @@ func (g *gen) houseInterior(k houseKit) {
 		k.light(-120, -60, -60, [3]int{120, 170, 255}, 140)
 		k.light(120, -150, -60, [3]int{255, 110, 210}, 90)
 		px, py := layout.L2W(h, -120, -60)
-		g.point("ambient_generic", px, py, -100, "message", "justincon/fans_loop.wav", "health", 6, "spawnflags", 2, "pitch", 100, "pitchstart", 100)
+		g.point("ambient_generic", px, py, -100, "message", "justincon_2/fans_loop.wav", "health", 6, "spawnflags", 2, "pitch", 100, "pitchstart", 100)
 	} else {
 		k.b(-232, -150, bf, -196, -30, bf+36, texCouch, nil)
 		k.b(-60, -60, bf, 60, 20, bf+30, texDesk, nil)
