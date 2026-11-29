@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strconv"
 
 	"halflifemaps/tools/mapkit"
 )
@@ -46,13 +47,30 @@ func tierSide(seg int, ribbon string, zt float64) sideFn {
 	return facing(segn(seg), true, ribbonSpec(ribbon, 2, 2, zt/2), texStands)
 }
 
-// crowdSpec is a crowd row's texture. Rows in the stands use the half-resolution CROWDF* at scale 2.5 (a quarter
-// of the light samples); near rows (the floor rows by the octagon) keep full resolution.
-func crowdSpec(seed int, ztop float64, near bool) mapkit.Tex {
-	if near {
-		return tt(fmt.Sprintf("CROWD%d", seed%3+1)).WithScale(1.25, 1.25).WithOV(ztop / 1.25).WithOU(float64((seed * 37) % 128))
+// crowdH is how tall a crowd row's sheet is: heads and shoulders above the row in front.
+const crowdH = 56.0
+
+// crowdSides textures a crowd sheet on side seg: fans facing the ring on its inner face, their backs on the outer
+// face, nothing on the thin ends. The fronts are drawn at 1.2 units a pixel (people about 20 units across).
+func crowdSides(seed int, seg int, ztop float64) sideFn {
+	n := strconv.Itoa(seed%3 + 1)
+	front := tt("{CROWD"+n).WithScale(1.2, 1.2).WithOV(ztop / 1.2).WithOU(float64((seed * 37) % 256))
+	back := tt("{CROWDB"+n).WithScale(2.4, 2.4).WithOV(ztop / 2.4).WithOU(float64((seed*37)%256) / 2)
+	dir := segn(seg)
+	return func(n2 mapkit.V2) mapkit.Tex {
+		switch d := n2.Dot(dir); {
+		case d < -0.99:
+			return front
+		case d > 0.99:
+			return back
+		}
+		return tt(texNull)
 	}
-	return tt(fmt.Sprintf("CROWDF%d", seed%3+1)).WithScale(2.5, 2.5).WithOV(ztop / 2.5).WithOU(float64((seed*37)%128) / 2)
+}
+
+// crowdSheet is a row of fans: a 2-unit sheet in the middle of the row's seats (a0 .. a0+36 deep), z0 .. z0+crowdH.
+func (g *gen) crowdSheet(poly []mapkit.V2, seg int, z0 float64, seed int) {
+	g.crowd = append(g.crowd, g.prism(poly, z0, z0+crowdH, crowdSides(seed, seg, z0+crowdH), tt(texNull), tt(texNull)))
 }
 
 type part struct {
@@ -137,11 +155,11 @@ func (g *gen) lowerBowl() {
 				}
 			}
 			for i, a := range aisles { // crowd
-				for _, p := range parts(rq(ta+6, ta+42, seg, a[0], a[1]), seg, k) {
+				for _, p := range parts(rq(ta+23, ta+25, seg, a[0], a[1]), seg, k) {
 					if p.cav != 0 && h <= p.cav+16 {
 						continue
 					}
-					g.crowd = append(g.crowd, g.prismT(p.poly, h, h+40, crowdSpec(k*3+seg+i, h+40, false), tt(texCrowdtop), tt(texNull)))
+					g.crowdSheet(p.poly, seg, h, k*3+seg+i)
 				}
 			}
 		}
@@ -195,8 +213,7 @@ func (g *gen) upperDeck() {
 			ta, tb := ua0+dep*float64(k), ua0+dep*float64(k+1)
 			g.w = append(g.w, g.prismT(rq(ta, tb, seg, 0, 1), 0, uh(k), tt(texStands), tt(texSeats), none))
 			for i, a := range aisles {
-				g.crowd = append(g.crowd, g.prismT(rq(ta+6, ta+42, seg, a[0], a[1]), uh(k), uh(k)+40,
-					crowdSpec(k*5+seg+i+1, uh(k)+40, false), tt(texCrowdtop), tt(texNull)))
+				g.crowdSheet(rq(ta+23, ta+25, seg, a[0], a[1]), seg, uh(k), k*5+seg+i+1)
 			}
 		}
 	}
@@ -446,14 +463,14 @@ func (g *gen) floor() {
 		for r := range 3 {
 			ra := 560 + 64*float64(r)
 			for i, a := range aisles {
-				cp := rq(ra, ra+40, seg, a[0], a[1])
+				cp := rq(ra+19, ra+21, seg, a[0], a[1])
 				ps := [][]mapkit.V2{cp}
 				if seg == 2 {
 					ps = slices.DeleteFunc([][]mapkit.V2{clip2(cp, mapkit.V2{1, 0}, -80), clip2(cp, mapkit.V2{-1, 0}, -80)},
 						func(p []mapkit.V2) bool { return p == nil })
 				}
 				for _, p := range ps {
-					g.crowd = append(g.crowd, g.prismT(p, 0, 40, crowdSpec(r+seg*3+i, 40, true), tt(texCrowdtop), tt(texNull)))
+					g.crowdSheet(p, seg, 0, r+seg*3+i)
 				}
 			}
 		}
