@@ -1,7 +1,7 @@
 package main
 
 import (
-	"halflifemaps/maps/justincon_2/layout"
+	"halflifemaps/maps/justincon_2026/layout"
 	"halflifemaps/tools/mapkit"
 )
 

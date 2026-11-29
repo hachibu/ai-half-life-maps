@@ -1,7 +1,7 @@
 ---
 title: Design vertical trigger_push launch pads for players dropping or jumping in
 area: entities
-tags: [justincon_2]
+tags: [justincon_2026]
 source: prairieloop interactive upgrade
 ---
 

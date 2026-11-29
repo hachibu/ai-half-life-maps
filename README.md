@@ -20,12 +20,12 @@ you can download each one ready to play.
 </td>
 </tr>
 <tr>
-<td width="50%"><a href="maps/justincon_2/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2/street.jpg?v=b1bc7e3" alt="Justin Con 2027" width="100%"></a></td>
+<td width="50%"><a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/street.jpg?v=b1bc7e3" alt="JustinCon 2026" width="100%"></a></td>
 <td>
-<h3><a href="maps/justincon_2/">Justin Con 2027</a></h3>
+<h3><a href="maps/justincon_2026/">JustinCon 2026</a></h3>
 <p>Snowstorm on a prairie loop street; nine basements and tunnels lead to a neon LAN hall where BattleAxe faces Crescent. Includes the Restore the Power event.</p>
-<p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2_walkthrough.mp4">Watch the walkthrough</a></b> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2.zip">Download</a></b> · <a href="maps/justincon_2/">More screenshots</a></p>
-<p><a href="maps/justincon_2/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2/reveal.jpg?v=b1bc7e3" alt="reveal" width="130"></a> <a href="maps/justincon_2/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2/compRoom.jpg?v=b1bc7e3" alt="compRoom" width="130"></a> <a href="maps/justincon_2/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2/bluehouse.jpg?v=b1bc7e3" alt="bluehouse" width="130"></a></p>
+<p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4">Watch the walkthrough</a></b> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026.zip">Download</a></b> · <a href="maps/justincon_2026/">More screenshots</a></p>
+<p><a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/reveal.jpg?v=b1bc7e3" alt="reveal" width="130"></a> <a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/compRoom.jpg?v=b1bc7e3" alt="compRoom" width="130"></a> <a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/bluehouse.jpg?v=b1bc7e3" alt="bluehouse" width="130"></a></p>
 </td>
 </tr>
 </table>
@@ -35,7 +35,7 @@ you can download each one ready to play.
 
 1. **Download** a map's zip from the table above, or every map from the [latest release](../../releases/latest).
 2. **Unzip** it and copy its `valve` folder into your Half-Life folder, merging with what's there.
-3. **Start a server** (or a LAN game) and run `map <name>` in the console, for example `map justincon_2`.
+3. **Start a server** (or a LAN game) and run `map <name>` in the console, for example `map justincon_2026`.
 
 ## How they're made
 
