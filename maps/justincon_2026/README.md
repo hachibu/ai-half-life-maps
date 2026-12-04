@@ -27,6 +27,8 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
   bridges that join every roof on both rows, the two garages and the east house.
 
 ## Below ground
+- Every house is furnished: a sofa with arms, an armchair, a coffee table and the TV on a stand, a picture; a kitchen
+  with a stove and sink in the counter, the fridge, a dining table with benches.
 - Every house has an interior and a basement. A loop tunnel under the road joins all nine.
   West half = BattleAxe (pink/coral), east half = Crescent (cyan/violet).
 - The blue house: stairs down to a small computer room, then a second staircase under the tunnel that opens
@@ -84,7 +86,8 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/comicsInside.jpg?v=b1bc7e3" alt="comicsInside" width="400"><br>`comicsInside` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/tacoTower.jpg?v=b1bc7e3" alt="tacoTower" width="400"><br>`tacoTower` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/driveThru.jpg?v=b1bc7e3" alt="driveThru" width="400"><br>`driveThru` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/tacoInside.jpg?v=b1bc7e3" alt="tacoInside" width="400"><br>`tacoInside` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/jumpPlane.jpg?v=b1bc7e3" alt="jumpPlane" width="400"><br>`jumpPlane` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/planeCabin.jpg?v=b1bc7e3" alt="planeCabin" width="400"><br>`planeCabin` |
-| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/planeDoor.jpg?v=b1bc7e3" alt="planeDoor" width="400"><br>`planeDoor` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/minivan.jpg?v=b1bc7e3" alt="minivan" width="400"><br>`minivan` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/planeDoor.jpg?v=b1bc7e3" alt="planeDoor" width="400"><br>`planeDoor` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/livingRoom.jpg?v=b1bc7e3" alt="livingRoom" width="400"><br>`livingRoom` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/kitchen.jpg?v=b1bc7e3" alt="kitchen" width="400"><br>`kitchen` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/minivan.jpg?v=b1bc7e3" alt="minivan" width="400"><br>`minivan` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/minivanFront.jpg?v=b1bc7e3" alt="minivanFront" width="400"><br>`minivanFront` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rink.jpg?v=b1bc7e3" alt="rink" width="400"><br>`rink` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/roofs.jpg?v=b1bc7e3" alt="roofs" width="400"><br>`roofs` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/compRoom.jpg?v=b1bc7e3" alt="compRoom" width="400"><br>`compRoom` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/reveal.jpg?v=b1bc7e3" alt="reveal" width="400"><br>`reveal` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/hall.jpg?v=b1bc7e3" alt="hall" width="400"><br>`hall` |

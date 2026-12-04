@@ -1,0 +1,25 @@
+---
+title: Budget leafs before adding detail that repeats (every house, every pod); group decoration into big chunks
+area: geometry
+tags: [justincon_2026]
+source: furniture for JustinCon's nine houses, after the two-story houses, Elite Comics, Taco Tower and the plane
+---
+
+## What happened
+
+A first pass at furniture for the nine houses (35 brushes each: chair legs, cushions, cabinets, four chairs per
+table) took the map from 7,672 to 8,730 leafs, over the 8,192 limit, and clipnodes to 31,393 of 32,767.
+
+## Why
+
+Each small brush costs about 3-4 BSP leafs, in the world or in a decoration entity, and anything built per house
+costs it nine times. Decoration grouped in small chunks (`mapkit.Chunks(g.decor, 512)`) cost 432 more leafs than
+the same brushes in 2048-unit chunks.
+
+## Rule
+
+- Before adding repeated detail, multiply: brushes per copy x copies x ~3.5 leafs, and compare with what's left
+  (`/tmp`-style quick check: generate, csg, bsp, `mapcheck structure`; seconds, no lighting).
+- Prefer one brush with a detailed texture (a table side showing a shelf of magazines) over several small brushes.
+- Keep decoration in 2048-unit chunks. Distant scenery (the hills) can be coarser to free room.
+- Leave a few hundred leafs of headroom for the next change.

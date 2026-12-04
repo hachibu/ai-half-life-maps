@@ -177,6 +177,30 @@ func (g *gen) bedroom(k houseKit) {
 	k.light(120, 100, up1-20, [3]int{230, 235, 255}, 90)
 }
 
+// livingRoom: a sofa with arms and a back against the west wall, a coffee table, an armchair, the TV on a low
+// stand, a picture. Kept to a few brushes: every house has one, and each brush costs BSP leafs nine times over.
+// The way from the door to the kitchen and the stairs stays clear.
+func (g *gen) livingRoom(k houseKit) {
+	k.b(-236, -150, 0, -200, -30, 16, texCouch, nil)  // seat
+	k.b(-240, -156, 0, -228, -24, 44, texCouch, nil)  // back
+	k.b(-228, -156, 0, -204, -150, 28, texCouch, nil) // arms
+	k.b(-228, -30, 0, -204, -24, 28, texCouch, nil)
+	k.b(-150, -116, 0, -94, -64, 16, texStep, faces{"n": texShelf, "s": texShelf, "e": texShelf, "w": texShelf}) // coffee table
+	k.b(24, -150, 0, 40, -70, 32, texStep, nil)                                                                  // TV stand
+	k.b(-150, 10, 0, -112, 46, 16, texCouch, nil)                                                                // armchair facing the TV
+	k.b(-156, 6, 0, -150, 50, 40, texCouch, nil)
+	k.s(texPicture, -239, -120, 60, -238, -60, 96, "e", &k.g.decor, texStep)
+}
+
+// kitchen: a stove and a sink set into the counter, a dining table with a bench each side.
+func (g *gen) kitchen(k houseKit) {
+	k.b(199, -150, 36, 239, -110, 37, texMetal, faces{sideTop: texStove, "w": texOven}, &k.g.decor)
+	k.b(201, -70, 36, 239, -40, 37, texMetal, faces{sideTop: texSink}, &k.g.decor)
+	k.b(90, -110, 14, 150, -60, 30, texStep, faces{sideTop: texShoptable}) // dining table
+	k.b(90, -128, 0, 150, -116, 16, texStep, nil)                          // benches
+	k.b(90, -54, 0, 150, -42, 16, texStep, nil)
+}
+
 // quilt is a patchwork bedspread.
 func quilt() *paint.Canvas {
 	r := tx.Seeded(texQuilt)
@@ -206,6 +230,49 @@ func books() *paint.Canvas {
 		}
 		im.Rect(0, y0+13, 63, y0+15, col{90, 60, 35})
 	}
+	return im
+}
+
+// picture is a framed snowy landscape.
+func picture() *paint.Canvas {
+	im := paint.NewCanvas(64, 32, col{70, 45, 25})
+	im.Rect(3, 3, 60, 28, col{150, 180, 220})
+	im.Polygon([]float64{3, 28, 20, 12, 34, 24, 46, 10, 60, 28}, col{235, 240, 245})
+	im.Polygon([]float64{10, 28, 14, 18, 18, 28}, col{40, 90, 50})
+	return im
+}
+
+// stove is four burners; sink a basin with a tap.
+func stove() *paint.Canvas {
+	im := paint.NewCanvas(32, 32, col{40, 40, 44})
+	for _, c := range [][2]float64{{9, 9}, {23, 9}, {9, 23}, {23, 23}} {
+		im.EllipseOutline(c[0]-6, c[1]-6, c[0]+6, c[1]+6, col{120, 120, 125}, 2)
+	}
+	return im
+}
+
+func oven() *paint.Canvas {
+	im := paint.NewCanvas(32, 32, col{200, 200, 205})
+	im.Rect(4, 10, 27, 28, col{40, 40, 44})
+	im.Rect(6, 12, 25, 26, col{70, 60, 50})
+	im.Rect(4, 4, 27, 6, col{120, 120, 125})
+	return im
+}
+
+// shelf is the side of a low table with a shelf of magazines.
+func shelf() *paint.Canvas {
+	im := paint.NewCanvas(32, 16, col{95, 60, 30})
+	im.Rect(2, 6, 29, 14, col{50, 32, 18})
+	for x := 3.0; x < 29; x += 4 {
+		im.Rect(x, 8, x+2, 14, col{180 - x*3, 60 + x*4, 90})
+	}
+	return im
+}
+
+func sink() *paint.Canvas {
+	im := paint.NewCanvas(32, 32, col{200, 200, 205})
+	im.RoundedRect(5, 5, 27, 27, 4, col{150, 155, 165})
+	im.Ellipse(14, 14, 18, 18, col{60, 60, 66})
 	return im
 }
 

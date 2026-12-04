@@ -381,11 +381,10 @@ func (g *gen) houseInterior(k houseKit) {
 	h := k.h
 	// partition, living room, kitchen
 	k.b(40, -208, 0, 56, -20, gh, texWallpaper, nil)
-	k.b(-236, -150, 0, -200, -30, 36, texCouch, nil)
-	k.b(-240, -150, 0, -228, -30, 56, texCouch, nil)
 	k.s(texNewscast, 30, -140, 36, 40, -80, 76, "w", &g.w, "TVBLACK")
-	k.b(-140, -120, 0, -90, -60, 18, texStep, nil)
 	k.b(200, -200, 0, 240, 4, 36, texTrim, faces{sideTop: "COUNTER"})
+	g.livingRoom(k)
+	g.kitchen(k)
 	k.b(206, 10, 0, 240, 50, 80, "FRIDGE", nil) // leaves y 50-128 clear to walk onto the stair landing
 	// porch
 	k.b(-64, -272, 0, 64, -224, 8, texTrim, faces{sideTop: texWoodfloor})
