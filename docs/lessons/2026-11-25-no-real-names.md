@@ -1,5 +1,5 @@
 ---
-title: Use only invented names; 'Justin Con' is the one approved real-world name
+title: Use only invented names; the human approves any real-world name ('Justin Con', 'Elite Comics')
 area: content
 source: repo going public
 ---
@@ -14,4 +14,4 @@ The repo is public and every texture, commit and release zip is permanent.
 
 ## Rule
 
-Never put a real person's name, handle, callsign or likeness in anything. 'Justin Con' is the one approved name. Invent everything else.
+Never put a real person's name, handle, callsign or likeness in anything. Names the human asked for are approved: 'Justin Con' and 'Elite Comics' (the comic shop). Real products (cars, brands) are modelled on their look only, with no badges or brand names. Invent everything else.

@@ -68,6 +68,8 @@ func routes() []mapkit.Route {
 		r("hall -> server room", -464, p(-560, -200, -560, -360, -560, -420, -560, -500)),
 		r("road -> north garage -> breaker 1", 0, p(1200, 576, 1270, 576, 1330, 576, 1540, 580)),
 		r("south tunnel -> breaker 2", -176, p(-300, -576, 0, -576, 0, -610)),
+		r("west street -> Elite Comics -> round the bins -> west rack", 0, p(-2348, 60, -2348, 180, -2348, 240, -2348, 342, -2500, 342)),
+		r("west street -> Elite Comics door -> counter", 0, p(-2348, 60, -2348, 252, -2275, 252)),
 		r("west street -> breaker 3", 0, p(-2500, 60, -2900, 60, -2915, 200)),
 		r("back yard -> steam vent", 0, p(384, -1400, 384, -1316)),
 		r("tunnel -> health charger", -176, p(-1024, -200, -1040, -396)),

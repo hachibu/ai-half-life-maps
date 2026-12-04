@@ -45,6 +45,10 @@ func shelters() []shelter {
 			out = append(out, shelter{e.r, t}) // eaves stand over the lower ones
 		}
 	}
+	out = append(out, // Elite Comics: the facade, the roof, the awning
+		shelter{[4]float64{shopX0, shopY0, shopX1, shopY0 + 16}, shopFacade},
+		shelter{[4]float64{shopX0, shopY0, shopX1, shopY1}, shopH + 16},
+		shelter{[4]float64{shopX0 + 8, shopY0 - 40, shopX1 - 8, shopY0}, 124})
 	for _, r := range append(append([][4]float64{}, layout.Garages...), bridges()...) {
 		out = append(out, shelter{r, roof})
 	}

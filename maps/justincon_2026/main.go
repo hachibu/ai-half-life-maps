@@ -161,6 +161,7 @@ func generate(out string) error {
 	g.garages()
 	g.roofs()
 	g.outdoors()
+	g.eliteComics()
 	g.tunnelDressing()
 	g.hall()
 	g.restoreThePower()
@@ -186,7 +187,7 @@ func (g *gen) write(out string) error {
 	for _, part := range mapkit.Chunks(g.terrain, 2048) {
 		g.bent("func_illusionary", part, "zhlt_noclip", 1)
 	}
-	for _, part := range mapkit.Chunks(g.decor, 512) {
+	for _, part := range mapkit.Chunks(g.decor, 2048) {
 		g.bent("func_illusionary", part)
 	}
 	structural, detail := mapkit.SplitDetail(g.w, 256) // small brushes -> func_detail, so full VIS stays fast
