@@ -49,6 +49,9 @@ func shelters() []shelter {
 		shelter{[4]float64{shopX0, shopY0, shopX1, shopY0 + 16}, shopFacade},
 		shelter{[4]float64{shopX0, shopY0, shopX1, shopY1}, shopH + 16},
 		shelter{[4]float64{shopX0 + 8, shopY0 - 40, shopX1 - 8, shopY0}, 124})
+	out = append(out, // Rewind Video: the facade and the roof
+		shelter{[4]float64{rvX0, rvY0, rvX1, rvY0 + 16}, rvFacade},
+		shelter{[4]float64{rvX0, rvY0, rvX1, rvY1}, rvH + 14})
 	out = append(out, // Taco Tower: the bell tower, the building and its tile edge, the pickup awning
 		shelter{[4]float64{-2306, -442, -2238, -374}, 230},
 		shelter{[4]float64{ttX0 - 12, ttY0 - 12, ttX1 + 12, ttY1 + 12}, ttH + 16},
