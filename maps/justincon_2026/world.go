@@ -249,6 +249,13 @@ func (k houseKit) b(x0, y0, z0, x1, y1, z1 float64, tex string, f faces, dest ..
 }
 
 // s adds a house-local sign facing the house-local direction facing.
+// box is a house-local box as a brush (for the glass list and other entity brushes).
+func (k houseKit) box(x0, y0, z0, x1, y1, z1 float64, tex string) string {
+	ax, ay := layout.L2W(k.h, x0, y0)
+	bx, by := layout.L2W(k.h, x1, y1)
+	return k.g.box(min(ax, bx), min(ay, by), z0, max(ax, bx), max(ay, by), z1, tex)
+}
+
 func (k houseKit) s(tex string, x0, y0, z0, x1, y1, z1 float64, facing string, dest *[]string, back string) {
 	ax, ay := layout.L2W(k.h, x0, y0)
 	bx, by := layout.L2W(k.h, x1, y1)
@@ -262,7 +269,7 @@ func (k houseKit) light(x, y, z float64, rgb [3]int, i int) {
 
 func (g *gen) house(h layout.House) {
 	k := houseKit{g, h}
-	top := "CARPET"
+	top := texCarpet
 	if h.Blue {
 		top = texArcadecarpet
 	}
@@ -307,6 +314,9 @@ func (g *gen) house(h layout.House) {
 	g.houseWalls(k)
 	g.houseInterior(k)
 	g.exterior(k)
+	if h.TwoStory {
+		g.upstairs(k)
+	}
 }
 
 func (g *gen) houseWalls(k houseKit) {
@@ -332,7 +342,8 @@ func (g *gen) houseWalls(k houseKit) {
 	}
 	wins := [][4]float64{{-200, -104, 40, 100}, {104, 200, 40, 100}}
 	wallLocal(-256, 256, -224, -208, append([][4]float64{{-40, 40, 0, 112}}, wins...), "n")
-	wallLocal(-256, 256, 208, 224, [][4]float64{{-160, -64, 40, 100}}, "s")
+	bw := backWindow(k.h)
+	wallLocal(-256, 256, 208, 224, [][4]float64{{bw[0], bw[1], 40, 100}}, "s")
 	sideWall := func(x0, x1 float64, inner string) {
 		f := faces{inner: texWallpaper}
 		k.b(x0, -208, 0, x1, -120, gh, sd, f)
@@ -345,7 +356,7 @@ func (g *gen) houseWalls(k houseKit) {
 	for _, p := range [][6]float64{
 		{-200, -218, -104, -214, 40, 100},
 		{104, -218, 200, -214, 40, 100},
-		{-160, 214, -64, 218, 40, 100},
+		{bw[0], 214, bw[1], 218, 40, 100},
 		{-250, -120, -246, -24, 40, 100},
 		{246, -120, 250, -24, 40, 100},
 	} {
@@ -353,9 +364,16 @@ func (g *gen) houseWalls(k houseKit) {
 		bx, by := layout.L2W(k.h, p[2], p[3])
 		g.glass = append(g.glass, g.box(ax, ay, p[4], bx, by, p[5], "GLASS"))
 	}
+	if k.h.TwoStory { // the ceiling is the upper floor, with the stairwell cut out of it; the chimney runs up through
+		for _, r := range [][4]float64{{-256, -224, 256, 128}, {-256, 208, 256, 224}, {-256, 128, -240, 208}, {-40, 128, 256, 208}} {
+			k.b(r[0], r[1], gh, r[2], r[3], roof, texTrim, faces{sideTop: texCarpet, sideBottom: texCeiling})
+		}
+		k.b(-190, 40, roof, -140, 90, chimneyTop(k.h), "BRICK", faces{sideTop: texRoofsnow})
+		return
+	}
 	// roof slab (walkable, snowy) + chimney for cover
 	k.b(-256, -224, gh, 256, 224, roof, texTrim, faces{sideTop: texRoofsnow, sideBottom: texCeiling})
-	k.b(-190, 40, roof, -140, 90, 196, "BRICK", faces{sideTop: texRoofsnow})
+	k.b(-190, 40, roof, -140, 90, chimneyTop(k.h), "BRICK", faces{sideTop: texRoofsnow})
 }
 
 func (g *gen) houseInterior(k houseKit) {

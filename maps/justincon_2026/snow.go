@@ -28,17 +28,27 @@ func bridges() [][4]float64 {
 		[4]float64{1408, -448, 1472, -256}, [4]float64{1312, -832, 1376, -704})
 }
 
-// shelters are everything with a roof slab ending at roof: houses (and their eaves), garages and bridges. Under
-// them no flake may fall (rooms, the open space under the eaves and the bridges).
-func shelters() [][4]float64 {
-	var out [][4]float64
+// shelter is a rectangle (x0, y0, x1, y1) with a roof slab ending at top: no flake may fall under it.
+type shelter struct {
+	r   [4]float64
+	top float64
+}
+
+// shelters are everything with a roof slab: houses (and their eaves) at their top roof, garages and bridges at
+// roof. Under them no flake may fall (rooms, the open space under the eaves and the bridges).
+func shelters() []shelter {
+	var out []shelter
 	for _, h := range layout.Houses {
-		out = append(out, layout.Footprint(h))
-		for _, e := range eaveStrips(h) { // the roof overhangs (12 units thick: see End)
-			out = append(out, e.r)
+		t := layout.Top(h)
+		out = append(out, shelter{layout.Footprint(h), t})
+		for _, e := range eaveStrips(h) { // the roof overhangs (12 units thick: see End); a two-story house's upper
+			out = append(out, shelter{e.r, t}) // eaves stand over the lower ones
 		}
 	}
-	return append(append(out, layout.Garages...), bridges()...)
+	for _, r := range append(append([][4]float64{}, layout.Garages...), bridges()...) {
+		out = append(out, shelter{r, roof})
+	}
+	return out
 }
 
 func inShelter(r [4]float64, x, y, grow float64) bool {
@@ -54,10 +64,10 @@ func snowfall() mapkit.Snowfall {
 		Seed: 7,
 		End: func(x, y float64) (float64, float64, bool) {
 			for _, r := range sh {
-				if inShelter(r, x, y, -6) {
-					return roof - 10, roof - 3, true // inside the roof slab (or the eave, 12 thick)
+				if inShelter(r.r, x, y, -6) {
+					return r.top - 10, r.top - 3, true // inside the roof slab (or the eave, 12 thick)
 				}
-				if inShelter(r, x, y, 6) {
+				if inShelter(r.r, x, y, 6) {
 					return 0, 0, false // too close to a wall
 				}
 			}
@@ -68,7 +78,7 @@ func snowfall() mapkit.Snowfall {
 				return true
 			}
 			for _, r := range sh {
-				if p[2] < roof-14 && inShelter(r, p[0], p[1], 4) {
+				if p[2] < r.top-14 && inShelter(r.r, p[0], p[1], 4) {
 					return true
 				}
 			}

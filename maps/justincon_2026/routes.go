@@ -41,6 +41,11 @@ func routes() []mapkit.Route {
 			s(cxS, -80, 168), s(cxS, 222, 168), s(cxS, 222, 90), s(cxS, 120, 60), s(cxS, -20, 40),
 			s(cxS, -20, -170), s(cxS, 0, -240),
 		}, p(-300, -760)),
+		// two-story houses: up the inside stairs, through the bedroom and out by the bridge door
+		r("N1 ground floor -> stairs up -> bedroom -> east bridge", 0, []mapkit.V2{
+			n(cxN, -20, 40), n(cxN, -218, 100), n(cxN, -218, 168), n(cxN, -30, 168), n(cxN, 0, 100), n(cxN, 0, 0), n(cxN, 300, 0),
+		}),
+		r("S1 bedroom -> west bridge door -> S0 roof", 144, []mapkit.V2{s(cxS, 0, 0), s(cxS, 300, 0), s(cxS, 420, 0)}),
 		r("corner house N0 -> ring tunnel", -176, basementOut(n, -1152), p(-1152, 576, -1024, 576)),
 		r("corner house S3 -> ring tunnel", -176, basementOut(s, 1152), p(1152, -576, 1024, -576)),
 		// back over the roofs

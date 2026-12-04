@@ -94,7 +94,11 @@ const winZ0, winZ1 = 40.0, 100.0
 
 // window frames the window a..b on side: trim around it, a sill, crossbars over the glass, and shutters if asked.
 func (k houseKit) window(side string, a, b float64, shutters bool) {
-	z0, z1 := winZ0, winZ1
+	k.windowAt(side, a, b, winZ0, winZ1, shutters)
+}
+
+// windowAt is window with the sill and head at z0 and z1 (upper-floor windows).
+func (k houseKit) windowAt(side string, a, b, z0, z1 float64, shutters bool) {
 	k.wallBox(side, a-4, a, 0, 2, z0, z1, texTrim, nil)
 	k.wallBox(side, b, b+4, 0, 2, z0, z1, texTrim, nil)
 	k.wallBox(side, a-4, b+4, 0, 2, z1, z1+5, texTrim, nil)
@@ -114,7 +118,8 @@ func (g *gen) exterior(k houseKit) {
 	// windows (the openings houseWalls cuts)
 	k.window("front", -200, -104, true)
 	k.window("front", 104, 200, true)
-	k.window("back", -160, -64, false)
+	bw := backWindow(k.h)
+	k.window("back", bw[0], bw[1], false)
 	k.window("left", -120, -24, false)
 	k.window("right", -120, -24, false)
 	// door frame and porch roof on two posts
@@ -138,5 +143,6 @@ func (g *gen) exterior(k houseKit) {
 	k.wallBox("front", -252, -248, 1, 5, 0, roof-14, texMetal, nil)
 	k.wallBox("front", 248, 252, 1, 5, 0, roof-14, texMetal, nil)
 	// chimney cap
-	k.b(-193, 37, 196, -137, 93, 200, texMetal, nil, &g.decor)
+	ct := chimneyTop(k.h)
+	k.b(-193, 37, ct, -137, 93, ct+4, texMetal, nil, &g.decor)
 }
