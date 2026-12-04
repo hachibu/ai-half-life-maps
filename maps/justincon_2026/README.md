@@ -71,7 +71,7 @@ The playable zip lands in `build/justincon_2026/justincon_2026.zip`.
 
 <a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/street.jpg" alt="JustinCon 2026 walkthrough video" width="100%"></a>
 
-▶ **[Watch the walkthrough](https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4)** (88 s): street, a house basement, the reveal into JustinCon, the server room and the Restore the Power event, the teleport and the rooftops. CI renders it with every
+▶ **[Watch the walkthrough](https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4)** (139 s): street, a house basement, the reveal into JustinCon, the server room and the Restore the Power event, the teleport and the rooftops; then Rewind Video, Elite Comics, Taco Tower and its drive-thru, a two-story house up to the bedroom, and the drop from the jump plane. CI renders it with every
 release, Discord size (`make video MAP=justincon_2026` makes it locally).
 
 <!-- screenshots:start -->

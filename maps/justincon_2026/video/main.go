@@ -1,5 +1,6 @@
 // Command video renders JustinCon's walkthrough: the 'Restore the Power' event in motion (fans, door,
-// messages, alarm, teleport).
+// messages, alarm, teleport), then, after a flash each, the west street's shops (Rewind Video, Elite Comics, Taco
+// Tower and its drive-thru), a two-story house up to its bedroom, and the jump plane and the drop from it.
 //
 //	go run ./maps/justincon_2026/video check     # camera never inside solid
 //	go run ./maps/justincon_2026/video render    # build/justincon_2026/video/chunk_*.mp4 (2 workers)
@@ -31,7 +32,6 @@ import (
 
 const (
 	fps, width, height = 30, 854, 480
-	cut                = 57.0 // the teleport: the camera jumps from SEG_A to SEG_B
 	tBreaker, tPower   = 5.0, 43.5
 	tDoor0             = tPower + 1.5
 	doorRise           = 104.0
@@ -102,7 +102,54 @@ var segB = []key{
 	{88.0, mapkit.V3{-300, -700, 560}, mapkit.V3{0, 100, 0}},
 }
 
-var dur = segB[len(segB)-1].t
+// segC: the west street: Rewind Video, Elite Comics, across to Taco Tower, its drive-thru and inside.
+var segC = []key{
+	{88.0, mapkit.V3{-1760, 60, 90}, mapkit.V3{-2000, 280, 100}},
+	{90.0, mapkit.V3{-1968, 140, 70}, mapkit.V3{-1968, 320, 60}},
+	{91.8, mapkit.V3{-1968, 240, 66}, mapkit.V3{-2060, 350, 50}},
+	{93.6, mapkit.V3{-2002, 300, 66}, mapkit.V3{-2002, 380, 55}},
+	{95.0, mapkit.V3{-2002, 245, 66}, mapkit.V3{-1968, 0, 70}},
+	{96.6, mapkit.V3{-1968, 120, 70}, mapkit.V3{-2348, 250, 90}},
+	{98.4, mapkit.V3{-2348, 100, 80}, mapkit.V3{-2348, 300, 90}},
+	{100.0, mapkit.V3{-2348, 240, 70}, mapkit.V3{-2470, 330, 60}},
+	{101.8, mapkit.V3{-2348, 330, 66}, mapkit.V3{-2200, 360, 60}},
+	{103.4, mapkit.V3{-2348, 250, 70}, mapkit.V3{-2348, 0, 70}},
+	{105.0, mapkit.V3{-2348, 60, 90}, mapkit.V3{-2400, -450, 110}},
+	{107.0, mapkit.V3{-2150, -220, 90}, mapkit.V3{-2180, -510, 60}},
+	{109.0, mapkit.V3{-2110, -650, 80}, mapkit.V3{-2230, -520, 60}},
+	{110.2, mapkit.V3{-2150, -330, 80}, mapkit.V3{-2388, -400, 80}},
+	{111.4, mapkit.V3{-2388, -300, 80}, mapkit.V3{-2388, -500, 70}},
+	{113.0, mapkit.V3{-2388, -440, 66}, mapkit.V3{-2460, -560, 55}},
+	{115.5, mapkit.V3{-2388, -460, 66}, mapkit.V3{-2300, -540, 50}},
+}
+
+// segD: a two-story house (N1): in the front door, the furnished living room, up the stairs to the bedroom.
+var segD = []key{
+	{115.5, mapkit.V3{-384, 700, 70}, mapkit.V3{-384, 1056, 170}},
+	{117.5, mapkit.V3{-384, 820, 64}, mapkit.V3{-470, 960, 40}},
+	{119.5, mapkit.V3{-460, 930, 64}, mapkit.V3{-590, 960, 24}},
+	{121.0, mapkit.V3{-430, 1040, 64}, mapkit.V3{-610, 1224, 60}},
+	{122.5, mapkit.V3{-590, 1224, 76}, mapkit.V3{-440, 1224, 170}},
+	{124.0, mapkit.V3{-440, 1224, 206}, mapkit.V3{-300, 1100, 196}},
+	{125.5, mapkit.V3{-384, 1100, 206}, mapkit.V3{-600, 930, 160}},
+	{127.0, mapkit.V3{-300, 1056, 206}, mapkit.V3{100, 1056, 206}},
+}
+
+// segE: the jump plane: the cabin, out of the door, down over the park to the minivan, and a last wide shot.
+var segE = []key{
+	{127.0, mapkit.V3{250, 30, 880}, mapkit.V3{-200, -40, 850}},
+	{129.0, mapkit.V3{0, 0, 876}, mapkit.V3{-80, -60, 860}},
+	{130.5, mapkit.V3{-80, -30, 876}, mapkit.V3{-80, -400, 600}},
+	{132.0, mapkit.V3{-80, -120, 860}, mapkit.V3{0, -400, 0}},
+	{134.5, mapkit.V3{-60, -500, 450}, mapkit.V3{560, -650, 40}},
+	{136.5, mapkit.V3{250, -560, 160}, mapkit.V3{560, -650, 40}},
+	{139.0, mapkit.V3{-300, -700, 560}, mapkit.V3{0, 100, 0}},
+}
+
+// segs are the walkthrough's parts in order; each after the first opens with a flash.
+var segs = [][]key{segA, segB, segC, segD, segE}
+
+var dur = segE[len(segE)-1].t
 
 func catmull(p0, p1, p2, p3 mapkit.V3, u float64) mapkit.V3 {
 	var o mapkit.V3
@@ -114,9 +161,11 @@ func catmull(p0, p1, p2, p3 mapkit.V3, u float64) mapkit.V3 {
 
 // cam is the camera's eye and target at time t: a Catmull-Rom path through the keys, eased a little.
 func cam(t float64) (eye, target mapkit.V3) {
-	k := segA
-	if t >= cut {
-		k = segB
+	k := segs[0]
+	for _, sg := range segs[1:] {
+		if t >= sg[0].t {
+			k = sg
+		}
 	}
 	t = min(max(t, k[0].t), k[len(k)-1].t-1e-6)
 	i := 0
@@ -245,7 +294,11 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 		img := r.Frame(eye, tgt, t, width, height, 80, dyn)
 		breaker.draw(img, fade(t, tBreaker, 2.6))
 		power.draw(img, fade(t, tPower, 4.5))
-		if fl := max(0, 1-math.Abs(t-cut)/0.35); fl > 0 { // teleport flash
+		fl := 0.0
+		for _, sg := range segs[1:] { // the teleport flash, and one at each later cut
+			fl = max(fl, 1-math.Abs(t-sg[0].t)/0.35)
+		}
+		if fl > 0 {
 			for i, v := range img {
 				img[i] = uint8(min(max(float64(v)*(1-fl)+255*fl, 0), 255))
 			}
@@ -349,18 +402,22 @@ func audio(p paths) error {
 		}
 		loops[i] = x
 	}
-	var houses [][4]float64
+	type room struct{ x0, y0, x1, y1, z0, z1 float64 } // indoors: the wind is muffled
+	var rooms []room
 	for _, h := range layout.Houses {
-		houses = append(houses, layout.Footprint(h))
+		f := layout.Footprint(h)
+		rooms = append(rooms, room{f[0], f[1], f[2], f[3], 0, layout.Top(h)})
 	}
+	rooms = append(rooms, room{-2560, 200, -2144, 392, 0, 144}, room{-2112, 200, -1872, 392, 0, 144}, // the comic and video shops
+		room{-2560, -620, -2240, -380, 0, 144}, room{-300, -56, 300, 56, 820, 924}) // Taco Tower, the plane's cabin
 	var ts, gw, gf, ga []float64
 	for k := 0; float64(k)*0.1 < dur+0.1; k++ {
 		t := float64(k) * 0.1
 		eye, _ := cam(t)
 		z := eye[2]
 		indoor := false
-		for _, b := range houses {
-			indoor = indoor || (b[0] <= eye[0] && eye[0] <= b[2] && b[1] <= eye[1] && eye[1] <= b[3] && 0 <= z && z <= 144)
+		for _, b := range rooms {
+			indoor = indoor || (b.x0 <= eye[0] && eye[0] <= b.x1 && b.y0 <= eye[1] && eye[1] <= b.y1 && b.z0 <= z && z <= b.z1)
 		}
 		w := 1.0
 		if indoor {
