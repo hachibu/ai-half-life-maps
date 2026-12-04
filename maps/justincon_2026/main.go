@@ -162,6 +162,7 @@ func generate(out string) error {
 	g.roofs()
 	g.outdoors()
 	g.eliteComics()
+	g.rewindVideo()
 	g.tacoTower()
 	g.jumpPlane()
 	g.tunnelDressing()

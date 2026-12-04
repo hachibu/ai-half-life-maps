@@ -152,6 +152,7 @@ func (g *gen) shopInside() {
 func shopAndHomeTextures(add func(string, tx.Draw)) {
 	tacoTextures(add)
 	planeTextures(add)
+	rewindTextures(add)
 	add(texPicture, picture)
 	add(texOven, oven)
 	add(texShelf, shelf)
