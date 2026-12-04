@@ -254,7 +254,8 @@ func planeFloor() *paint.Canvas {
 func jumpSign() *paint.Canvas {
 	im := paint.NewCanvas(64, 32, col{230, 200, 30})
 	im.RectOutline(1, 1, 62, 30, col{20, 20, 20}, 2)
-	im.Text(32, 16, "JUMP!", col{20, 20, 20}, tx.Bold(16), "mm")
+	im.Text(32, 12, "JUMP!", col{20, 20, 20}, tx.Bold(14), "mm")
+	im.Text(32, 25, "FLOAT DOWN", col{20, 20, 20}, tx.Bold(7), "mm")
 	return im
 }
 
