@@ -163,7 +163,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 
 **Content**
 
-- Use only invented names; 'Justin Con' is the one approved real-world name ([details](docs/lessons/2026-11-25-no-real-names.md))
+- Use only invented names; the human approves any real-world name ('Justin Con', 'Elite Comics') ([details](docs/lessons/2026-11-25-no-real-names.md))
 
 **CI**
 
