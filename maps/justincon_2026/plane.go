@@ -3,6 +3,8 @@ package main
 import (
 	"math"
 
+	"halflifemaps/maps/justincon_2026/layout"
+
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
 	tx "halflifemaps/tools/mapkit/textures"
@@ -25,6 +27,33 @@ func (g *gen) jumpPlane() {
 	g.planeCabin()
 	g.planeOutside()
 	g.planeInside()
+	g.planeGlide()
+}
+
+// The drop: under the plane a column of low gravity (trigger_gravity sets a player's gravity until another one
+// changes it; respawning resets it). At glideGravity a jumper floats down for about six seconds and lands at about
+// 540 units a second, under the game's 580 for any fall damage, even with realistic damage (mp_falldamage 1).
+// The column starts above anyone standing or jumping in the park. Normal-gravity layers on the ground everywhere
+// and on every roof put back anyone who drifts out of it before landing.
+const (
+	glideGravity = 0.08
+	glideZ0      = 130.0
+)
+
+func (g *gen) planeGlide() {
+	g.bent("trigger_gravity", []string{g.box(-700, -700, glideZ0, 700, 700, plZ0-20, "AAATRIGGER")}, "gravity", glideGravity)
+	reset := []string{g.box(xw, ys, -600, xe, yn, 30, "AAATRIGGER")} // the ground, the tunnels, the hall
+	for _, h := range layout.Houses {                                // roofs (and the upper floors' rooms)
+		f := layout.Footprint(h)
+		reset = append(reset, g.box(f[0]-eave, f[1]-eave, roof-2, f[2]+eave, f[3]+eave, roof+30, "AAATRIGGER"))
+	}
+	for _, r := range append(append([][4]float64{}, layout.Garages...), bridges()...) {
+		reset = append(reset, g.box(r[0], r[1], roof-2, r[2], r[3], roof+30, "AAATRIGGER"))
+	}
+	for _, r := range [][4]float64{{shopX0, shopY0, shopX1, shopY1}, {rvX0, rvY0, rvX1, rvY1}, {ttX0, ttY0, ttX1, ttY1}} {
+		reset = append(reset, g.box(r[0], r[1], 120, r[2], r[3], 180, "AAATRIGGER")) // the shops' roofs
+	}
+	g.bent("trigger_gravity", reset, "gravity", 1)
 }
 
 // planeCabin is the floor, roof and side walls with portholes and the two doors.

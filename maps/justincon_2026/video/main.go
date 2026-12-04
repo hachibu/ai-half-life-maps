@@ -1,6 +1,7 @@
-// Command video renders JustinCon's walkthrough: the 'Restore the Power' event in motion (fans, door,
-// messages, alarm, teleport), then, after a flash each, the west street's shops (Rewind Video, Elite Comics, Taco
-// Tower and its drive-thru), a two-story house up to its bedroom, and the jump plane and the drop from it.
+// Command video renders JustinCon's walkthrough: it opens with a jump from the plane and the slow low-gravity
+// float down, then the 'Restore the Power' event in motion (fans, door, messages, alarm, teleport), then, after a
+// flash each, the west street's shops (Rewind Video, Elite Comics, Taco Tower and its drive-thru) and a two-story
+// house up to its bedroom and out across the roofs.
 //
 //	go run ./maps/justincon_2026/video check     # camera never inside solid
 //	go run ./maps/justincon_2026/video render    # build/justincon_2026/video/chunk_*.mp4 (2 workers)
@@ -32,7 +33,8 @@ import (
 
 const (
 	fps, width, height = 30, 854, 480
-	tBreaker, tPower   = 5.0, 43.5
+	intro              = 13.0 // the opening drop from the jump plane; the tour after it starts here
+	tBreaker, tPower   = intro + 5.0, intro + 43.5
 	tDoor0             = tPower + 1.5
 	doorRise           = 104.0
 	doorTime           = 104.0 / 110.0
@@ -133,23 +135,35 @@ var segD = []key{
 	{124.0, mapkit.V3{-440, 1224, 206}, mapkit.V3{-300, 1100, 196}},
 	{125.5, mapkit.V3{-384, 1100, 206}, mapkit.V3{-600, 930, 160}},
 	{127.0, mapkit.V3{-300, 1056, 206}, mapkit.V3{100, 1056, 206}},
+	{128.6, mapkit.V3{-60, 1056, 206}, mapkit.V3{300, 1056, 200}},
+	{131.5, mapkit.V3{100, 700, 520}, mapkit.V3{0, 0, 0}},
 }
 
-// segE: the jump plane: the cabin, out of the door, down over the park to the minivan, and a last wide shot.
-var segE = []key{
-	{127.0, mapkit.V3{250, 30, 880}, mapkit.V3{-200, -40, 850}},
-	{129.0, mapkit.V3{0, 0, 876}, mapkit.V3{-80, -60, 860}},
-	{130.5, mapkit.V3{-80, -30, 876}, mapkit.V3{-80, -400, 600}},
-	{132.0, mapkit.V3{-80, -120, 860}, mapkit.V3{0, -400, 0}},
-	{134.5, mapkit.V3{-60, -500, 450}, mapkit.V3{560, -650, 40}},
-	{136.5, mapkit.V3{250, -560, 160}, mapkit.V3{560, -650, 40}},
-	{139.0, mapkit.V3{-300, -700, 560}, mapkit.V3{0, 100, 0}},
+// segPlane opens the walkthrough: the jump plane's cabin, out of the door, and the slow low-gravity float down
+// over the town towards the long street, where the tour (segA) picks up.
+var segPlane = []key{
+	{0.0, mapkit.V3{250, 30, 880}, mapkit.V3{-200, -40, 850}},
+	{2.0, mapkit.V3{0, 0, 876}, mapkit.V3{-80, -60, 860}},
+	{3.5, mapkit.V3{-80, -30, 876}, mapkit.V3{-80, -400, 600}},
+	{5.0, mapkit.V3{-80, -140, 840}, mapkit.V3{-250, -500, 300}},
+	{8.0, mapkit.V3{-220, -380, 620}, mapkit.V3{-900, -100, 120}},
+	{11.0, mapkit.V3{-480, -450, 330}, mapkit.V3{-1600, 0, 100}},
+	{13.0, mapkit.V3{-650, -500, 170}, mapkit.V3{-2000, 0, 90}},
+}
+
+// The tour's parts were written from 0; they play after the opening drop.
+func init() {
+	for _, sg := range [][]key{segA, segB, segC, segD} {
+		for i := range sg {
+			sg[i].t += intro
+		}
+	}
 }
 
 // segs are the walkthrough's parts in order; each after the first opens with a flash.
-var segs = [][]key{segA, segB, segC, segD, segE}
+var segs = [][]key{segPlane, segA, segB, segC, segD}
 
-var dur = segE[len(segE)-1].t
+var dur = func() float64 { return segD[len(segD)-1].t + intro }()
 
 func catmull(p0, p1, p2, p3 mapkit.V3, u float64) mapkit.V3 {
 	var o mapkit.V3

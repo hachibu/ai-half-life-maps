@@ -19,7 +19,7 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
 - Taco Tower across the street: a 90s taco drive-thru with a bell tower sign, clay-tile roof edge and arched
   windows; booths and menu boards inside; a drive-thru lane round the back to the pickup window, where a red car waits.
 - A jump plane hangs over the park, above the snow: some players spawn in its cabin among weapons and jump out of
-  the side doors (deathmatch fall damage is a flat 10).
+  the side doors (they float down slowly in low gravity and land unhurt).
 - Nine houses around a loop road, a long street running west into the storm, a skating rink in the park,
   and a snowman in a top hat outside the blue house.
 - Snow falls constantly: thousands of single flakes drifting east on the wind, everywhere outdoors and never
@@ -71,7 +71,7 @@ The playable zip lands in `build/justincon_2026/justincon_2026.zip`.
 
 <a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/street.jpg" alt="JustinCon 2026 walkthrough video" width="100%"></a>
 
-▶ **[Watch the walkthrough](https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4)** (139 s): street, a house basement, the reveal into JustinCon, the server room and the Restore the Power event, the teleport and the rooftops; then Rewind Video, Elite Comics, Taco Tower and its drive-thru, a two-story house up to the bedroom, and the drop from the jump plane. CI renders it with every
+▶ **[Watch the walkthrough](https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4)** (145 s): the jump from the plane and the float down, then the street, a house basement, the reveal into JustinCon, the server room and the Restore the Power event, the teleport and the rooftops; then Rewind Video, Elite Comics, Taco Tower and its drive-thru, and a two-story house up to the bedroom and out over the roofs. CI renders it with every
 release, Discord size (`make video MAP=justincon_2026` makes it locally).
 
 <!-- screenshots:start -->
