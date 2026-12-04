@@ -138,6 +138,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Anything that looks like a barrier goes in the world, so routes walk around it like players do (justincon_2026; [details](docs/lessons/2026-11-29-barriers-must-be-solid-for-routes.md))
 - Build scenery players can't reach as func_illusionary with zhlt_noclip, chunked big, and watch the leafs count (justincon_2026; [details](docs/lessons/2026-11-29-scenery-out-of-reach.md))
 - Shape props from convex hulls (mapkit Hull), not stacked boxes; keep the solid part simple and the trim decoration (justincon_2026; [details](docs/lessons/2026-11-29-shaped-props-from-hulls.md))
+- Budget leafs before adding detail that repeats (every house, every pod); group decoration into big chunks (justincon_2026; [details](docs/lessons/2026-12-04-leafs-budget-for-repeated-rooms.md))
 - Stairs entered from the side need a bottom step wider than a player (32 units); otherwise enter them end-on (justincon_2026; [details](docs/lessons/2026-12-04-stairs-entered-from-the-side.md))
 
 **Lighting**

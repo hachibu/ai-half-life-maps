@@ -541,7 +541,7 @@ func (g *gen) weaponsAndSpawns() {
 	g.item("weapon_crossbow", 384, 1200, roof+10)
 	g.item("weapon_rpg", -384, -1200, roof+10)
 	for _, h := range layout.Houses {
-		x, y := layout.L2W(h, 140, -60) // kitchen side, across the room from the house's weapon
+		x, y := layout.L2W(h, 140, 30) // kitchen side (past the dining table), across the room from the house's weapon
 		g.spawn(x, y, 0)
 	}
 	for _, s := range []struct {

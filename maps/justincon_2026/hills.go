@@ -12,7 +12,7 @@ import (
 
 const (
 	hillRing = 1536.0 // how far the hills reach past the playable edge
-	hillCell = 384.0  // terrain grid (coarse: every triangle adds BSP leafs)
+	hillCell = 512.0  // terrain grid (coarse: every triangle adds BSP leafs)
 	hillBase = -32.0  // terrain brushes reach down to here
 	hillSky  = 1100.0 // the sky ceiling
 )
