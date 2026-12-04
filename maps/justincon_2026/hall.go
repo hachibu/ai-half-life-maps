@@ -101,7 +101,7 @@ func (g *gen) outdoors() {
 		{-1700, -1350, 1.1},
 		{1750, -1300, 1.2},
 		{-2000, 520, 1.3},
-		{-2400, -560, 1.2},
+		{-2950, -620, 1.2},
 		{-2700, 600, 1.4},
 		{-1600, -600, 1},
 	} {
@@ -144,7 +144,8 @@ func (g *gen) outdoors() {
 	g.minivan(560, -650, texCarblue, true) // a 1990s blue minivan
 	g.w = append(g.w, g.box(xw+32, yn-40, 0, xe-32, yn-32, 96, texWoodfence), g.box(xw+32, ys+32, 0, xe-32, ys+40, 96, texWoodfence),
 		g.box(xe-40, ys+40, 0, xe-32, yn-40, 96, texWoodfence),
-		g.box(-3072, 400, 0, -1840, 408, 72, texWoodfence), g.box(-3072, -408, 0, -1840, -400, 72, texWoodfence),
+		g.box(-3072, 400, 0, -1840, 408, 72, texWoodfence), g.box(-3072, -408, 0, -2672, -400, 72, texWoodfence), g.box(-2128, -408, 0, -1840, -400, 72, texWoodfence), // gap: Taco Tower's lot
+
 		g.box(-3040, -128, 0, -3024, 128, 40, texRinkboard),
 		g.box(-3020, -6, 0, -3014, 6, 70, texMetal), g.sign("DEADEND", -3014, -40, 70, -3010, 40, 110, "e"),
 		g.box(-1180, 160, 0, -1174, 166, 110, texMetal), g.sign("STREETSIGN", -1220, 166, 110, -1100, 170, 140, "n"))
