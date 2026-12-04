@@ -151,6 +151,7 @@ func (g *gen) shopInside() {
 // shopAndHomeTextures registers the comic shop's and the upstairs bedrooms' textures.
 func shopAndHomeTextures(add func(string, tx.Draw)) {
 	tacoTextures(add)
+	planeTextures(add)
 	add(texQuilt, quilt)
 	add(texShopwall, noiseTex(64, 64, 2, 0.12, 0.88, col{150, 175, 200}, col{185, 205, 225}))
 	add(texCheck, checker)

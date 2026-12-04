@@ -73,6 +73,7 @@ func routes() []mapkit.Route {
 		r("west street -> Taco Tower -> counter", 0, p(-2388, -60, -2388, -300, -2388, -470)),
 		r("Taco Tower drive-thru: in on the west, round the back, up to the car at the window", 0,
 			p(-2620, -100, -2620, -680, -2180, -680, -2180, -640)),
+		r("jump plane: aft spawn -> along the cabin -> to the door", 820, p(-240, 0, 200, 0, 0, 0, -80, 0, -80, -40)),
 		r("west street -> breaker 3", 0, p(-2500, 60, -2900, 60, -2915, 200)),
 		r("back yard -> steam vent", 0, p(384, -1400, 384, -1316)),
 		r("tunnel -> health charger", -176, p(-1024, -200, -1040, -396)),

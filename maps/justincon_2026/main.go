@@ -163,6 +163,7 @@ func generate(out string) error {
 	g.outdoors()
 	g.eliteComics()
 	g.tacoTower()
+	g.jumpPlane()
 	g.tunnelDressing()
 	g.hall()
 	g.restoreThePower()
