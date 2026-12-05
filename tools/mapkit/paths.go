@@ -43,6 +43,15 @@ func BuildDir(mapName string) (string, error) {
 	return d, os.MkdirAll(d, 0o750)
 }
 
+// PhotoPath is a photo texture shipped in tools/mapkit/photos (sources and licences are listed there).
+func PhotoPath(file string) (string, error) {
+	r, err := Repo()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(r, "tools", "mapkit", "photos", file), nil
+}
+
 // FontPath is a font shipped in tools/mapkit/fonts (the only fonts textures may use; licences are there too).
 func FontPath(file string) (string, error) {
 	r, err := Repo()

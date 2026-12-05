@@ -535,8 +535,8 @@ func textureList() []mapkit.Texture {
 	add := func(name string, d tx.Draw) { t = append(t, mapkit.Texture{Name: name, Draw: d}) }
 	for _, k := range []string{
 		texWallpaper, texCeiling, texBasewall, texCeiltile, texCouch, "COUNTER", "FRIDGE",
-		"TVBLACK", texStep, texTrim, texMetal, "BRICK", texCarpet, texLamp, "GLASS", texCarglass, texTire, texCarred, texCarblue,
-		texCarsilver, texWoodfence, "sky",
+		"TVBLACK", texStep, texTrim, texMetal, texCarpet, texLamp, "GLASS", texCarglass, texTire, texCarred, texCarblue,
+		texCarsilver, "sky",
 	} {
 		add(k, tx.Base(k))
 	}
@@ -574,7 +574,7 @@ func textureList() []mapkit.Texture {
 		add(s.name, tx.Siding(s.c0, s.c1))
 	}
 	add(texGaragedoor, garagedoor)
-	add(texBark, bark)
+	photoTextures(add)
 	add(texBarkFar, bark)
 	add("PINE", pine)
 	add(texPineXmas, pineXmas)
@@ -674,4 +674,12 @@ func emissive() []mapkit.Glow {
 	return append(g, mapkit.Glow{Name: texMarquee0, Glow: 240}, mapkit.Glow{Name: texTelepad, Glow: 230},
 		mapkit.Glow{Name: texChargerH, Glow: 120}, mapkit.Glow{Name: texChargerA, Glow: 120},
 		mapkit.Glow{Name: texArmory, Glow: 150}, mapkit.Glow{Name: texBreaker, Glow: 60})
+}
+
+// photoTextures are the textures made from photos (tools/mapkit/photos, CC0): brick, weathered fence boards, pine
+// bark.
+func photoTextures(add func(string, tx.Draw)) {
+	add("BRICK", tx.Photo("wrad_bricks1.png", 128, 128, col{1.05, 0.92, 0.88})) // drawn at 1.5x (main.go scale)
+	add(texWoodfence, tx.Photo("wrad_planks4.png", 128, 128, col{1, 1, 1}))
+	add(texBark, tx.Photo("wrad_wood4.png", 64, 64, col{0.85, 0.8, 0.75}))
 }
