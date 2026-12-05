@@ -139,14 +139,15 @@ var segD = []key{
 	{131.5, mapkit.V3{100, 700, 520}, mapkit.V3{0, 0, 0}},
 }
 
-// segPlane opens the walkthrough: the jump plane's cabin, out of the door, and the slow low-gravity float down
-// over the town towards the long street, where the tour (segA) picks up.
+// segPlane opens the walkthrough: the jump plane's cabin (where the plane starts its loop: the preview renderer
+// doesn't move trains), out of the door, and the slow low-gravity float down over the town towards the long
+// street, where the tour (segA) picks up.
 var segPlane = []key{
-	{0.0, mapkit.V3{250, 30, 880}, mapkit.V3{-200, -40, 850}},
-	{2.0, mapkit.V3{0, 0, 876}, mapkit.V3{-80, -60, 860}},
-	{3.5, mapkit.V3{-80, -30, 876}, mapkit.V3{-80, -400, 600}},
-	{5.0, mapkit.V3{-80, -140, 840}, mapkit.V3{-250, -500, 300}},
-	{8.0, mapkit.V3{-220, -380, 620}, mapkit.V3{-900, -100, 120}},
+	{0.0, mapkit.V3{250, -450, 880}, mapkit.V3{-200, -520, 850}},
+	{2.0, mapkit.V3{0, -480, 876}, mapkit.V3{-80, -540, 860}},
+	{3.5, mapkit.V3{-80, -510, 876}, mapkit.V3{-80, -880, 600}},
+	{5.0, mapkit.V3{-80, -620, 840}, mapkit.V3{-250, -980, 300}},
+	{8.0, mapkit.V3{-220, -500, 620}, mapkit.V3{-900, -100, 120}},
 	{11.0, mapkit.V3{-480, -450, 330}, mapkit.V3{-1600, 0, 100}},
 	{13.0, mapkit.V3{-650, -500, 170}, mapkit.V3{-2000, 0, 90}},
 }
@@ -423,7 +424,7 @@ func audio(p paths) error {
 		rooms = append(rooms, room{f[0], f[1], f[2], f[3], 0, layout.Top(h)})
 	}
 	rooms = append(rooms, room{-2560, 200, -2144, 392, 0, 144}, room{-2112, 200, -1872, 392, 0, 144}, // the comic and video shops
-		room{-2560, -620, -2240, -380, 0, 144}, room{-300, -56, 300, 56, 820, 924}) // Taco Tower, the plane's cabin
+		room{-2560, -620, -2240, -380, 0, 144}, room{-300, -536, 300, -424, 820, 924}) // Taco Tower, the plane's cabin
 	var ts, gw, gf, ga []float64
 	for k := 0; float64(k)*0.1 < dur+0.1; k++ {
 		t := float64(k) * 0.1

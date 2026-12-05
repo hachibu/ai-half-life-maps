@@ -11,6 +11,7 @@ import (
 //
 // In the car's own frame u runs along its length (front at +u), v across it, z up.
 func (g *gen) car(x, y float64, paint string, alongX bool) {
+	defer g.breakable(len(g.w), len(g.decor))
 	at := func(u, v, z float64) mapkit.V3 {
 		if alongX {
 			return mapkit.V3{x + u, y + v, z}
@@ -76,6 +77,7 @@ func (g *gen) car(x, y float64, paint string, alongX bool) {
 // wraparound headlamps with amber corners, tall tail lamps beside the liftgate, a roof rack and alloy wheels.
 // No badges. Same frame and solidity rules as the other cars: body, glass, roof and wheels solid, trim decoration.
 func (g *gen) minivan(x, y float64, paint string, alongX bool) {
+	defer g.breakable(len(g.w), len(g.decor))
 	at := func(u, v, z float64) mapkit.V3 {
 		if alongX {
 			return mapkit.V3{x + u, y + v, z}
@@ -169,4 +171,13 @@ func (g *gen) minivan(x, y float64, paint string, alongX bool) {
 			g.decor = append(g.decor, g.Hull(rim, texCarsilver, "")) // alloy wheel face
 		}
 	}
+}
+
+// breakable turns everything added to the world and the decoration since w0 and d0 (one car) into a single
+// func_breakable: shoot it enough and it bursts into metal and glass gibs with a small explosion. The trim rides
+// along, so nothing is left floating.
+func (g *gen) breakable(w0, d0 int) {
+	parts := append(append([]string{}, g.w[w0:]...), g.decor[d0:]...)
+	g.w, g.decor = g.w[:w0], g.decor[:d0]
+	g.bent("func_breakable", parts, "material", 2, "health", 300, "explodemagnitude", 60, "gibmodel", "models/metalplategibs.mdl")
 }

@@ -394,12 +394,9 @@ func (g *gen) houseInterior(k houseKit) {
 	k.light(130, 40, 100, [3]int{255, 235, 200}, 100)
 	// basement dressing
 	if h.Blue { // the small computer room
-		for _, y0 := range []float64{-170, -90, -10} {
+		for i, y0 := range []float64{-170, -90, -10} {
 			k.b(-240, y0, bf, -200, y0+70, bf+30, texDesk, nil)
-			screen := texCrtSaver
-			if y0 == -90 {
-				screen = texCrtTerm
-			}
+			screen := lanScreens[i] // each PC logged in as one of the LAN's players
 			k.s(screen, -236, y0+20, bf+34, -232, y0+50, bf+58, "e", &g.decor, texCrt)
 			k.b(-240, y0+18, bf+30, -236, y0+52, bf+60, texCrt, nil)
 		}

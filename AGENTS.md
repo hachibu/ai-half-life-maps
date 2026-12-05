@@ -161,6 +161,8 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Set worldspawn MaxRange past the map's longest sightline, or far walls smear into a hall of mirrors (battleaxecombatleague, justincon_2026; [details](docs/lessons/2026-11-29-draw-distance-maxrange.md))
 - Every interactive event needs an in-world hint at the place players get stuck (justincon_2026, battleaxecombatleague; [details](docs/lessons/2026-11-29-events-need-in-world-hints.md))
 - Make snow 3-D flakes (mapkit.Snowfall models on env_sprites); every flake column must end inside solid (justincon_2026; [details](docs/lessons/2026-11-29-snow-is-3d-flake-models.md))
+- Spawns and item respawn spots can't ride a func_tracktrain; build it where it starts and spawn under it (justincon_2026; [details](docs/lessons/2026-12-05-moving-trains-and-spawns.md))
+- A named game_player_equip still switches off the default spawn weapons; add an unnamed one for spawns (justincon_2026; [details](docs/lessons/2026-12-05-player-equip-replaces-default-weapons.md))
 
 **Content**
 
@@ -185,6 +187,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Lint Go with the golangci-lint version CI pins (download its release), and re-lint after rebasing ([details](docs/lessons/2026-11-26-go-lint-matches-ci.md))
 - Name maps/_template's packages explicitly: Go's ./... skips directories starting with _ ([details](docs/lessons/2026-11-26-go-skips-underscore-dirs.md))
 - Use maintained open-source libraries and tools instead of writing our own; ask the human to add the Go module ([details](docs/lessons/2026-11-29-prefer-open-source-tooling.md))
+- `go build ./maps/<map>` writes a binary into the current directory; check builds with `go vet` or -o ([details](docs/lessons/2026-12-05-go-build-writes-a-binary.md))
 <!-- lessons:end -->
 
 ## Hard rules (the checks enforce most of these)

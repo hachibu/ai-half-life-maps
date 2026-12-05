@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"math"
+	"regexp"
 
 	"halflifemaps/maps/justincon_2026/layout"
 
@@ -10,9 +12,12 @@ import (
 	tx "halflifemaps/tools/mapkit/textures"
 )
 
-// The jump plane: a twin-engine transport hanging over the park, above the falling snow (snowTop). Players spawn
-// in its cabin among the weapons and jump out of the open doors on either side. Deathmatch fall damage is a flat
-// 10 points (mp_falldamage 0, the default), so the drop is a way in, not a death. Nothing reaches it from below.
+// The jump plane: a twin-engine transport flying a loop over the town, above the falling snow (snowTop). It is a
+// func_tracktrain following an oval of path_tracks, turning with it; its propellers spin (an animated texture).
+// Spawn points and weapon pickups can't ride a moving entity, so the plane's weapons are placed on its floor at
+// the start of its loop (they ride along until taken; a respawned one appears there and drops into the park), and
+// some players spawn in the sky under the loop (skyDrops) and float down, or steer into the passing plane.
+// Below the loop gravity is low (planeGlide): jumpers float down and land unhurt.
 
 // The cabin's inside: floor, ceiling and walls; the fuselage runs along x over the park.
 const (
@@ -23,12 +28,82 @@ const (
 	plDoorX1   = -40.0
 )
 
+// The loop: an oval over the park and the road round it. The plane is built over the park's middle and moved to
+// the loop's south end, where the train starts, flying east.
+const (
+	trackA, trackB = 800.0, 480.0 // the oval's half-lengths along x and y
+	planeAlt       = 872.0        // the train's origin (the cabin's middle) flies at this height
+	planeY         = -trackB      // the plane's start (and where its geometry is built): y offset from the park
+	planeSpeed     = 140.0
+)
+
 func (g *gen) jumpPlane() {
+	w0, d0, gl0 := len(g.w), len(g.decor), len(g.glass)
 	g.planeCabin()
 	g.planeOutside()
 	g.planeInside()
+	parts := append(append([]string{}, g.w[w0:]...), g.decor[d0:]...)
+	g.w, g.decor, g.glass = g.w[:w0], g.decor[:d0], g.glass[:gl0] // the portholes stay open: no glass on a train
+	parts = append(parts, g.box(-8, -8, planeAlt-8, 8, 8, planeAlt+8, "ORIGIN"))
+	for i, b := range parts {
+		parts[i] = shiftBrush(b, 0, planeY)
+	}
+	g.bent("func_tracktrain", parts, "targetname", "plane", "target", "plane_p0", "speed", planeSpeed+40,
+		"startspeed", planeSpeed, "wheels", 240, "height", 0, "spawnflags", 3, "volume", 0, "bank", 0)
+	g.planeTrack()
+	g.planeCargo()
 	g.planeGlide()
+	g.skyDrops()
 }
+
+// planeTrack is the oval of path_tracks, from the south end (the plane's start) round counter-clockwise.
+func (g *gen) planeTrack() {
+	const n = 24
+	for k := range n {
+		a := -math.Pi/2 + 2*math.Pi*float64(k)/n
+		g.point("path_track", trackA*math.Cos(a), trackB*math.Sin(a), planeAlt,
+			"targetname", fmt.Sprintf("plane_p%d", k), "target", fmt.Sprintf("plane_p%d", (k+1)%n))
+	}
+}
+
+// planeCargo is lots of weapons and ammo on the cabin floor at the plane's start, and its lights (lighting is
+// baked where the plane starts).
+func (g *gen) planeCargo() {
+	y := planeY
+	for i, x := range []float64{-270, -230, -190, -150, -10, 20, 50, 80, 110, 140, 170, 200, 230, 260} {
+		g.weapon(x, y+float64(i%2*2-1)*16, plZ0+8)
+	}
+	for _, x := range []float64{-250, -170, 0, 65, 125, 185, 245} {
+		g.ammo(x, y, plZ0+8)
+	}
+	g.light(-80, y, plZ1-14, [3]int{255, 90, 70}, 120) // red jump light
+	g.light(150, y, plZ1-14, [3]int{220, 225, 235}, 110)
+	g.light(-220, y, plZ1-14, [3]int{220, 225, 235}, 90)
+	g.light(85, y-600, plZ1+10, [3]int{255, 40, 40}, 60) // wingtips
+	g.light(85, y+600, plZ1+10, [3]int{40, 255, 60}, 60)
+	g.light(0, y, plZ0-60, [3]int{200, 210, 230}, 160)
+}
+
+// skyDrops are spawns high over the park, inside the low gravity: you appear in the sky and float down (or steer
+// into the plane as it passes).
+func (g *gen) skyDrops() {
+	for _, p := range [][2]float64{{-550, -300}, {550, -300}, {-550, 300}, {550, 300}, {0, -380}, {0, 380}} {
+		g.point("info_player_deathmatch", p[0], p[1], 720, "angles", "0 0 0")
+	}
+}
+
+// shiftBrush moves a brush's planes by (dx, dy) (its texture offsets are left as they are).
+func shiftBrush(b string, dx, dy float64) string {
+	return brushPoint.ReplaceAllStringFunc(b, func(m string) string {
+		var x, y, z float64
+		if _, err := fmt.Sscanf(m, "( %f %f %f )", &x, &y, &z); err != nil {
+			return m
+		}
+		return fmt.Sprintf("( %f %f %f )", x+dx, y+dy, z)
+	})
+}
+
+var brushPoint = regexp.MustCompile(`\( -?[0-9.]+ -?[0-9.]+ -?[0-9.]+ \)`)
 
 // The drop: under the plane a column of low gravity (trigger_gravity sets a player's gravity until another one
 // changes it; respawning resets it). At glideGravity a jumper floats down for about six seconds and lands at about
@@ -41,7 +116,8 @@ const (
 )
 
 func (g *gen) planeGlide() {
-	g.bent("trigger_gravity", []string{g.box(-700, -700, glideZ0, 700, 700, plZ0-20, "AAATRIGGER")}, "gravity", glideGravity)
+	// under the whole loop (the rows of houses start at y 808 with their eaves), up to just under the plane
+	g.bent("trigger_gravity", []string{g.box(-1100, -780, glideZ0, 1100, 780, plZ0-20, "AAATRIGGER")}, "gravity", glideGravity)
 	reset := []string{g.box(xw, ys, -600, xe, yn, 30, "AAATRIGGER")} // the ground, the tunnels, the hall
 	for _, h := range layout.Houses {                                // roofs (and the upper floors' rooms)
 		f := layout.Footprint(h)
@@ -180,12 +256,15 @@ func (g *gen) planeOutside() {
 			}
 		}
 		g.decor = append(g.decor, g.Hull(nac, texPlaneSkin, ""))
-		g.decor = append(g.decor, g.box(162, ey-60, plZ1-17, 166, ey+60, plZ1-11, texTire), g.box(162, ey-3, plZ1-74, 166, ey+3, plZ1+46, texTire))
+		var disc []mapkit.V3 // the spinning propeller: a disc with an animated texture (+0PROP .. +3PROP)
+		for k := range 12 {
+			a := 2 * math.Pi * float64(k) / 12
+			for _, x := range []float64{162, 165} {
+				disc = append(disc, mapkit.V3{x, ey + 60*math.Cos(a), plZ1 - 14 + 60*math.Sin(a)})
+			}
+		}
+		g.decor = append(g.decor, g.Hull(disc, texProp, ""))
 	}
-	// red and green wingtip lights, a light under the belly so the plane shows against the night sky
-	g.light(85, -600, plZ1+10, [3]int{255, 40, 40}, 60)
-	g.light(85, 600, plZ1+10, [3]int{40, 255, 60}, 60)
-	g.light(0, 0, plZ0-60, [3]int{200, 210, 230}, 160)
 }
 
 // planeInside: benches along both walls, cargo straps, weapons and ammo down the middle, a JUMP sign and the red
@@ -203,18 +282,6 @@ func (g *gen) planeInside() {
 		}
 		g.decor = append(g.decor, g.sign(texJumpSign, plDoorX1+4, min(sy*(plY-1), y1), plZ0+70, plDoorX1+44, max(sy*(plY-1), y1), plZ0+90, face))
 		g.decor = append(g.decor, g.box(plDoorX0-14, min(sy*(plY-2), y1), plZ0+94, plDoorX0-6, max(sy*(plY-2), y1), plZ0+100, texJumpLight))
-	}
-	g.light(-80, 0, plZ1-14, [3]int{255, 90, 70}, 120) // red jump light
-	g.light(150, 0, plZ1-14, [3]int{220, 225, 235}, 110)
-	g.light(-220, 0, plZ1-14, [3]int{220, 225, 235}, 90)
-	for i, x := range []float64{-260, -200, -10, 50, 110, 170, 230} {
-		g.weapon(x, float64(i%2*2-1)*14, plZ0+2)
-	}
-	for _, x := range []float64{-150, 20, 140} {
-		g.ammo(x, 0, plZ0+2)
-	}
-	for _, x := range []float64{-240, 80, 200, 260} {
-		g.spawn(x, 0, plZ0)
 	}
 }
 
@@ -259,8 +326,26 @@ func jumpSign() *paint.Canvas {
 	return im
 }
 
+// propFrame is one frame of a spinning propeller: a grey blur disc with four dark blades at angle a.
+func propFrame(a float64) tx.Draw {
+	return func() *paint.Canvas {
+		im := paint.NewCanvas(64, 64, col{95, 100, 108})
+		im.Ellipse(2, 2, 62, 62, col{120, 125, 132})
+		for k := range 4 {
+			t := a + float64(k)*math.Pi/2
+			im.Line([]float64{32, 32, 32 + 29*math.Cos(t), 32 + 29*math.Sin(t)}, col{30, 30, 34}, 5)
+		}
+		im.Ellipse(26, 26, 38, 38, col{60, 60, 66})
+		return im
+	}
+}
+
 // planeTextures registers the plane's textures.
 func planeTextures(add func(string, tx.Draw)) {
+	for i := range 4 {
+		add(fmt.Sprintf("+%dPROP", i), propFrame(float64(i)*math.Pi/8))
+	}
+	add("ORIGIN", tx.Solid(16, 16, col{255, 128, 0}))
 	add(texPlaneSkin, planeSkin)
 	add(texPlaneWall, planeWall)
 	add(texPlaneFloor, planeFloor)

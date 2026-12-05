@@ -216,9 +216,6 @@ func (g *gen) write(out string) error {
 	if err := writeSkybox(filepath.Join(valve, "gfx", "env", name)); err != nil {
 		return err
 	}
-	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_2026_burst.spr"), 128, 128, burstFrames(), snowPal, 64); err != nil {
-		return err
-	}
 	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_2026_steam.spr"), 64, 64, steamFrames(), snowPal, 32); err != nil {
 		return err
 	}

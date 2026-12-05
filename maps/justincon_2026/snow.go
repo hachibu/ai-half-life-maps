@@ -6,6 +6,7 @@ import (
 
 	"halflifemaps/maps/justincon_2026/layout"
 	"halflifemaps/tools/mapkit"
+	"halflifemaps/tools/mapkit/noise"
 )
 
 // Snowfall: 3-D flakes in studio models shown by env_sprites (see mapkit.Snowfall). The wind blows from the
@@ -70,9 +71,13 @@ func snowfall() mapkit.Snowfall {
 	sh := shelters()
 	return mapkit.Snowfall{
 		X0: xw + 8, Y0: ys + 8, X1: xe - 8, Y1: yn - 8, Top: snowTop, Sector: 1024,
-		Flakes: 32000, Loop: 4, Frames: 33, Bones: 96,
-		Fall: [2]float64{55, 85}, Wind: mapkit.V3{32, 4, 0}, WindJitter: 8, Sway: 10, Size: [2]float64{1.8, 3.0},
+		// a long loop and gusty, varied bones so copies of a flake don't line up into sheets; patchy density
+		Flakes: 32000, Loop: 7, Frames: 57, Bones: 96,
+		Fall: [2]float64{40, 95}, Wind: mapkit.V3{32, 4, 0}, WindJitter: 16, Sway: 18, Gust: 40, Size: [2]float64{1.6, 3.2},
 		Seed: 7,
+		Density: func(x, y float64) float64 {
+			return 0.2 + 0.8*smooth(-0.35, 0.45, noise.Fractal(21, x/1100, y/1100, 3))
+		},
 		End: func(x, y float64) (float64, float64, bool) {
 			for _, r := range sh {
 				if inShelter(r.r, x, y, -6) {
