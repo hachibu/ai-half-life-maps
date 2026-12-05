@@ -267,8 +267,8 @@ func (g *gen) south() {
 	run := func(name string) mapkit.Tex {
 		return tt(name).WithScale(112.0/128, 112.0/128).WithOU(56 / (112.0 / 128))
 	}
-	g.w = append(g.w, g.box(-56, -stA0, 0, 56, -388, 16, texStage, mapkit.Sides{Top: run("WALKWAY_R")}),
-		g.box(-56, 388, 0, 56, a0, 16, texStage, mapkit.Sides{Top: run("WALKWAY_B")})) // blue walkway
+	g.w = append(g.w, g.box(-56, -stA0, 0, 56, -388, 16, texStage, mapkit.Sides{Top: run(texWalkwayR)}),
+		g.box(-56, 388, 0, 56, a0, 16, texStage, mapkit.Sides{Top: run(texWalkwayB)})) // blue walkway
 	for _, x0 := range []float64{-60, 52} { // red gate light bars
 		g.w = append(g.w, g.box(x0, -ledA, 24, x0+8, -ledA+8, 144, texRedstrip))
 	}

@@ -522,7 +522,8 @@ func button(label string, c col) tx.Draw {
 func textureList() []mapkit.Texture {
 	var t []mapkit.Texture
 	add := func(name string, d tx.Draw) { t = append(t, mapkit.Texture{Name: name, Draw: d}) }
-	for _, k := range []string{texConcrete, texMetal, "TRIM", texLamp, texTable, texTvblack, texCeiltile, "STEP", "AAATRIGGER"} {
+	add(texMetal, tx.Base("METAL"))
+	for _, k := range []string{texConcrete, "TRIM", texLamp, texTable, texTvblack, texCeiltile, "STEP", "AAATRIGGER"} {
 		add(k, tx.Base(k))
 	}
 	add(texStadwall, panels(128, 128, col{66, 70, 78}, col{88, 92, 100}, 32))
@@ -558,8 +559,8 @@ func textureList() []mapkit.Texture {
 	add(texJumbo1, scoreboard(1))
 	add(texJumbo2, scoreboard(2))
 	add(texWalkout, walkout)
-	add("WALKWAY_R", walkway(red, false))
-	add("WALKWAY_B", walkway(blue, true))
+	add(texWalkwayR, walkway(red, false))
+	add(texWalkwayB, walkway(blue, true))
 	add(texCornerR, cornerSign("RED CORNER", col{110, 20, 28}, red, "GATE 01"))
 	add(texCornerB, cornerSign("BLUE CORNER", col{20, 40, 110}, blue, "GATE 02"))
 	add(texLockerR, lockers(col{88, 30, 28}, col{118, 44, 40}, "A"))

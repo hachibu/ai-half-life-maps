@@ -2,4 +2,7 @@ build/
 *.part.mp4
 .DS_Store
 next.json
+# a `go build ./maps/<map>` binary at the repo root (lessons: go build writes a binary)
 /justincon_2026
+/battleaxecombatleague
+/_template
