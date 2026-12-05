@@ -18,7 +18,7 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
   boxes, NEW RELEASES, two aisles, a candy stand and a BE KIND REWIND counter.
 - Taco Tower across the street: a 90s taco drive-thru with a bell tower sign, clay-tile roof edge and arched
   windows; booths and menu boards inside; a drive-thru lane round the back to the pickup window, where a red car waits.
-- A jump plane flies a slow loop over the town, above the snow, its propellers spinning. Its cabin is full of
+- A jump plane flies a slow loop over the town, above the snow, its propellers a spinning blur. Its cabin is full of
   weapons and ammo (taken ones come back as air drops into the park). Some players spawn in the sky under the loop
   and float down in low gravity, or steer into the plane as it passes; jump out of its side doors to float down
   and land unhurt.
@@ -40,9 +40,9 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
 - The blue house: stairs down to a small computer room, then a second staircase under the tunnel that opens
   onto a balcony above JustinCon.
 - JustinCon: 8 pods x 4 CRT workstations, arcade carpet, glowing wall strips, a stage under the neon sign
-  with the BattleAxe vs Crescent match board. Invented player handles on individual CRTs: FragTaco, PixelMoose, LagWizard, SnowCrab, QuadToast, NullHornet,
-  aljskfd, battleaxe, nafkert (also logged in on the blue house's LAN PCs), FragTaco, PixelMoose, LagWizard, SnowCrab,
-  QuadToast, NullHornet, ByteKnight, CampKing, RocketRita, GibMaster, Wavedash, MidnightMod.
+  with the BattleAxe vs Crescent match board. Players' Discord usernames on individual CRTs: aljskfd, daedalus,
+  Hornpipe2, inspector42, jonypawks, jow, kc0bfv, Lamblor, natedillon, rkenny168, seraph, b0mbadil. The blue house's
+  LAN PCs are logged in as aljskfd, battleaxe and nafkert.
 
 ## Restore the Power (interactive event)
 Three breaker switches: inside the north garage (smash the garage door first), on the south side of the
@@ -98,6 +98,7 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/driveThru.jpg?v=b1bc7e3" alt="driveThru" width="400"><br>`driveThru` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/tacoInside.jpg?v=b1bc7e3" alt="tacoInside" width="400"><br>`tacoInside` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/jumpPlane.jpg?v=b1bc7e3" alt="jumpPlane" width="400"><br>`jumpPlane` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/planeCabin.jpg?v=b1bc7e3" alt="planeCabin" width="400"><br>`planeCabin` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/planeDoor.jpg?v=b1bc7e3" alt="planeDoor" width="400"><br>`planeDoor` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/jumpSign.jpg?v=b1bc7e3" alt="jumpSign" width="400"><br>`jumpSign` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/propeller.jpg?v=b1bc7e3" alt="propeller" width="400"><br>`propeller` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/lanNames.jpg?v=b1bc7e3" alt="lanNames" width="400"><br>`lanNames` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/livingRoom.jpg?v=b1bc7e3" alt="livingRoom" width="400"><br>`livingRoom` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/kitchen.jpg?v=b1bc7e3" alt="kitchen" width="400"><br>`kitchen` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rewindVideo.jpg?v=b1bc7e3" alt="rewindVideo" width="400"><br>`rewindVideo` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rewindInside.jpg?v=b1bc7e3" alt="rewindInside" width="400"><br>`rewindInside` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/minivan.jpg?v=b1bc7e3" alt="minivan" width="400"><br>`minivan` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/minivanFront.jpg?v=b1bc7e3" alt="minivanFront" width="400"><br>`minivanFront` |

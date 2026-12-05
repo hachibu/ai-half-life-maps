@@ -286,12 +286,10 @@ func banner(axe bool) tx.Draw {
 	}
 }
 
-// handles are invented player handles.
-// handles are the players' names on the LAN pods' screens: the first three are the human's LAN players (also
-// logged in at the blue house's PCs: lanUsers), the rest invented.
+// handles are the players' Discord usernames on the LAN pods' screens (given by the human).
 var handles = []string{
-	"aljskfd", "battleaxe", "nafkert", "SnowCrab", "QuadToast", "NullHornet", "ByteKnight",
-	"CampKing", "RocketRita", "GibMaster", "Wavedash", "MidnightMod",
+	"aljskfd", "daedalus", "Hornpipe2", "inspector42", "jonypawks", "jow",
+	"kc0bfv", "Lamblor", "natedillon", "rkenny168", "seraph", "b0mbadil",
 }
 
 func handleTex(name string) string {
@@ -348,7 +346,7 @@ func crtGame() *paint.Canvas {
 }
 
 // lanUsers are the human's LAN players, one logged in at each of the blue house's PCs.
-var lanUsers = handles[:3]
+var lanUsers = []string{"aljskfd", "battleaxe", "nafkert"}
 
 var lanScreens = []string{"CRT_USER1", "CRT_USER2", "CRT_USER3"}
 
