@@ -189,8 +189,7 @@ func mapRow(repo, version string, m mapMeta) []string {
 	esc := html.EscapeString
 	links := []string{}
 	if m.video {
-		links = append(links, fmt.Sprintf(`▶ <b><a href="%s">Watch the walkthrough</a></b>`, releaseURL(repo, m.dir+"_walkthrough.mp4")),
-			fmt.Sprintf(`<a href="%s">30-second clip for Discord</a>`, releaseURL(repo, m.dir+"_discord.mp4")))
+		links = append(links, fmt.Sprintf(`▶ <b><a href="%s">Watch the walkthrough</a></b>`, releaseURL(repo, m.dir+"_walkthrough.mp4")))
 	}
 	links = append(links, fmt.Sprintf(`⬇ <b><a href="%s">Download</a></b>`, releaseURL(repo, m.dir+".zip")),
 		fmt.Sprintf(`<a href="maps/%s/">More screenshots</a>`, m.dir))

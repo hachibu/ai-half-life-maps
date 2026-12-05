@@ -3,7 +3,7 @@ name: release
 # On every merge to main (automerge.yml dispatches this after it merges an agent PR): build and test every map
 # (reusing a cached compile when the map's fingerprint matches), render the walkthrough video of every map that has
 # one (maps/<map>/video/; reused from cache when the map's code and the tools are unchanged), publish the playable zips and the
-# videos (the full <map>_walkthrough.mp4 and a 30-second <map>_discord.mp4 under Discord's 10 MB upload limit) as a GitHub release, and store screenshots on the `previews`
+# videos (one <map>_walkthrough.mp4 each: about 30 s of highlights, under Discord's 10 MB upload limit) as a GitHub release, and store screenshots on the `previews`
 # branch as the "before" for pull requests. READMEs link releases/latest/download/<map>_walkthrough.mp4. GitHub
 # emails the owner if it fails.
 on:
@@ -78,11 +78,9 @@ jobs:
         if: hashFiles(format('maps/{0}/video/*', matrix.map)) != ''
         uses: actions/cache/restore@v4
         with:
-          path: |
-            build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
-            build/${{ matrix.map }}/${{ matrix.map }}_discord.mp4
+          path: build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
           key: video-${{ matrix.map }}-${{ hashFiles(format('maps/{0}/**', matrix.map), format('!maps/{0}/README.md', matrix.map), 'tools/**', 'go.mod', 'Makefile') }}
-      - name: Walkthrough video and Discord clip (maps with video/; a failed video doesn't hold up the release)
+      - name: Walkthrough video, Discord size (maps with video/; a failed video doesn't hold up the release)
         id: render
         if: hashFiles(format('maps/{0}/video/*', matrix.map)) != '' && steps.video.outputs.cache-hit != 'true'
         continue-on-error: true
@@ -94,9 +92,7 @@ jobs:
         if: steps.render.outcome == 'success'
         uses: actions/cache/save@v4
         with:
-          path: |
-            build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
-            build/${{ matrix.map }}/${{ matrix.map }}_discord.mp4
+          path: build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
           key: video-${{ matrix.map }}-${{ hashFiles(format('maps/{0}/**', matrix.map), format('!maps/{0}/README.md', matrix.map), 'tools/**', 'go.mod', 'Makefile') }}
       - uses: actions/upload-artifact@v4
         with:
@@ -104,7 +100,6 @@ jobs:
           path: |
             build/${{ matrix.map }}/${{ matrix.map }}.zip
             build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
-            build/${{ matrix.map }}/${{ matrix.map }}_discord.mp4
             build/${{ matrix.map }}/previews/
 
   publish:
@@ -132,7 +127,7 @@ jobs:
           SUBJECT=$(git log -1 --format=%s)
           TITLE="$(date -u '+%b %-d, %Y') · $SUBJECT"
           echo "release $TAG: $TITLE"
-          VIDEOS=$(ls dist/*/*_walkthrough.mp4 dist/*/*_discord.mp4 2>/dev/null || true)     # missing if a video failed to render
+          VIDEOS=$(ls dist/*/*_walkthrough.mp4 2>/dev/null || true)     # missing if a video failed to render
           gh release create "$TAG" dist/*/*.zip $VIDEOS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$TITLE" --generate-notes
 
