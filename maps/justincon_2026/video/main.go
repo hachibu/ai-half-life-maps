@@ -407,6 +407,7 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 			dyn[f.mi] = renderer.Transform{R: rz(f.speed * t * math.Pi / 180), T: r.MOrigin[f.mi]}
 		}
 		img := r.Frame(eye, tgt, t, width, height, 80, dyn)
+		video.AutoExpose(img) // the blackout and the night shots are lifted to a readable level
 		breaker.draw(img, fade(t, tBreaker, 2.6))
 		power.draw(img, fade(t, tPower, 4.5))
 		fl := 0.0
