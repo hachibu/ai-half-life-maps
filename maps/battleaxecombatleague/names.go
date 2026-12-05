@@ -1,6 +1,9 @@
 package main
 
-// Texture names used in several places (constants, so a typo is a compile error).
+// Texture names used in several places (constants, so a typo is a compile error). A few are Half-Life
+// materials.txt entries so footsteps sound right (the game matches the name against that list; anything else
+// is concrete): the stage deck is wood (OUT_WD), the lit walkout walkways metal grating (GRATE1, GRATE2), the
+// metal catwalks and fixtures metal (SILO2_W1).
 const (
 	texApron      = "APRON"
 	texArenafloor = "ARENAFLOOR"
@@ -25,7 +28,7 @@ const (
 	texLightbeam  = "LIGHTBEAM"
 	texLockerB    = "LOCKER_B"
 	texLockerR    = "LOCKER_R"
-	texMetal      = "METAL"
+	texMetal      = "SILO2_W1"
 	texNull       = "NULL"
 	texPress      = "PRESS"
 	texRedstrip   = "REDSTRIP"
@@ -35,11 +38,13 @@ const (
 	texRoof       = "ROOF"
 	texSeats      = "SEATS"
 	texStadwall   = "STADWALL"
-	texStage      = "STAGE"
+	texStage      = "OUT_WD"
 	texStands     = "STANDS"
 	texSuites     = "SUITES"
 	texTable      = "TABLE"
 	texTruss      = "TRUSS"
 	texTvblack    = "TVBLACK"
 	texWalkout    = "WALKOUT"
+	texWalkwayR   = "GRATE1"
+	texWalkwayB   = "GRATE2"
 )
