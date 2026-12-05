@@ -38,10 +38,11 @@ func (g *gen) shopShell() {
 		return g.box(x0, y0, z0, x1, y1, z1, "BRICK", mapkit.SetSide(in, inner, mapkit.T(texShopwall)))
 	}
 	g.w = append(g.w,
-		brick(shopX0, shopY1-t, 0, shopX1, shopY1, shopH, "s"),        // back
-		brick(shopX0, shopY0+t, 0, shopX0+t, shopY1-t, shopH, "e"),    // west
-		brick(shopX1-t, shopY0+t, 0, shopX1, shopY1-t, shopH, "w"),    // east
-		g.box(shopX0+t, shopY0+t, 0, shopX1-t, shopY1-t, 2, texCheck), // floor
+		// the back wall carries the NEW RELEASES header; the east wall, behind the counter, is slatwall of figures
+		g.box(shopX0, shopY1-t, 0, shopX1, shopY1, shopH, "BRICK", mapkit.Sides{S: g.FitBox(texComicsBack, "s", shopX0, shopY1-t, shopX1, shopY1, 0, shopH)}),
+		brick(shopX0, shopY0+t, 0, shopX0+t, shopY1-t, shopH, "e"), // west
+		g.box(shopX1-t, shopY0+t, 0, shopX1, shopY1-t, shopH, "BRICK", mapkit.Sides{W: g.FitBox(texSlatwall, "w", shopX1-t, shopY0+t, shopX1, shopY1-t, 0, shopH)}),
+		g.box(shopX0+t, shopY0+t, 0, shopX1-t, shopY1-t, 2, texVCT), // floor: 12-unit vinyl tiles
 		g.box(shopX0, shopY0, shopH, shopX1, shopY1, shopH+16, texTrim,
 			mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}), // roof
 		g.box(shopX0, shopY0, shopH+16, shopX1, shopY0+t, shopFacade, "BRICK"), // facade over the storefront
@@ -100,46 +101,30 @@ func (g *gen) shopFront() {
 // shopInside furnishes the shop, keeping a clear way from the door to the counter and round the tables.
 func (g *gen) shopInside() {
 	const x0, x1, y0, y1 = shopX0 + 16, shopX1 - 16, shopY0 + 16, shopY1 - 16
-	// new releases: wall racks along the back and west walls, a header sign over the back one
+	// new releases: stepped wall racks along the back wall (its header is painted on the wall above), graphic
+	// novels on the west wall
 	for _, r := range [][2]float64{{x0 + 8, -2368}, {-2352, x1 - 8}} {
-		g.w = append(g.w, g.box(r[0], y1-16, 0, r[1], y1, 100, texStep, mapkit.Sides{S: mapkit.T(texComicRack)}))
+		g.w = append(g.w, g.box(r[0], y1-16, 0, r[1], y1, 100, texStep, mapkit.Sides{S: mapkit.T(texComicWall)}))
 	}
-	g.w = append(g.w, g.box(x0, y0+64, 0, x0+16, y1-24, 100, texStep, mapkit.Sides{E: mapkit.T(texComicRack)}))
-	g.decor = append(g.decor, g.sign(texNewReleases, -2480, y1-4, 104, -2240, y1, 122, "s"))
+	g.w = append(g.w, g.box(x0, y0+64, 0, x0+16, y1-24, 100, texStep, mapkit.Sides{E: mapkit.T(texTradeShelf)}))
 	// two spinner racks
 	for _, c := range [][2]float64{{-2500, 255}, {-2200, 335}} {
-		g.w = append(g.w, g.cyl(c[0], c[1], 14, 0, 74, texComicRack))
+		g.w = append(g.w, g.cyl(c[0], c[1], 14, 0, 74, texComicSpin))
 		g.decor = append(g.decor, g.cyl(c[0], c[1], 15, 74, 78, texMetal))
 	}
 	// back-issue bins: two tables of long white boxes
 	for _, t := range [][2]float64{{-2420, 300}, {-2290, 300}} {
 		g.w = append(g.w, g.box(t[0]-36, t[1]-20, 0, t[0]+36, t[1]+20, 30, texStep))
 		for _, dy := range []float64{-14, 0, 14} {
-			g.decor = append(g.decor, g.box(t[0]-32, t[1]+dy-6, 30, t[0]+32, t[1]+dy+6, 42, texLongbox))
+			g.decor = append(g.decor, g.box(t[0]-32, t[1]+dy-6, 30, t[0]+32, t[1]+dy+6, 42, texLongbox, mapkit.Sides{Top: mapkit.T(texLongboxTop)}))
 		}
 	}
-	// the counter by the door, glass-fronted, with the register
+	// the counter by the door: a lit glass case of graded comics and boxed figures, the register on top
 	const cy = 270.0
-	g.w = append(g.w, g.box(x1-90, cy, 0, x1, cy+30, 40, texStep, mapkit.Sides{S: mapkit.T("GLASS"), Top: mapkit.T("COUNTER")}))
-	g.decor = append(g.decor, g.box(x1-60, cy+8, 40, x1-34, cy+24, 54, texCrt),
-		g.sign(texCovers, x1-88, cy-1, 6, x1-2, cy, 34, "s"))
-	// posters and the standee
-	for _, p := range []struct {
-		tex     string
-		x, y    float64
-		face    string
-		w, h, z float64
-	}{
-		{texPosterGlacier, x0, 250, "e", 48, 72, 30},
-		{texPosterNinja, x1, 330, "w", 48, 72, 40},
-		{texPosterMoon, x1, 250, "w", 48, 72, 40},
-	} {
-		if p.face == "e" {
-			g.decor = append(g.decor, g.sign(p.tex, p.x, p.y-p.w/2, p.z, p.x+2, p.y+p.w/2, p.z+p.h, "e"))
-		} else {
-			g.decor = append(g.decor, g.sign(p.tex, p.x-2, p.y-p.w/2, p.z, p.x, p.y+p.w/2, p.z+p.h, "w"))
-		}
-	}
+	g.w = append(g.w, g.box(x1-90, cy, 0, x1, cy+30, 40, texStep, mapkit.Sides{S: g.FitBox(texDisplayCase, "s", x1-90, cy, x1, cy+30, 0, 40), Top: mapkit.T("COUNTER")}))
+	g.decor = append(g.decor, g.box(x1-60, cy+8, 40, x1-34, cy+24, 54, texCrt))
+	// a poster by the door (two more hang in the slatwall's texture) and the standee
+	g.decor = append(g.decor, g.sign(texPosterGlacier, x0, 226, 30, x0+2, 274, 102, "e"))
 	g.decor = append(g.decor, g.sign(texStandee, -2420, y0+40, 0, -2380, y0+42, 78, "s"))
 	// a spawn and some ammo by the bins
 	g.spawn(-2350, 250, 2)
@@ -153,6 +138,7 @@ func shopAndHomeTextures(add func(string, tx.Draw)) {
 	tacoTextures(add)
 	planeTextures(add)
 	rewindTextures(add)
+	storeTextures(add)
 	add(texPicture, picture)
 	add(texOven, oven)
 	add(texShelf, shelf)
@@ -160,56 +146,14 @@ func shopAndHomeTextures(add func(string, tx.Draw)) {
 	add(texSink, sink)
 	add(texQuilt, quilt)
 	add(texShopwall, noiseTex(64, 64, 2, 0.12, 0.88, col{150, 175, 200}, col{185, 205, 225}))
-	add(texCheck, checker)
 	add(texEliteSign, eliteSign)
 	add(texOpenSign, openSign)
 	add(texAwning, awning)
 	add(texCovers, covers)
-	add(texComicRack, comicRack)
-	add(texNewReleases, newReleases)
-	add(texLongbox, longbox)
 	add(texPosterGlacier, poster("CAPT. GLACIER", "COLD JUSTICE!", col{30, 90, 170}, col{200, 230, 250}))
-	add(texPosterNinja, poster("NEON NINJA", "ISSUE #1!", col{40, 10, 60}, col{255, 60, 200}))
-	add(texPosterMoon, poster("MOONWOLF", "THE HOWL RETURNS", col{20, 20, 50}, col{170, 170, 190}))
 	add(texStandee, standee)
 	add(texBooks, books)
 	add(texRug, rug)
-}
-
-func shopTex(name string, w, h int, bg col) (*paint.Canvas, func() float64) {
-	r := tx.Seeded(name)
-	return paint.NewCanvas(w, h, bg), r.Float64
-}
-
-// comicCover draws a small invented cover at (x, y), w x h.
-func comicCover(im *paint.Canvas, rnd func() float64, x, y, w, h float64) {
-	bgs := []col{{220, 40, 40}, {40, 90, 200}, {250, 200, 40}, {60, 170, 80}, {150, 60, 180}, {240, 120, 30}, {30, 30, 40}}
-	bg := bgs[int(rnd()*float64(len(bgs)))]
-	im.Rect(x, y, x+w-1, y+h-1, bg)
-	im.Rect(x, y, x+w-1, y+h*0.18, col{245, 240, 230})     // title band
-	im.Rect(x+2, y+1, x+w*0.7, y+h*0.12, col{200, 30, 30}) // logo
-	cx, cy := x+w/2, y+h*0.6
-	im.Ellipse(cx-w*0.22, cy-h*0.28, cx+w*0.22, cy-h*0.08, col{240, 200, 160}) // a hero: head ...
-	im.Polygon([]float64{cx - w*0.3, y + h - 2, cx + w*0.3, y + h - 2, cx + w*0.15, cy - h*0.08, cx - w*0.15, cy - h*0.08},
-		bgs[int(rnd()*float64(len(bgs)))]) // ... and a caped body
-}
-
-func comicRack() *paint.Canvas {
-	im, rnd := shopTex(texComicRack, 64, 64, col{90, 60, 35})
-	for row := range 3 {
-		for c := range 4 {
-			comicCover(im, rnd, float64(c*16)+1, float64(row*21)+1, 14, 19)
-		}
-	}
-	return im
-}
-
-func covers() *paint.Canvas {
-	im, rnd := shopTex(texCovers, 128, 32, col{40, 30, 25})
-	for c := range 8 {
-		comicCover(im, rnd, float64(c*16)+1, 4, 14, 24)
-	}
-	return im
 }
 
 func eliteSign() *paint.Canvas {
@@ -226,36 +170,11 @@ func openSign() *paint.Canvas {
 	return im
 }
 
-func newReleases() *paint.Canvas {
-	im := paint.NewCanvas(256, 32, col{200, 30, 30})
-	im.Text(128, 16, "NEW RELEASES", col{255, 250, 240}, tx.Bold(20), "mm")
-	return im
-}
-
 func awning() *paint.Canvas {
 	im := paint.NewCanvas(64, 64, col{200, 30, 35})
 	for x := 8.0; x < 64; x += 16 {
 		im.Rect(x, 0, x+7, 63, col{240, 236, 226})
 	}
-	return im
-}
-
-func checker() *paint.Canvas {
-	im := paint.NewCanvas(64, 64, col{235, 232, 225})
-	for y := range 2 {
-		for x := range 2 {
-			if (x+y)%2 == 1 {
-				im.Rect(float64(x*32), float64(y*32), float64(x*32+31), float64(y*32+31), col{30, 30, 34})
-			}
-		}
-	}
-	return im
-}
-
-func longbox() *paint.Canvas {
-	im := paint.NewCanvas(64, 16, col{236, 232, 220})
-	im.Rect(0, 0, 63, 2, col{200, 196, 184})
-	im.Text(32, 9, "BACK ISSUES  A-M", col{40, 40, 40}, tx.Mono(6), "mm")
 	return im
 }
 

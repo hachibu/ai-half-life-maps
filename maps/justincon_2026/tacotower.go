@@ -35,7 +35,7 @@ func (g *gen) tacoTower() {
 func (g *gen) ttShell() {
 	const t = 16.0
 	stucco := func(x0, y0, z0, x1, y1, z1 float64, inner string) string {
-		return g.box(x0, y0, z0, x1, y1, z1, texStucco, mapkit.SetSide(mapkit.Sides{}, inner, mapkit.T(texStucco)))
+		return g.box(x0, y0, z0, x1, y1, z1, texStucco, mapkit.SetSide(mapkit.Sides{}, inner, mapkit.T(texTTWall)))
 	}
 	// windows: tall, with round heads (an arch of trim on the outside)
 	const sill, head = 30.0, 96.0
@@ -121,10 +121,11 @@ func (g *gen) ttTower() {
 func (g *gen) ttInside() {
 	const x0, x1, y0, y1 = ttX0 + 16, ttX1 - 16, ttY0 + 16, ttY1 - 16
 	// the counter runs across the back third; the kitchen behind it reaches the drive-thru window
-	g.w = append(g.w, g.box(x0+40, -520, 0, x1-90, -496, 40, texPurple, mapkit.Sides{Top: mapkit.T("COUNTER")}))
+	g.w = append(g.w, g.box(x0+40, -520, 0, x1-90, -496, 40, texPurple, mapkit.Sides{N: mapkit.T(texTTCounter), Top: mapkit.T("COUNTER")}))
 	g.decor = append(g.decor, g.box(-2340, -516, 40, -2316, -500, 54, texCrt),
 		g.sign(texMenuBoard, -2500, y0, 64, -2300, y0+2, 112, "n"))
-	g.w = append(g.w, g.box(x0+8, y0, 0, x0+60, y0+24, 60, texMetal, mapkit.Sides{N: mapkit.T(texSoda)})) // soda fountain
+	g.w = append(g.w, g.box(x0+8, y0, 0, x0+60, y0+24, 60, texMetal, mapkit.Sides{N: g.FitBox(texSoda, "n", x0+8, y0, x0+60, y0+24, 0, 60)})) // soda fountain
+	g.decor = append(g.decor, g.Sign(texTrashBin, x0+8, y1-60, 0, x0+24, y1-40, 40, "e", texPurple))                                          // the bin by the door
 	// booths along the front windows: a table between two benches with backs
 	for _, bx := range []float64{-2490, -2296} {
 		g.w = append(g.w, g.box(bx-20, y1-70, 0, bx+20, y1-20, 28, texShoptable))
@@ -194,40 +195,9 @@ func tacoSign() *paint.Canvas {
 	return im
 }
 
-func menuBoard() *paint.Canvas {
-	im := paint.NewCanvas(128, 32, col{25, 20, 45})
-	items := []string{"TACO  .99", "BURRITO 1.29", "NACHOS 1.49", "SODA  .79"}
-	for i, s := range items {
-		x := 4 + float64(i%2)*64
-		y := 9 + float64(i/2)*14
-		im.Text(x, y, s, col{255, 220, 80}, tx.Bold(8), "lm")
-	}
-	return im
-}
-
 func pickupSign() *paint.Canvas {
 	im := paint.NewCanvas(64, 16, col{120, 40, 150})
 	im.Text(32, 8, "PICK UP", col{255, 255, 255}, tx.Bold(9), "mm")
-	return im
-}
-
-func terracotta() *paint.Canvas {
-	im := paint.NewCanvas(64, 64, col{120, 70, 45})
-	for y := 0.0; y < 64; y += 16 {
-		for x := 0.0; x < 64; x += 16 {
-			im.Rect(x+1, y+1, x+14, y+14, col{185, 95, 55})
-		}
-	}
-	return im
-}
-
-func sodaFountain() *paint.Canvas {
-	im := paint.NewCanvas(64, 64, col{60, 60, 66})
-	for i, c := range []col{{200, 30, 30}, {40, 90, 200}, {250, 160, 30}, {60, 170, 60}} {
-		x := 4 + float64(i)*15
-		im.Rect(x, 8, x+11, 30, c)
-		im.Rect(x+4, 30, x+7, 40, col{180, 180, 185})
-	}
 	return im
 }
 
@@ -236,13 +206,8 @@ func tacoTextures(add func(string, tx.Draw)) {
 	add(texStucco, stucco)
 	add(texClaytile, claytile)
 	add(texTacoSign, tacoSign)
-	add(texMenuBoard, menuBoard)
 	add(texPickup, pickupSign)
-	add(texTerracotta, terracotta)
-	add(texSoda, sodaFountain)
 	add(texPurple, noiseTex(32, 32, 2, 0.15, 0.85, col{80, 30, 120}, col{110, 50, 150}))
-	add(texBooth, noiseTex(32, 32, 1, 0.2, 0.8, col{110, 40, 130}, col{150, 70, 170}))
-	add(texShoptable, noiseTex(32, 32, 1, 0.1, 0.9, col{200, 190, 160}, col{230, 220, 190}))
 	add(texBell, noiseTex(32, 32, 1, 0.3, 0.7, col{140, 110, 40}, col{210, 180, 80}))
 	add(texCurb, noiseTex(32, 32, 1, 0.2, 0.8, col{150, 150, 150}, col{190, 190, 190}))
 }
