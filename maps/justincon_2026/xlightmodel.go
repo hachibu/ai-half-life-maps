@@ -123,6 +123,13 @@ func xlightModel(axis string) *mapkit.StudioModel {
 	}
 }
 
+func init() {
+	register(feature{
+		name: "christmas light strings", models: writeXLights,
+		views: []mapkit.View{view("xmasLights", 200, 560, 100, 384, 805, 125)},
+	})
+}
+
 // writeXLights saves the string models (along x, along y).
 func writeXLights(valve string) error {
 	for _, axis := range []string{"x", "y"} {

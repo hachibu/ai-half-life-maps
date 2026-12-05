@@ -434,7 +434,6 @@ func planeTextures(add func(string, tx.Draw)) {
 	for i := range 4 {
 		add(fmt.Sprintf("+%dPROP", i), propFrame(i))
 	}
-	add("ORIGIN", tx.Solid(16, 16, col{255, 128, 0}))
 	add(texBoardPad, boardPad)
 	add(texBoardSign, boardSign)
 	add(texPlaneSkin, planeSkin)

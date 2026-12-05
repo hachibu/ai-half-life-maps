@@ -642,6 +642,7 @@ func textureList() []mapkit.Texture {
 	for k := range 10 {
 		add("+"+strconv.Itoa(k)+"MARQUEE", marqueeFrame(k))
 	}
+	featureTextures(add)
 	return t
 }
 

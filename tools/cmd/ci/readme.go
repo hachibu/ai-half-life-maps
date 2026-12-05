@@ -109,7 +109,7 @@ func mapViewNames(root, name string) ([]string, error) {
 
 func loadMaps(root string) ([]mapMeta, error) {
 	var out []mapMeta
-	for _, d := range subdirs(filepath.Join(root, "maps")) {
+	for _, d := range subdirs(filepath.Join(root, dirMaps)) {
 		name := filepath.Base(d)
 		toml := filepath.Join(d, "map.toml")
 		if strings.HasPrefix(name, "_") || !exists(toml) {

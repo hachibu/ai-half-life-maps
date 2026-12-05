@@ -3,6 +3,7 @@ package mapkit
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
 	"slices"
@@ -185,9 +186,18 @@ func le32(b []byte, v int) []byte {
 	return binary.LittleEndian.AppendUint32(b, uint32(v)) //nolint:gosec // see above
 }
 
+var errDupTexture = errors.New("texture registered twice in the WAD")
+
 // WriteWAD draws every texture and writes them to a WAD3 file; it returns each texture's pixel size.
 func WriteWAD(path string, texs []Texture, sampling MipSampling) (map[string][2]int, error) {
 	sizes := map[string][2]int{}
+	for _, t := range texs {
+		if _, dup := sizes[t.Name]; dup {
+			return nil, fmt.Errorf("%w: %q (search the map's textures.go and its other add(...) calls for the name, and keep one; "+
+				"a name in tx.Base's list counts too)", errDupTexture, t.Name)
+		}
+		sizes[t.Name] = [2]int{}
+	}
 	var body bytes.Buffer
 	var dir bytes.Buffer
 	pos := 12

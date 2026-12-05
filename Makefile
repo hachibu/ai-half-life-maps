@@ -6,6 +6,15 @@
 #   make unit                      Go unit tests (go test): the helpers that must match the old generator's output
 #   make views MAP=justincon_2026     preview images  -> build/justincon_2026/previews/
 #   make video MAP=justincon_2026     the walkthrough: exactly 30 s of highlights, Discord size (maps with video/main.go)
+#   make quick MAP=x               the fast loop (about a minute): vet, gofmt, unit tests, a draft build (fast VIS and lighting,
+#                                  same limits as the real one) and every check. Run it after each change; CI does the full build.
+#   make setup                     check the toolchain (go, ffmpeg, cmake, golangci-lint), build the tools and SDHLT
+#   make sync                      fetch and rebase the current branch on origin/main (a stale local main is a trap)
+#   make lessons FOR="maps/x/a.go"     only the lessons that apply to the files you will change
+#   make lint-changed              lint only what differs from origin/main (seconds, not minutes)
+#   make baseline MAP=x            save the current previews as the "before" (run before you edit)
+#   make compare MAP=x [VIEWS="a b"]   one before/after sheet -> build/compare_x.png (default: the 6 most changed views)
+#   make video-check MAP=x         the walkthrough is 30.0 s, one video + one audio stream, Discord size, not dark
 #   make all                       build + test every map
 #   make buildkey MAP=x            a fingerprint of what `make build` compiles (CI reuses a compiled map when it matches)
 #   make readme [V=<commit>]       regenerate README screenshot sections (V: a previews commit, so browsers refetch
@@ -17,7 +26,7 @@ MAPS    := $(filter-out _template,$(notdir $(wildcard maps/*)))
 BD       = build/$(MAP)
 TIMEOUT ?= 1800
 
-.PHONY: tools sdhlt lint unit build buildkey test views video all check-map readme
+.PHONY: setup sync lessons tools sdhlt lint lint-changed unit quick baseline compare build buildkey test views video video-check all check-map readme
 
 check-map:
 	@test -n "$(MAP)" || (echo "usage: make <target> MAP=<one of: $(MAPS)>"; exit 2)
@@ -94,6 +103,7 @@ test: check-map $(MAPCHECK)
 	$(MAPCHECK) structure $(BD)/$(MAP).bsp
 	$(MAPCHECK) placements $(BD)/$(MAP).bsp
 	$(MAPCHECK) wiring $(BD)/$(MAP).bsp
+	$(MAPCHECK) assets $(BD)/$(MAP).bsp $(BD)/valve
 	@mkdir -p $(BD) && go run ./maps/$(MAP) routes > $(BD)/routes.json
 	timeout 900 $(MAPCHECK) routes $(BD)/$(MAP).bsp $(BD)/routes.json
 	@go run ./maps/$(MAP) views > $(BD)/views.json
@@ -103,7 +113,7 @@ views: check-map $(RENDER)
 	@mkdir -p $(BD) && go run ./maps/$(MAP) views > $(BD)/views.json
 	timeout 900 $(RENDER) views $(BD)/$(MAP).bsp $(BD)/valve $(BD)/views.json $(BD)/previews
 
-video: check-map
+video: check-map $(CI)
 	@test -f maps/$(MAP)/video/main.go || (echo "$(MAP) has no video/main.go"; exit 2)
 	timeout 900  go run ./maps/$(MAP)/video check
 	timeout 3600 go run ./maps/$(MAP)/video render
@@ -113,6 +123,28 @@ video: check-map
 	  && ffmpeg -y -loglevel error -i video_only.mp4 -i audio.wav -map 0:v -map 1:a -map_chapters -1 -dn -c:v copy -c:a aac -b:a 160k -shortest full.mp4
 	timeout 600  go run ./maps/$(MAP)/video reel
 	@ls -la $(BD)/$(MAP)_walkthrough.mp4
+	$(CI) videocheck $(BD)/$(MAP)_walkthrough.mp4
+
+video-check: check-map $(CI)
+	$(CI) videocheck $(BD)/$(MAP)_walkthrough.mp4
+
+# The fast loop. `make build LIGHT=quick VIS=fast` is ~35 s for JustinCon (full lighting alone is ~3 minutes) and
+# reports the same limits, so everything but the final look is checked here.
+quick: check-map
+	@test -z "$$(gofmt -l tools maps)" || (echo "gofmt needed (golangci-lint fmt fixes it, gofumpt style):"; gofmt -l tools maps; exit 1)
+	go vet $(GO_PKGS)
+	go test $(GO_PKGS)
+	$(MAKE) build MAP=$(MAP) LIGHT=quick VIS=fast
+	$(MAKE) test MAP=$(MAP)
+	@echo "quick checks passed for $(MAP). Before pushing: make lint, then make build test views MAP=$(MAP) (full lighting), and look at the views."
+
+baseline: check-map
+	@test -d $(BD)/previews || (echo "no previews yet: run make views MAP=$(MAP) first"; exit 2)
+	rm -rf $(BD)/previews_base && cp -r $(BD)/previews $(BD)/previews_base
+
+compare: check-map $(CI)
+	@test -d $(BD)/previews_base || (echo "no baseline: run make baseline MAP=$(MAP) before editing, then make views after"; exit 2)
+	$(CI) compare $(BD)/previews_base $(BD)/previews build/compare_$(MAP).png $(VIEWS)
 
 all:
 	@set -e; for m in $(MAPS); do $(MAKE) build MAP=$$m && $(MAKE) test MAP=$$m; done
@@ -120,6 +152,25 @@ all:
 readme: $(CI)
 	$(CI) readme $(if $(V),--version $(V))
 	$(CI) lessons
+	$(CI) codemap
+
+lessons: $(CI)
+	@test -n "$(FOR)" || (echo 'usage: make lessons FOR="maps/justincon_2026/fun.go tools/video/reel.go"'; exit 2)
+	@$(CI) lessons --for $(FOR)
+
+# setup: what a fresh session needs. Go must match go.mod (sandboxes often keep a newer one under /usr/local/go*/bin).
+setup:
+	@need=$$(sed -n 's/^go //p' go.mod); have=$$(go env GOVERSION 2>/dev/null | sed 's/^go//'); 	  case "$$have" in "$$need"*|"") ;; esac; 	  if [ -z "$$have" ]; then echo "MISSING go (need $$need); look in /usr/local/go*/bin: $$(ls -d /usr/local/go*/bin 2>/dev/null | tr '\n' ' ')"; exit 1; \
+	  else echo "go $$have (go.mod wants $$need)"; fi
+	@for t in ffmpeg ffprobe cmake golangci-lint gh; do if command -v $$t >/dev/null; then echo "ok      $$t"; else echo "MISSING $$t"; fi; done
+	@git config pull.ff only && echo "git: pull.ff only (a divergent pull now fails instead of asking)"
+	$(MAKE) tools sdhlt
+	@echo "setup done. Next: make quick MAP=<map>"
+
+sync:
+	git fetch -q origin
+	git rebase origin/main
+	@echo "rebased on origin/main ($$(git rev-parse --short origin/main))"
 
 # Go unit tests: seconds, no map build needed. mapkit's number and vector helpers are checked against values
 # taken from Python and numpy, the reference the generated .map text has to keep matching.
@@ -130,6 +181,10 @@ unit:
 # Go's ./... skips directories starting with _, so the template map is listed on its own.
 GO_PKGS = ./... ./maps/_template
 # Install v2.15.0, the version CI pins: https://golangci-lint.run/docs/welcome/install/local/
+# lint-changed lints only what differs from origin/main: the same rules in seconds instead of minutes.
+lint-changed:
+	@if command -v golangci-lint >/dev/null; then timeout 600 golangci-lint run -c tools/.golangci.yml --new-from-rev=origin/main $(GO_PKGS); else $(MAKE) lint; fi
+
 lint:
 	@if command -v golangci-lint >/dev/null; then timeout 600 golangci-lint run -c tools/.golangci.yml $(GO_PKGS); else \
 	  echo "golangci-lint not installed (CI runs it); falling back to gofmt + go vet"; \

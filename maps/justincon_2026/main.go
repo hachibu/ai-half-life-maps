@@ -230,13 +230,7 @@ func (g *gen) write(out string) error {
 	if err := makeSounds(filepath.Join(valve, "sound", "justincon_2026")); err != nil {
 		return err
 	}
-	if err := writeProps(valve); err != nil {
-		return err
-	}
-	if err := writeXLights(valve); err != nil {
-		return err
-	}
-	if err := writeSnowmen(valve); err != nil {
+	if err := writeFeatureModels(valve); err != nil {
 		return err
 	}
 	if err := g.writeSnow(valve); err != nil {
