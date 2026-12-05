@@ -584,7 +584,7 @@ func audio(p paths) error {
 	return mapkit.WriteWAV(filepath.Join(p.vid, "audio.wav"), mix, sr)
 }
 
-// reel is the walkthrough (about 30 s, Discord size): the coolest moments of the full-length film, quickest first.
+// reel is the walkthrough (30 s, Discord size): the coolest moments of the full-length film, quickest first.
 // Times are the film's.
 var reel = []video.Clip{
 	{From: 0, To: 9, Speed: 2},           // out of the plane and the float down
@@ -595,7 +595,7 @@ var reel = []video.Clip{
 	{From: 55, To: 59, Speed: 2},         // POWER RESTORED
 	{From: 96, To: 101, Speed: 2},        // the rink and its Christmas trees
 	{From: 156.8, To: 159.3, Speed: 1.5}, // Christmas lights and snowmen
-	{From: 102, To: 108, Speed: 2},       // Rewind Video and Elite Comics
+	{From: 102, To: 109.767, Speed: 2},   // Rewind Video and Elite Comics
 	{From: 159.3, To: 161.8, Speed: 1.5}, // through the curtain into the back room
 	{From: 161.8, To: 163.3, Speed: 1.5}, // the jukebox
 	{From: 163.3, To: 167.3, Speed: 2},   // the arcade cabinet and the secret level

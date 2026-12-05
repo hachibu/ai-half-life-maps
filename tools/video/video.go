@@ -9,7 +9,7 @@
 //	go run ./maps/<map>/video reel       # build/<map>/<map>_walkthrough.mp4: the Film's Reel cut from video/full.mp4
 //
 // make video MAP=<map> runs check, render and audio, joins them into the full-length video/full.mp4, and cuts the
-// walkthrough from it: about 30 s of highlights, Discord size (reel.go).
+// walkthrough from it: exactly 30 s of highlights, Discord size (reel.go).
 package video
 
 import (
@@ -168,7 +168,7 @@ type Film struct {
 	Setup func(r *renderer.Renderer) (Scene, error)
 	// Audio makes the soundtrack (SampleRate, mono, Duration long); valve is the map's asset folder.
 	Audio func(valve string) ([]float64, error)
-	// Reel is the highlights cut from the full-length film for the walkthrough (about 30 s; see CheckReel).
+	// Reel is the highlights cut from the full-length film for the walkthrough (exactly 30 s; see CheckReel).
 	Reel []Clip
 }
 

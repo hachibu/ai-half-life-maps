@@ -18,7 +18,11 @@ can.
 ## Rule
 
 - Each map's video program renders a full-length film (video/full.mp4), and `reel` cuts the walkthrough from it:
-  clips at up to 2x (the pitch is kept), at most 31 s, under 9.5 MB (checked).
+  clips at up to 2x (the pitch is kept), exactly 30 s (the clip list must add up to 30 s, checked; `reel` pads or
+  cuts the last frame to 30.000), under 9.5 MB (checked).
+- Cut it with `-map_chapters -1 -dn`: the film's chapter track is as long as the film, and players showed a
+  30-second reel as 2:47 long with black after the first 30 s. After cutting, `ffprobe` must show only a video
+  and an audio stream, both 30.0 s.
 - When a map gets something new, give the film a shot of it and put the coolest moments in the reel.
 - Animate what moves in the game (doors, fans, a train along its track) with dyn transforms, and keep the
   camera out of solids (`video check`).
