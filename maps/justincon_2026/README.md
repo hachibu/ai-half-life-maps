@@ -11,19 +11,23 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
 - Two of the houses (N1 and S1, across the street from each other) have an upper floor: inside stairs up to a
   bedroom with a computer desk; the rooftop bridges come in through doors in its side walls.
 - Prairie-style houses: low flat roofs (all walkable) with deep eaves and gutters, framed windows with shutters,
-  porch roofs on posts. Parked cars with sloped hoods and windshields, round wheels and lights. A blue early-90s family minivan (two-tone with grey lower body and pinstripe, flush glass with black pillars, one sliding door, wraparound headlamps, roof rack, alloy wheels) by the south row.
+  porch roofs on posts. Parked cars (breakable: shoot one enough and it blows up into scrap) with sloped hoods and windshields, round wheels and lights. A blue early-90s family minivan (two-tone with grey lower body and pinstripe, flush glass with black pillars, one sliding door, wraparound headlamps, roof rack, alloy wheels) by the south row.
 - Elite Comics on the long west street: a brick storefront with a big sign, an awning and display windows; inside, a
   checkered floor, NEW RELEASES on the walls, spinner racks, back-issue bins, a counter and posters of invented heroes.
 - Rewind Video next to Elite Comics: a 90s video rental store with a big lit sign and a tape-return slot; walls of VHS
   boxes, NEW RELEASES, two aisles, a candy stand and a BE KIND REWIND counter.
 - Taco Tower across the street: a 90s taco drive-thru with a bell tower sign, clay-tile roof edge and arched
   windows; booths and menu boards inside; a drive-thru lane round the back to the pickup window, where a red car waits.
-- A jump plane hangs over the park, above the snow: some players spawn in its cabin among weapons and jump out of
-  the side doors (they float down slowly in low gravity and land unhurt).
-- Nine houses around a loop road, a long street running west into the storm, a skating rink in the park,
-  and a snowman in a top hat outside the blue house.
+- A jump plane flies a slow loop over the town, above the snow, its propellers spinning. Its cabin is full of
+  weapons and ammo (taken ones come back as air drops into the park). Some players spawn in the sky under the loop
+  and float down in low gravity, or steer into the plane as it passes; jump out of its side doors to float down
+  and land unhurt.
+- Nine houses around a loop road, a long street running west into the storm, a slippery skating rink in the park
+  ringed by lit Christmas trees with stars, and a snowman in a top hat outside the blue house.
 - Snow falls constantly: thousands of single flakes drifting east on the wind, everywhere outdoors and never
-  indoors or under the rooftop bridges; three overlapping layers loop at different speeds, so it never pulses; heavy bursts sweep the far (west) end of the street.
+  indoors or under the rooftop bridges. It is patchy (heavier and lighter drifts across town), and flakes fall at
+  different speeds, sway and are caught by gusts; three overlapping layers loop at different speeds, so it never pulses.
+- A stormy sky with layered, lit cloud banks.
   Wind is heard outdoors and fades into computer-fan hum underground.
 - Playable rooftops: exterior stairs (NW house, east house), a walkable snowbank (SW house), and short
   bridges that join every roof on both rows, the two garages and the east house.
@@ -37,7 +41,8 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
   onto a balcony above JustinCon.
 - JustinCon: 8 pods x 4 CRT workstations, arcade carpet, glowing wall strips, a stage under the neon sign
   with the BattleAxe vs Crescent match board. Invented player handles on individual CRTs: FragTaco, PixelMoose, LagWizard, SnowCrab, QuadToast, NullHornet,
-  ByteKnight, CampKing, RocketRita, GibMaster, Wavedash, MidnightMod.
+  aljskfd, battleaxe, nafkert (also logged in on the blue house's LAN PCs), FragTaco, PixelMoose, LagWizard, SnowCrab,
+  QuadToast, NullHornet, ByteKnight, CampKing, RocketRita, GibMaster, Wavedash, MidnightMod.
 
 ## Restore the Power (interactive event)
 Three breaker switches: inside the north garage (smash the garage door first), on the south side of the
@@ -49,6 +54,8 @@ after 45 seconds.
 Also: breakable garage door and crates, a steam-vent updraft (jump in) behind a south-row house, a teleport
 pad on the stage to the blue house roof, spinning ceiling fans, chasing-light marquees, a health charger in
 the BattleAxe tunnel and an armor charger in the Crescent tunnel.
+
+Everyone spawns with a crowbar and a pistol.
 
 Console: `map justincon_2026`
 

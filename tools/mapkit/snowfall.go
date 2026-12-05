@@ -28,6 +28,7 @@ type Snowfall struct {
 	Wind           V3      // mean wind, units a second (horizontal)
 	WindJitter     float64 // per-bone wind variation, units a second
 	Sway           float64 // sideways sway amplitude, units
+	Gust           float64 // along-wind surge amplitude, units: each bone speeds up and slows down through the loop
 	Size           [2]float64
 	Seed           uint64
 	// End returns the heights between which a column may end at (x, y): a solid layer at least a few units
@@ -36,6 +37,9 @@ type Snowfall struct {
 	// Bad reports a point no flake may pass through: inside a room, under a roof or bridge, below the ground's
 	// solid layer. Points inside solid brushes are fine (flakes there are hidden).
 	Bad func(p V3) bool
+	// Density, if set, is how thick the snow is at (x, y), 0..1 (flakes are placed in proportion): patches of
+	// heavy and light snow instead of an even curtain.
+	Density func(x, y float64) float64
 }
 
 // SnowModel is one generated model and the entity origin that places it.
@@ -46,16 +50,20 @@ type SnowModel struct {
 }
 
 type snowBone struct {
-	d     V3 // travel over one loop
-	sway  V3 // sway direction * amplitude
-	phase float64
-	waves float64
+	d      V3 // travel over one loop
+	sway   V3 // sway direction * amplitude
+	phase  float64
+	waves  float64
+	gust   V3 // along-wind surge * amplitude
+	gphase float64
+	gwaves float64
 }
 
 // offset is the bone's offset at loop fraction u (0 at u = 0, d at u = 1).
 func (b snowBone) offset(u float64) V3 {
 	s := math.Sin(2*math.Pi*b.waves*u+b.phase) - math.Sin(b.phase)
-	return b.d.Mul(u).Add(b.sway.Mul(s))
+	g := math.Sin(2*math.Pi*b.gwaves*u+b.gphase) - math.Sin(b.gphase)
+	return b.d.Mul(u).Add(b.sway.Mul(s)).Add(b.gust.Mul(g))
 }
 
 // snowTexture is a brightness ramp: a flake's texture column sets how bright it is (flakes vary in size and
@@ -112,15 +120,19 @@ func (sf Snowfall) newBones(rng *rand.Rand) []snowBone {
 	for j := range bs {
 		fall := sf.Fall[0] + rng.Float64()*(sf.Fall[1]-sf.Fall[0])
 		wind := sf.Wind.Add(V3{rng.NormFloat64() * sf.WindJitter, rng.NormFloat64() * sf.WindJitter, 0})
-		side := V3{1, 0, 0}
+		side, along := V3{1, 0, 0}, V3{0, 1, 0}
 		if n := math.Hypot(wind[0], wind[1]); n > 0 {
-			side = V3{-wind[1] / n, wind[0] / n, 0}
+			side, along = V3{-wind[1] / n, wind[0] / n, 0}, V3{wind[0] / n, wind[1] / n, 0}
 		}
 		bs[j] = snowBone{
 			d:     V3{wind[0] * sf.Loop, wind[1] * sf.Loop, -fall * sf.Loop},
 			sway:  side.Mul(sf.Sway * (0.4 + 0.6*rng.Float64())).Add(V3{0, 0, sf.Sway * 0.3 * (rng.Float64() - 0.5)}),
 			phase: rng.Float64() * 2 * math.Pi,
 			waves: float64(1 + rng.IntN(2)),
+			// a surge along the wind, with a little lift: a gust
+			gust:   along.Mul(sf.Gust * rng.Float64()).Add(V3{0, 0, sf.Gust * 0.25 * (rng.Float64() - 0.3)}),
+			gphase: rng.Float64() * 2 * math.Pi,
+			gwaves: float64(1 + rng.IntN(3)),
 		}
 	}
 	return bs
@@ -165,6 +177,9 @@ func (sf Snowfall) Build() ([]SnowModel, error) {
 			return nil, fmt.Errorf("%w: placed %d of %d", errSnowfallFull, placed, sf.Flakes)
 		}
 		x, y := sf.X0+rng.Float64()*(sf.X1-sf.X0), sf.Y0+rng.Float64()*(sf.Y1-sf.Y0)
+		if sf.Density != nil && rng.Float64() > sf.Density(x, y) {
+			continue
+		}
 		z0, z1, ok := sf.End(x, y)
 		if !ok {
 			continue

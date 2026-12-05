@@ -76,8 +76,30 @@ func (g *gen) treeAt(dest *[]string, x, y, z, s float64, needles, bark string) {
 	}
 }
 
+// xmasTree is a pine hung with baubles and lights (in its texture) with a star on top, lit.
+func (g *gen) xmasTree(x, y, s float64) {
+	g.treeAt(&g.w, x, y, 0, s, texPineXmas, texBark)
+	top := 320 * s
+	var star []mapkit.V3
+	for k := range 10 {
+		a := 2*math.Pi*float64(k)/10 + math.Pi/2
+		r := 16.0
+		if k%2 == 1 {
+			r = 7
+		}
+		for _, dy := range []float64{-2, 2} {
+			star = append(star, mapkit.V3{x + r*math.Cos(a), y + dy, top + 12 + r*math.Sin(a)})
+		}
+	}
+	g.decor = append(g.decor, g.Hull(star, texStar, ""))
+	g.light(x, y, top+10, [3]int{255, 220, 120}, 60)
+	g.light(x+20, y-20, 120*s, [3]int{255, 120, 90}, 50)
+}
+
 func (g *gen) outdoors() {
 	g.w = append(g.w, g.box(-384, -192, 0, 384, 192, 2, texIce))
+	// the ice is slippery: a func_friction over it (10% of normal friction)
+	g.bent("func_friction", []string{g.box(-384, -192, 2, 384, 192, 12, "AAATRIGGER")}, "modifier", 10)
 	for _, b := range [][4]float64{
 		{-392, -200, -32, -192},
 		{32, -200, 392, -192},
@@ -89,11 +111,10 @@ func (g *gen) outdoors() {
 		g.w = append(g.w, g.box(b[0], b[1], 0, b[2], b[3], 28, texRinkboard))
 	}
 	g.snowman(232, 768)
+	for _, t := range [][3]float64{{-700, -300, 1}, {-640, 320, 1.1}, {680, 300, 0.9}, {720, -280, 1}} {
+		g.xmasTree(t[0], t[1], t[2]) // the park's four corner pines are decorated
+	}
 	for _, t := range [][3]float64{
-		{-700, -300, 1},
-		{-640, 320, 1.1},
-		{680, 300, 0.9},
-		{720, -280, 1},
 		{-560, 0, 0.8},
 		{560, 40, 0.85},
 		{-1700, 1350, 1.2},
@@ -441,6 +462,9 @@ func (g *gen) serverRoom() {
 	}
 	g.bent("func_button", []string{g.box(-580, srvY0, -420, -540, srvY0+6, -380, texMetal,
 		mapkit.Sides{N: g.FitBox(texArmory, "n", -580, srvY0, -540, srvY0+6, -420, -380)})}, "target", "armory", "wait", 3, "spawnflags", 1, "sounds", 9)
+	// what everyone spawns with. The game's own default (crowbar and pistol) only applies to maps with no
+	// game_player_equip at all, and the armory's counts, so it is spelled out here.
+	g.point("game_player_equip", -560, -520, -440, "weapon_crowbar", 1, "weapon_9mmhandgun", 1, "ammo_9mmclip", 2)
 	g.point("game_player_equip", -560, -500, -440, "targetname", "armory", "spawnflags", 1,
 		"weapon_crowbar", 1, "weapon_9mmhandgun", 1, "weapon_357", 1, "weapon_9mmAR", 1, "weapon_shotgun", 1, "weapon_crossbow", 1,
 		"weapon_rpg", 1, "weapon_gauss", 1, "weapon_egon", 1, "weapon_hornetgun", 1, "weapon_handgrenade", 1, "weapon_satchel", 1,
@@ -454,14 +478,10 @@ func (g *gen) serverRoom() {
 
 // ------------------------------------------------------------------ weather + wind
 
-// weather is the snowfall (snow.go), heavy bursts at the far west end of the street, wind, and storm light.
+// weather is the snowfall (snow.go), wind, and storm light.
 func (g *gen) weather() error {
 	if err := g.weatherSnow(); err != nil {
 		return err
-	}
-	for _, b := range [][3]float64{{-2850, 0, 7}, {-2650, -160, 9}, {-2950, 200, 11}, {-2500, 120, 8}} {
-		g.point("env_sprite", b[0], b[1], 380, "model", "sprites/justincon_2026_burst.spr", "rendermode", 5, "renderamt", 210,
-			"rendercolor", "255 255 255", "framerate", int(b[2]), "scale", 6, "spawnflags", 1)
 	}
 	for _, p := range [][2]float64{
 		{-1700, 0},

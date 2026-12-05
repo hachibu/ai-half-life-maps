@@ -5,30 +5,52 @@ import (
 	"path/filepath"
 
 	"halflifemaps/tools/mapkit"
-	tx "halflifemaps/tools/mapkit/textures"
+	"halflifemaps/tools/mapkit/noise"
 )
 
 // ------------------------------------------------------------------ overcast snowstorm skybox
 
+// stormSky is the night sky's colour in direction d: a low, heavy deck of storm clouds with clear shapes (billows,
+// darker gaps, edges lit from below by the town's glow), thinning to haze at the horizon.
 func stormSky(d mapkit.V3) [3]float64 {
-	n := math.Sqrt(float64(float64(d[0]*d[0])+float64(d[1]*d[1])) + float64(d[2]*d[2]))
+	n := math.Sqrt(d[0]*d[0] + d[1]*d[1] + d[2]*d[2])
 	d = d.Div(n)
 	e := math.Asin(min(max(d[2], -1), 1))
 	k := math.Pow(min(max(e/(math.Pi/2), 0), 1), 0.7)
-	c := [3]float64{62*(1-k) + 24*k, 70*(1-k) + 29*k, 86*(1-k) + 40*k}
-	cl := math.Sin(d.Dot(mapkit.V3{7, 3, 5})+1)*math.Sin(d.Dot(mapkit.V3{-4, 9, 2})+2) +
-		0.5*math.Sin(d.Dot(mapkit.V3{13, -11, 6}))*math.Sin(d.Dot(mapkit.V3{5, 17, -9}))
-	glow := math.Exp(-math.Max(e, 0) / 0.07) // town glow under the clouds
-	for i, v := range []float64{10, 11, 14} {
-		c[i] += v * cl
+	gap := [3]float64{30*(1-k) + 12*k, 35*(1-k) + 15*k, 48*(1-k) + 24*k} // sky between the clouds
+	glow := math.Exp(-math.Max(e, 0) / 0.07)                             // town glow under the clouds
+	c := gap
+	if d[2] > -0.02 {
+		// the cloud deck as a plane overhead: directions near the horizon see it far away (small, hazy)
+		h := d[2] + 0.12
+		u, v := d[0]/h, d[1]/h
+		wu := 0.22 * noise.Fractal(11, u*0.5, v*0.5, 2) // a light domain warp: billows, not blobs
+		wv := 0.22 * noise.Fractal(12, u*0.5+5, v*0.5, 2)
+		base := noise.Fractal(13, u*0.9+wu, v*0.9+wv, 5)
+		detail := noise.Fractal(14, u*3.5+wu, v*3.5+wv, 4)
+		cover := smooth(-0.55, 0.05, base+0.25*detail) // mostly overcast, with breaks
+		thick := smooth(-0.1, 0.6, base+0.2*detail)    // thick cores are darker, thin edges catch the light
+		lit := 1.05 - 0.45*thick + 0.3*detail
+		cloud := [3]float64{78 * lit, 84 * lit, 100 * lit}
+		edge := cover * (1 - cover) * 4 // the rim of each cloud
+		haze := smooth(0.0, 0.35, e)    // far away the shapes melt into haze
+		for i := range c {
+			cc := cloud[i] + edge*[3]float64{26, 20, 16}[i]*(0.4+glow)
+			c[i] = gap[i] + (cc-gap[i])*cover*haze + (1-haze)*([3]float64{58, 64, 80}[i]-gap[i])
+		}
 	}
-	for i, v := range []float64{40, 30, 22} {
+	for i, v := range []float64{44, 32, 22} {
 		c[i] += v * glow
 	}
 	if e < 0.012+0.006*math.Sin(5*math.Atan2(d[1], d[0])) {
 		c = [3]float64{34, 37, 46}
 	}
 	return c
+}
+
+func smooth(a, b, x float64) float64 {
+	t := min(max((x-a)/(b-a), 0), 1)
+	return t * t * (3 - 2*t)
 }
 
 func writeSkybox(prefix string) error {
@@ -73,47 +95,6 @@ func edgeFade(s int) []float64 {
 		}
 	}
 	return out
-}
-
-// burstFrames is a gust of snow: one heavy whiteout burst per loop.
-func burstFrames() [][]byte {
-	const n, s = 64, 128
-	r := seeded(11)
-	hz := tx.Noise(s, s, 10)
-	pts := make([][2]float64, 900)
-	for i := range pts {
-		pts[i] = [2]float64{r.Float64() * s, r.Float64() * s}
-	}
-	fade := edgeFade(s)
-	frames := make([][]byte, n)
-	for f := range n {
-		t := float64(f) / n
-		d := (t - 0.45) / 0.12
-		env := math.Exp(-d * d)
-		a := make([]float64, s*s)
-		if env > 0.02 {
-			for y := range s {
-				yy := float64(y) / (s - 1)
-				band := min(max(1.2-math.Abs(yy-0.5)*1.6, 0), 1)
-				for x := range s {
-					a[y*s+x] += env * 150 * hz.At(x, y) * band // whiteout haze
-				}
-			}
-			for _, p := range pts[:int(900*env)] {
-				xx := math.Mod(p[0]+float64(f*9), s)
-				yv := math.Mod(p[1]+float64(f*4), s)
-				for k := range 6 {
-					i := mapkit.PyMod(int(yv), s)*s + mapkit.PyMod(int(xx-float64(k)), s)
-					a[i] = max(a[i], 200*env)
-				}
-			}
-		}
-		for i := range a {
-			a[i] *= fade[i]
-		}
-		frames[f] = mapkit.ToBytes(a)
-	}
-	return frames
 }
 
 // steamFrames is puffs of steam rising from the vent.

@@ -110,6 +110,26 @@ func pine() *paint.Canvas {
 	return a.Canvas()
 }
 
+// pineXmas is the pine with baubles and strings of small lights.
+func pineXmas() *paint.Canvas {
+	a := pine()
+	r := tx.Seeded(texPineXmas)
+	baubles := []col{{220, 30, 30}, {240, 200, 40}, {40, 90, 220}, {200, 200, 210}, {180, 40, 160}}
+	for range 10 {
+		x, y := 3+r.Float64()*58, 3+r.Float64()*58
+		a.Ellipse(x-3, y-3, x+3, y+3, baubles[r.IntN(len(baubles))])
+		a.Set(int(x)-1, int(y)-1, col{255, 255, 255})
+	}
+	lights := []col{{255, 230, 120}, {255, 90, 80}, {120, 255, 140}, {120, 180, 255}}
+	for row := range 4 {
+		for x := 0.0; x < 64; x += 5 {
+			y := float64(row*16+6) + 3*math.Sin(x/10+float64(row))
+			a.Rect(x, y, x+1, y+1, lights[(int(x)/5+row)%len(lights)])
+		}
+	}
+	return a
+}
+
 func plate(text string, fg, bg col, size float64) tx.Draw {
 	return func() *paint.Canvas {
 		im := paint.NewCanvas(128, 32, bg)
@@ -267,8 +287,10 @@ func banner(axe bool) tx.Draw {
 }
 
 // handles are invented player handles.
+// handles are the players' names on the LAN pods' screens: the first three are the human's LAN players (also
+// logged in at the blue house's PCs: lanUsers), the rest invented.
 var handles = []string{
-	"FragTaco", "PixelMoose", "LagWizard", "SnowCrab", "QuadToast", "NullHornet", "ByteKnight",
+	"aljskfd", "battleaxe", "nafkert", "SnowCrab", "QuadToast", "NullHornet", "ByteKnight",
 	"CampKing", "RocketRita", "GibMaster", "Wavedash", "MidnightMod",
 }
 
@@ -323,6 +345,26 @@ func crtGame() *paint.Canvas {
 	im.Line([]float64{64, 36, 64, 44}, col{255, 255, 255}, 1)
 	im.Text(4, 4, "FRAGS 12", col{255, 255, 255}, tx.Mono(9), "")
 	return im
+}
+
+// lanUsers are the human's LAN players, one logged in at each of the blue house's PCs.
+var lanUsers = handles[:3]
+
+var lanScreens = []string{"CRT_USER1", "CRT_USER2", "CRT_USER3"}
+
+// crtUser is a PC's screen with its player logged in: name, a prompt and the server list.
+func crtUser(name string) tx.Draw {
+	return func() *paint.Canvas {
+		im := paint.NewCanvas(128, 96, col{0, 10, 20})
+		im.Rect(0, 0, 127, 13, col{30, 60, 140})
+		im.Text(4, 7, "JustinCon LAN", col{255, 255, 255}, tx.Bold(8), "lm")
+		im.Text(64, 32, name, col{255, 220, 80}, tx.Bold(14), "mm")
+		im.Text(64, 48, "logged in", col{140, 200, 255}, tx.Mono(8), "mm")
+		for i, l := range []string{"> justincon_2026  12/16", "> battleaxe        8/16", "> snowfort         3/16"} {
+			im.Text(6, 64+float64(i)*10, l, col{120, 255, 140}, tx.Mono(7), "lm")
+		}
+		return im
+	}
 }
 
 func crtSaver() *paint.Canvas {
@@ -536,6 +578,8 @@ func textureList() []mapkit.Texture {
 	add(texBark, bark)
 	add(texBarkFar, bark)
 	add("PINE", pine)
+	add(texPineXmas, pineXmas)
+	add(texStar, tx.Solid(16, 16, col{255, 215, 60}))
 	add(texPineFar, pine)
 	add("SNOWMAN", noiseTex(32, 32, 2, 0.3, 0.7, col{215, 220, 232}, col{245, 247, 252}))
 	add(texCoal, noiseTex(16, 16, 1, 1, 0, col{10, 10, 12}, col{40, 40, 44}))
@@ -577,6 +621,9 @@ func textureList() []mapkit.Texture {
 	add(texCrtGame, crtGame)
 	add(texCrtSaver, crtSaver)
 	add(texCrtTerm, crtTerm)
+	for i, n := range lanUsers {
+		add(lanScreens[i], crtUser(n))
+	}
 	add("POSTER98", poster98)
 	add(texNewscast, newscast)
 	// interactive elements

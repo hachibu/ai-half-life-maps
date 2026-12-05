@@ -152,9 +152,37 @@ func origin(e bspfile.Entity) ([3]float64, bool) {
 	return p, true
 }
 
+// lowGravity are the boxes of the map's trigger_gravity entities with gravity under 1: a spawn may float there
+// (a sky drop: the player drifts down slowly).
+func lowGravity(m *bspfile.BSP) [][2][3]float32 {
+	var out [][2][3]float32
+	for _, e := range m.Entities {
+		if e.Get("classname") != "trigger_gravity" {
+			continue
+		}
+		g, err := strconv.ParseFloat(e.Get("gravity"), 64)
+		mi, err2 := strconv.Atoi(strings.TrimPrefix(e.Get("model"), "*"))
+		if err != nil || err2 != nil || g >= 1 || mi <= 0 || mi >= len(m.Models) {
+			continue
+		}
+		out = append(out, [2][3]float32{m.Models[mi].Mins, m.Models[mi].Maxs})
+	}
+	return out
+}
+
+func inBox(p [3]float64, b [2][3]float32) bool {
+	for i := range 3 {
+		if p[i] < float64(b[0][i]) || p[i] > float64(b[1][i]) {
+			return false
+		}
+	}
+	return true
+}
+
 func placements(m *bspfile.BSP) bool {
 	head1 := m.WorldHeads()[1]
 	bad, spawns, items := 0, 0, 0
+	low := lowGravity(m)
 	for _, e := range m.Entities {
 		cls := e.Get("classname")
 		if !e.Has("origin") {
@@ -169,6 +197,9 @@ func placements(m *bspfile.BSP) bool {
 			spawns++
 			free := m.HullC(head1, p) == -1
 			grounded := m.HullC(head1, [3]float64{p[0], p[1], p[2] - 20}) == -2
+			for _, b := range low {
+				grounded = grounded || inBox(p, b) // a sky drop: floats down in low gravity
+			}
 			if !free || !grounded {
 				bad++
 				f, g := "free", "grounded"
