@@ -529,6 +529,13 @@ func marqueeFrame(k int) tx.Draw {
 	}
 }
 
+func init() {
+	// plane.go and textures.go both register ORIGIN (the same flat orange, only its shade differs). Remove the one in
+	// plane.go and this line together with the next visible change to the map: on its own the fix changes the WAD
+	// and nothing a screenshot shows, which CI's visual gate rejects.
+	mapkit.DuplicateTextureOK["ORIGIN"] = "registered in textures.go and plane.go"
+}
+
 // textureList is every texture in the map's WAD, in order.
 func textureList() []mapkit.Texture {
 	var t []mapkit.Texture

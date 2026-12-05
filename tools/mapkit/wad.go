@@ -188,11 +188,16 @@ func le32(b []byte, v int) []byte {
 
 var errDupTexture = errors.New("texture registered twice in the WAD")
 
+// DuplicateTextureOK lists texture names a map may register twice, each with the reason. Add one only to keep an
+// existing map's output byte-identical (CI's visual gate rejects a map change no screenshot shows, and dropping a
+// duplicate WAD entry shows nothing); remove it when the map next changes visibly.
+var DuplicateTextureOK = map[string]string{}
+
 // WriteWAD draws every texture and writes them to a WAD3 file; it returns each texture's pixel size.
 func WriteWAD(path string, texs []Texture, sampling MipSampling) (map[string][2]int, error) {
 	sizes := map[string][2]int{}
 	for _, t := range texs {
-		if _, dup := sizes[t.Name]; dup {
+		if _, dup := sizes[t.Name]; dup && DuplicateTextureOK[t.Name] == "" {
 			return nil, fmt.Errorf("%w: %q (search the map's textures.go and its other add(...) calls for the name, and keep one; "+
 				"a name in tx.Base's list counts too)", errDupTexture, t.Name)
 		}

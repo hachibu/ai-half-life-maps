@@ -1,13 +1,15 @@
 package main
 
 import (
+	"sort"
+
 	"halflifemaps/tools/mapkit"
 	tx "halflifemaps/tools/mapkit/textures"
 )
 
 // A feature is one self-contained addition to the map (snowmen, street furniture, ...): it lives in its own file
 // and registers what it needs from init(), so adding one means adding one file instead of editing the texture
-// list, main, the views and the world builder. Features run in file-name order. Nothing here is required: leave a
+// list, main, the views and the world builder. Features run in name order. Nothing here is required: leave a
 // field nil when the feature has none (docs/cookbook/new-feature.md has a copy-and-edit starting point).
 type feature struct {
 	name     string
@@ -19,7 +21,11 @@ type feature struct {
 
 var features []feature
 
-func register(f feature) { features = append(features, f) }
+// register adds a feature; features run in name order, whatever the file names are.
+func register(f feature) {
+	features = append(features, f)
+	sort.SliceStable(features, func(i, j int) bool { return features[i].name < features[j].name })
+}
 
 // view is a preview shot: name, eye and the point it looks at.
 func view(name string, ex, ey, ez, tx, ty, tz float64) mapkit.View {
