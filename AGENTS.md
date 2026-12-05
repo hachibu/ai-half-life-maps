@@ -129,8 +129,8 @@ Each line below is a rule that cost real time once; the link has what happened a
 before you start: it's short. Open a lesson's details when its rule touches your task. The list is generated
 from `docs/lessons/` (`make readme`); CI fails if it's out of date.
 
-PRs and releases compile what players get, full VIS and full lighting: `make build` runs both, and
-`LIGHT=quick VIS=fast` is the draft mode for iterating locally. When a check fails, read its own message first:
+Releases (main) compile what players get, full VIS and full lighting: `make build` runs both. PR CI uses fast VIS
+(`VIS=fast`, full lighting) to save time, and says so in its screenshot comment. `LIGHT=quick VIS=fast` is the draft mode for iterating locally. When a check fails, read its own message first:
 CI's checks name what's wrong, and they've been right every time so far.
 
 <!-- lessons:start -->

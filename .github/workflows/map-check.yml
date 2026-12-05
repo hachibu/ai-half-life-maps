@@ -1,7 +1,7 @@
 name: map-check
 
-# On every pull request: lint, build only the maps it touches (every map if shared tooling changed) at full
-# quality, run every map check, post before/after screenshots and apply the visual gate. The final `map-check`
+# On every pull request: lint, build only the maps it touches (every map if shared tooling changed) with fast VIS
+# (full lighting; main is built with full VIS by release.yml), run every map check, post before/after screenshots and apply the visual gate. The final `map-check`
 # job is the check branch rules require; automerge.yml merges agent PRs when this workflow succeeds.
 on:
   pull_request:
@@ -91,7 +91,7 @@ jobs:
           RUN="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           LIST=$(echo "$MAPS" | jq -r 'map("`" + . + "`") | join(", ")')
           printf '%s\n' '<!-- map-previews -->' '## Screenshots' '' \
-            "⏳ **Rendering previews…** CI is compiling $LIST with full VIS and full lighting, then rendering every view." \
+            "⏳ **Rendering previews…** CI is compiling $LIST with **fast VIS** and full lighting (main is built with full VIS after merge), then rendering every view." \
             "This comment is replaced with before/after screenshots when that finishes (usually a few minutes; [run]($RUN))." \
             > comment.md
           ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" --paginate \
@@ -136,7 +136,7 @@ jobs:
           key: sdhlt-${{ runner.os }}-${{ hashFiles('tools/sdhlt.rev') }}
       - name: Build ${{ matrix.map }}
         if: steps.compiled.outputs.cache-hit != 'true'
-        run: make build MAP=${{ matrix.map }}
+        run: make build MAP=${{ matrix.map }} VIS=fast   # PRs: fast VIS. The release workflow builds main with full VIS.
       - name: Save the compiled map
         if: steps.compiled.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

@@ -237,6 +237,7 @@ func comment(worktree, prefix, repo, ref, runURL string) (string, error) {
 	out := []string{
 		marker, "## Screenshots", "",
 		fmt.Sprintf("Rendered by CI from this branch ([run](%s)). *Before* is `main`, *after* is this pull request. ", runURL) +
+			"Maps are compiled here with fast VIS (full lighting); `main` is built with full VIS after merge, so visibility culling can differ slightly. " +
 			"To get a shot of your change, add a named view to your zone's `VIEWS` (or the map's `views.go`).", "",
 	}
 	maps := subdirs(filepath.Join(worktree, prefix))

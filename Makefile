@@ -36,7 +36,7 @@ check-map:
 # It is GPLv2 + Valve's SDK EULA, so it is fetched and built here, never committed. Needs git, cmake and a C++ compiler.
 SDHLT_REV := $(shell cat tools/sdhlt.rev)
 SDHLT     = $(CURDIR)/build/sdhlt/$(SDHLT_REV)/tools
-# PRs and releases build what players get: full VIS and full lighting. LIGHT=quick VIS=fast is a draft mode for
+# Releases (main) build what players get: full VIS and full lighting. PR CI passes VIS=fast. LIGHT=quick VIS=fast is a draft mode for
 # local iteration. Full VIS stays fast because the maps put small brushes in func_detail (tools/mapkit).
 LIGHT    ?= full
 VIS      ?= full
