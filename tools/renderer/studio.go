@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"sort"
 )
 
 // Studio models (.mdl version 10) shown by env_sprite: the subset the maps here use and need to preview. Bones
@@ -301,7 +302,8 @@ func (s *Studio) WorldTris(t, rate float64, origin [3]float64) ([][3][3]float64,
 	return vs, cols
 }
 
-// drawModels draws the env_sprite studio models additively, tested against the depth buffer.
+// drawModels draws the env_sprite studio models, tested against the depth buffer: additive ones (particles: the
+// snow) add their colour; opaque ones (props) are drawn nearest triangle first and write depth.
 func (r *Renderer) drawModels(t float64, eye, fwd, right, up [3]float64, f float64, width, height int, zbuf []float64, img [][3]float64) {
 	cam := camera{eye, fwd, right, up, f, width, height}
 	for _, md := range r.models {
@@ -309,8 +311,67 @@ func (r *Renderer) drawModels(t float64, eye, fwd, right, up [3]float64, f float
 			continue
 		}
 		vs, cols := md.studio.WorldTris(t, md.rate, md.origin)
+		if md.opaque {
+			for _, i := range cam.nearFirst(vs) {
+				cam.fillTri(vs[i], cols[i], zbuf, img)
+			}
+			continue
+		}
 		for i, tri := range vs {
 			cam.drawTri(tri, [3]float64{cols[i][0] * md.amt, cols[i][1] * md.amt, cols[i][2] * md.amt}, zbuf, img)
+		}
+	}
+}
+
+// nearFirst orders triangles by their centres' distance along the view, nearest first.
+func (c camera) nearFirst(vs [][3][3]float64) []int {
+	d := make([]float64, len(vs))
+	idx := make([]int, len(vs))
+	for i, tri := range vs {
+		idx[i] = i
+		for j := range 3 {
+			d[i] += dot(sub(tri[j], c.eye), c.fwd)
+		}
+	}
+	sort.Slice(idx, func(a, b int) bool { return d[idx[a]] < d[idx[b]] })
+	return idx
+}
+
+// fillTri paints one opaque triangle where it is nearer than the depth buffer, and records its depth.
+func (c camera) fillTri(tri [3][3]float64, col [3]float64, zbuf []float64, img [][3]float64) {
+	hw, hh := float64(c.w)/2, float64(c.h)/2
+	var sx, sy, sz [3]float64
+	for j := range 3 {
+		rel := sub(tri[j], c.eye)
+		sz[j] = dot(rel, c.fwd)
+		if sz[j] < 4 {
+			return
+		}
+		sx[j], sy[j] = hw+c.f*dot(rel, c.right)/sz[j], hh-c.f*dot(rel, c.up)/sz[j]
+	}
+	area := (sx[1]-sx[0])*(sy[2]-sy[0]) - (sx[2]-sx[0])*(sy[1]-sy[0])
+	if area == 0 {
+		return
+	}
+	x0, x1 := max(int(math.Floor(min(sx[0], sx[1], sx[2]))), 0), min(int(math.Ceil(max(sx[0], sx[1], sx[2]))), c.w-1)
+	y0, y1 := max(int(math.Floor(min(sy[0], sy[1], sy[2]))), 0), min(int(math.Ceil(max(sy[0], sy[1], sy[2]))), c.h-1)
+	for y := y0; y <= y1; y++ {
+		for x := x0; x <= x1; x++ {
+			px, py := float64(x)+0.5, float64(y)+0.5
+			var w [3]float64 // barycentric weights
+			for j := range 3 {
+				a, b := (j+1)%3, (j+2)%3
+				w[j] = ((sx[b]-sx[a])*(py-sy[a]) - (sy[b]-sy[a])*(px-sx[a])) / area
+			}
+			if w[0] < 0 || w[1] < 0 || w[2] < 0 {
+				continue
+			}
+			// depth: 1/z is linear across the screen
+			z := 1 / (w[0]/sz[0] + w[1]/sz[1] + w[2]/sz[2])
+			if idx := y*c.w + x; zbuf[idx]*c.f > z {
+				img[idx] = col
+				zbuf[idx] = z / c.f
+			}
 		}
 	}
 }
@@ -381,4 +442,5 @@ type studioEnt struct {
 	studio *Studio
 	amt    float64
 	rate   float64
+	opaque bool // render mode normal: a solid prop (drawn and depth-tested per triangle), not additive particles
 }

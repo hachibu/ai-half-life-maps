@@ -94,6 +94,9 @@ type Renderer struct {
 	// it filtered like the game (filter.go).
 	Raw bool
 	add map[int]float64
+	// hidden are the faces of brush entities drawn fully transparent (a render mode other than normal with
+	// renderamt 0: an invisible breakable or clip box), which the game doesn't draw.
+	hidden map[int]bool
 	// anim maps an animated texture (+0NAME .. +9NAME) to its frames in order; scroll maps a face of a scroll*
 	// texture on a func_conveyor to its scroll speed in texels a second (the pattern moves towards +u).
 	anim   map[int][]int
@@ -122,7 +125,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, anim: animFrames(m.Textures), scroll: scrollFaces(m), MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
+	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, hidden: map[int]bool{}, anim: animFrames(m.Textures), scroll: scrollFaces(m), MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
 	skyname := ""
 	r.ZMax = 4096
 	if len(m.Entities) > 0 {
@@ -144,12 +147,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 				return nil, err
 			}
 		}
-		if mi, ok := modelIndex(e.Get("model")); ok && e.Get("rendermode") == "5" && mi < len(m.Models) {
-			md := m.Models[mi]
-			for fi := int(md.FirstFace); fi < int(md.FirstFace+md.NumFaces); fi++ {
-				r.add[fi] = numOr(e, "renderamt", 255) / 255.0
-			}
-		}
+		r.renderMode(e)
 	}
 	for _, e := range m.Entities {
 		if mi, ok := modelIndex(e.Get("model")); ok {
@@ -218,6 +216,25 @@ type assetCache struct {
 	mdl  map[string]*Studio
 }
 
+// renderMode notes how brush entity e's faces are drawn: additive (render mode 5), or not at all (a render mode
+// other than normal with renderamt 0: an invisible breakable or clip box).
+func (r *Renderer) renderMode(e bspfile.Entity) {
+	mi, ok := modelIndex(e.Get("model"))
+	if !ok || mi >= len(r.M.Models) {
+		return
+	}
+	md := r.M.Models[mi]
+	mode := e.Get("rendermode")
+	for fi := int(md.FirstFace); fi < int(md.FirstFace+md.NumFaces); fi++ {
+		switch {
+		case mode == "5":
+			r.add[fi] = numOr(e, "renderamt", 255) / 255.0
+		case mode != "" && mode != "0" && e.Has("renderamt") && numOr(e, "renderamt", 255) == 0:
+			r.hidden[fi] = true
+		}
+	}
+}
+
 // addSprite loads env_sprite e's sprite (.spr) or studio model (.mdl); a missing file is skipped.
 func (r *Renderer) addSprite(e bspfile.Entity, ac *assetCache) error {
 	path := filepath.Join(ac.root, e.Get("model"))
@@ -234,6 +251,7 @@ func (r *Renderer) addSprite(e bspfile.Entity, ac *assetCache) error {
 		}
 		r.models = append(r.models, studioEnt{
 			startsOn(e), vec3(e.Get("origin")), ac.mdl[path], numOr(e, "renderamt", 255) / 255, numOr(e, "framerate", 1),
+			e.Get("rendermode") == "" || e.Get("rendermode") == "0",
 		})
 		return nil
 	}
@@ -452,6 +470,9 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 		wg.Go(func() {
 			for b := range bands {
 				for _, fi := range vis {
+					if r.hidden[fi] {
+						continue
+					}
 					r.drawFace(fi, wverts, ftr, nw[fi], dw[fi], eye, fwd, right, up, f, W, H, b, zbuf, img)
 				}
 				r.drawSprites(t, eye, fwd, right, up, f, W, H, b, zbuf, img)

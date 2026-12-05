@@ -140,6 +140,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Shape props from convex hulls (mapkit Hull), not stacked boxes; keep the solid part simple and the trim decoration (justincon_2026; [details](docs/lessons/2026-11-29-shaped-props-from-hulls.md))
 - Budget leafs before adding detail that repeats (every house, every pod); group decoration into big chunks (justincon_2026; [details](docs/lessons/2026-12-04-leafs-budget-for-repeated-rooms.md))
 - Stairs entered from the side need a bottom step wider than a player (32 units); otherwise enter them end-on (justincon_2026; [details](docs/lessons/2026-12-04-stairs-entered-from-the-side.md))
+- Round props out in the open cost hundreds of leafs as brushes; make them studio models (justincon_2026; [details](docs/lessons/2026-12-05-props-as-studio-models.md))
 
 **Lighting**
 

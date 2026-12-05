@@ -32,19 +32,6 @@ var pods = [][2]float64{{-480, 144}, {-160, 144}, {160, 144}, {480, 144}, {-480,
 
 // ------------------------------------------------------------------ outdoors: rink, snowman, trees, lamps, cars, fences
 
-func spherePts(c mapkit.V3, r float64) []mapkit.V3 {
-	const n, rings = 10, 5
-	var pts []mapkit.V3
-	for i := 1; i < rings; i++ {
-		ph := math.Pi * float64(i) / rings
-		for j := range n {
-			th := 2 * math.Pi * (float64(j) + 0.5*float64(i%2)) / n
-			pts = append(pts, mapkit.V3{c[0] + r*math.Sin(ph)*math.Cos(th), c[1] + r*math.Sin(ph)*math.Sin(th), c[2] + r*math.Cos(ph)})
-		}
-	}
-	return append(pts, mapkit.V3{c[0], c[1], c[2] + r}, mapkit.V3{c[0], c[1], c[2] - r})
-}
-
 func (g *gen) cyl(cx, cy, r, z0, z1 float64, tex string) string {
 	const n = 10
 	var pts []mapkit.V3
@@ -110,7 +97,7 @@ func (g *gen) outdoors() {
 	} {
 		g.w = append(g.w, g.box(b[0], b[1], 0, b[2], b[3], 28, texRinkboard))
 	}
-	g.snowman(232, 768)
+	g.snowmenEnts() // breakable snowmen (snowmodel.go)
 	for _, t := range [][3]float64{{-700, -300, 1}, {-640, 320, 1.1}, {680, 300, 0.9}, {720, -280, 1}} {
 		g.xmasTree(t[0], t[1], t[2]) // the park's four corner pines are decorated
 	}
@@ -170,23 +157,6 @@ func (g *gen) outdoors() {
 		g.box(-3040, -128, 0, -3024, 128, 40, texRinkboard),
 		g.box(-3020, -6, 0, -3014, 6, 70, texMetal), g.sign("DEADEND", -3014, -40, 70, -3010, 40, 110, "e"),
 		g.box(-1180, 160, 0, -1174, 166, 110, texMetal), g.sign("STREETSIGN", -1220, 166, 110, -1100, 170, 140, "n"))
-}
-
-func (g *gen) snowman(sx, sy float64) {
-	for _, b := range [][2]float64{{26, 28}, {72, 21}, {108, 15}} {
-		g.w = append(g.w, g.Hull(spherePts(mapkit.V3{sx, sy, b[0]}, b[1]), "SNOWMAN", ""))
-	}
-	g.w = append(g.w, g.cyl(sx, sy, 19, 121, 124, texCoal), g.cyl(sx, sy, 11, 124, 150, texCoal))
-	g.decor = append(g.decor, g.cyl(sx, sy, 12, 135, 139, texScarf), g.cyl(sx, sy, 17, 86, 92, texScarf),
-		g.Beam(mapkit.V3{sx, sy - 13, 108}, mapkit.V3{sx, sy - 30, 106}, 4, "CARROT"))
-	for _, dx := range []float64{-5, 5} {
-		g.decor = append(g.decor, g.box(sx+dx-2, sy-15, 113, sx+dx+2, sy-12, 117, texCoal))
-	}
-	for _, dz := range []float64{60, 75, 90} {
-		g.decor = append(g.decor, g.box(sx-2, sy-22, dz-2, sx+2, sy-19, dz+2, texCoal))
-	}
-	g.decor = append(g.decor, g.Beam(mapkit.V3{sx - 18, sy, 76}, mapkit.V3{sx - 50, sy - 6, 100}, 3, texBark),
-		g.Beam(mapkit.V3{sx + 18, sy, 76}, mapkit.V3{sx + 48, sy + 4, 96}, 3, texBark))
 }
 
 // ------------------------------------------------------------------ ring tunnel dressing: faction colours
