@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,10 +15,11 @@ import (
 // Clip is a part of the full-length film, From to To seconds, played Speed times as fast.
 type Clip struct{ From, To, Speed float64 }
 
-// The walkthrough: at most MaxReel seconds, and under Discord's 10 MB upload limit for accounts without Nitro
+// The walkthrough: exactly ReelSeconds long, and under Discord's 10 MB upload limit for accounts without Nitro
 // (DiscordBytes leaves room for the container), so it can be posted straight into a channel.
 const (
-	MaxReel      = 31.0
+	ReelSeconds  = 30.0
+	reelSlack    = 0.05 // the clips may be this far off ReelSeconds: Reel pads or trims the last frame
 	DiscordBytes = 9_500_000
 	reelAudio    = 96_000 // bits per second
 )
@@ -32,14 +34,14 @@ func Length(clips []Clip) float64 {
 }
 
 var (
-	errNoClips  = errors.New("no clips")
-	errBadClip  = errors.New("bad clip")
-	errTooLong  = errors.New("the walkthrough is too long")
-	errTooLarge = errors.New("the walkthrough is over the Discord size limit")
+	errNoClips   = errors.New("no clips")
+	errBadClip   = errors.New("bad clip")
+	errBadLength = errors.New("the walkthrough is not the right length")
+	errTooLarge  = errors.New("the walkthrough is over the Discord size limit")
 )
 
 // CheckReel says what's wrong with a clip list: every clip forwards in time, Speed 0.5 to 2 (ffmpeg's atempo keeps
-// the pitch in that range), and MaxReel seconds at most in all.
+// the pitch in that range), and ReelSeconds long in all (give or take reelSlack).
 func CheckReel(clips []Clip) error {
 	if len(clips) == 0 {
 		return errNoClips
@@ -49,8 +51,8 @@ func CheckReel(clips []Clip) error {
 			return fmt.Errorf("%w %d: %+v", errBadClip, i, c)
 		}
 	}
-	if l := Length(clips); l > MaxReel {
-		return fmt.Errorf("%w: %.1f s (at most %.0f s)", errTooLong, l, MaxReel)
+	if l := Length(clips); math.Abs(l-ReelSeconds) > reelSlack {
+		return fmt.Errorf("%w: %.2f s (it must be %.0f s)", errBadLength, l, ReelSeconds)
 	}
 	return nil
 }
@@ -74,8 +76,10 @@ func reelFilter(clips []Clip) string {
 	for i := range clips {
 		fmt.Fprintf(&b, "[v%d][a%d]", i, i)
 	}
-	fmt.Fprintf(&b, "concat=n=%d:v=1:a=1[vc][ac];[ac]afade=t=out:st=%g:d=0.8[a];", len(clips), end-0.8)
-	fmt.Fprintf(&b, "[vc]fade=t=out:st=%g:d=0.6,format=yuv420p[v]", end-0.6)
+	// the fades end at ReelSeconds; a frame short is cloned (video) or silent (audio), and Reel cuts at exactly ReelSeconds
+	end = min(end, ReelSeconds)
+	fmt.Fprintf(&b, "concat=n=%d:v=1:a=1[vc][ac];[ac]afade=t=out:st=%g:d=0.8,apad=pad_dur=1[a];", len(clips), end-0.8)
+	fmt.Fprintf(&b, "[vc]fade=t=out:st=%g:d=0.6,tpad=stop_mode=clone:stop_duration=1,format=yuv420p[v]", end-0.6)
 	return b.String()
 }
 
@@ -85,7 +89,8 @@ func Reel(in, out string, clips []Clip) error {
 	if err := CheckReel(clips); err != nil {
 		return err
 	}
-	kbps := min(2500, int((DiscordBytes*8*0.94/Length(clips)-reelAudio)/1000))
+	secs := Length(clips)
+	kbps := min(2500, int((DiscordBytes*8*0.94/secs-reelAudio)/1000))
 	log := filepath.Join(filepath.Dir(out), "reel2pass")
 	ff := func(args ...string) error {
 		cmd := exec.CommandContext(context.Background(), "ffmpeg", append([]string{"-y", "-loglevel", "error", "-i", in}, args...)...) //nolint:gosec // a fixed program with this package's own arguments
@@ -94,7 +99,11 @@ func Reel(in, out string, clips []Clip) error {
 	}
 	vid := []string{"-c:v", "libx264", "-preset", "medium", "-b:v", fmt.Sprintf("%dk", kbps), "-passlogfile", log}
 	// both passes run the same graph (audio included), so the encoder sees the same frames in each
-	graph := []string{"-filter_complex", reelFilter(clips), "-map", "[v]", "-map", "[a]", "-c:a", "aac", "-b:a", strconv.Itoa(reelAudio)}
+	// -map_chapters -1 and -dn: the film's chapter track would make players show a video as long as the film
+	graph := []string{
+		"-filter_complex", reelFilter(clips), "-map", "[v]", "-map", "[a]", "-map_chapters", "-1", "-dn",
+		"-t", strconv.Itoa(int(ReelSeconds)), "-c:a", "aac", "-b:a", strconv.Itoa(reelAudio),
+	}
 	if err := ff(append(append(graph, vid...), "-pass", "1", "-f", "mp4", os.DevNull)...); err != nil {
 		return err
 	}
@@ -111,6 +120,6 @@ func Reel(in, out string, clips []Clip) error {
 	if st.Size() > DiscordBytes {
 		return fmt.Errorf("%w: %s is %d bytes", errTooLarge, out, st.Size())
 	}
-	fmt.Printf("%s: %.1f s, %.1f MB\n", out, Length(clips), float64(st.Size())/1e6)
+	fmt.Printf("%s: %d s, %.1f MB\n", out, int(ReelSeconds), float64(st.Size())/1e6)
 	return nil
 }

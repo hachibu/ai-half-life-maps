@@ -6,14 +6,14 @@ import (
 )
 
 func TestCheckReel(t *testing.T) {
-	ok := []Clip{{0, 10, 2}, {20, 40, 1}}
+	ok := []Clip{{0, 10, 2}, {20, 45, 1}}
 	if err := CheckReel(ok); err != nil {
 		t.Fatal(err)
 	}
-	if l := Length(ok); l != 25 {
-		t.Fatalf("length %v, want 25", l)
+	if l := Length(ok); l != 30 {
+		t.Fatalf("length %v, want 30", l)
 	}
-	for _, bad := range [][]Clip{nil, {{5, 5, 1}}, {{0, 10, 3}}, {{0, 40, 1}}} {
+	for _, bad := range [][]Clip{nil, {{5, 5, 1}}, {{0, 10, 3}}, {{0, 40, 1}}, {{0, 10, 1}}} {
 		if CheckReel(bad) == nil {
 			t.Errorf("CheckReel(%v) passed", bad)
 		}
