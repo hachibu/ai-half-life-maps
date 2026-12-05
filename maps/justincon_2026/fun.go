@@ -20,7 +20,6 @@ import (
 // Animated and toggling textures (+0.. frames play at 10 a second; a button or func_wall switches to the +A..
 // set when used).
 const (
-	texXLights    = "XLIGHTS" // +0..+3 blinking, +A off
 	texLSwitch    = "LSWITCH" // +0 up (on), +A down (off)
 	texJuke       = "JUKEBOX" // +0 idle, +A..+D playing (bubbling lights)
 	texArcade     = "ARCADE"  // +0..+3 attract mode, +A coin in
@@ -48,7 +47,6 @@ func (g *gen) fun() {
 	g.zipLine()
 	g.icyCorners()
 	g.fuseBox()
-	g.bent("func_wall", g.xlights, "targetname", "xlights")
 	g.jukebox()
 	g.backRoom()
 	g.arcade()
@@ -140,10 +138,20 @@ func (g *gen) icyCorners() {
 
 // ---------------------------------------------------------------- houses: lights, switches, TVs
 
-// xmasLights hangs a string of blinking bulbs under house h's front gutter (into g.xlights: one func_wall, so
-// the fuse box can switch them all off).
+// xmasLights hangs a string of blinking bulbs (a studio model, xlightmodel.go) under house h's front gutter, with
+// a few coloured lights to throw their glow on the snow. All are named xlights: the fuse box switches them off.
 func (g *gen) xmasLights(k houseKit) {
-	k.b(-280, -251, roof-32, 280, -248, roof-16, anim(0, texXLights), nil, &g.xlights) // 16 high: the whole texture
+	x, y := layout.L2W(k.h, 0, -253)
+	axis := "x"
+	if k.h.Rot == 1 {
+		axis = "y"
+	}
+	g.point("env_sprite", mapkit.Round(x), mapkit.Round(y), roof-16, "targetname", "xlights", "model", "models/justincon_2026/xlights_"+axis+".mdl",
+		"spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
+	for i, c := range bulbCols[:3] {
+		lx, ly := layout.L2W(k.h, float64(i-1)*190, -262)
+		g.point("light", mapkit.Round(lx), mapkit.Round(ly), roof-30, "_light", fmt.Sprintf("%d %d %d 70", int(c[0]), int(c[1]), int(c[2])), "targetname", "xlights")
+	}
 }
 
 // fuseBox is on the lamp post north of the park: shoot it and every house's Christmas lights go out.
@@ -307,10 +315,8 @@ func houseIndex(h layout.House) int {
 
 func funTextures(add func(string, tx.Draw)) {
 	for i := range 4 {
-		add(anim(i, texXLights), xlightsFrame(i))
 		add(anim(i, texArcade), arcadeFrame(i))
 	}
-	add("+A"+texXLights, xlightsFrame(-1))
 	add("+A"+texArcade, arcadeCoin)
 	add(anim(0, texLSwitch), lswitch(true)) // an animated set needs two frames: the same twice
 	add(anim(1, texLSwitch), lswitch(true))
@@ -339,24 +345,6 @@ func funTextures(add func(string, tx.Draw)) {
 }
 
 var bulbCols = []col{{255, 50, 50}, {60, 255, 80}, {60, 120, 255}, {255, 210, 40}}
-
-// xlightsFrame is a string of bulbs on a wire; frame f lights every bulb whose colour index isn't f (f -1: all
-// dark), so they chase.
-func xlightsFrame(f int) tx.Draw {
-	return func() *paint.Canvas {
-		im := paint.NewCanvas(64, 16, col{20, 24, 20})
-		im.Line([]float64{0, 4, 63, 4}, col{30, 50, 30}, 1)
-		for i := range 8 {
-			c := bulbCols[i%4]
-			if f < 0 || i%4 == f {
-				c = shade(c, 0.25)
-			}
-			x := float64(i*8 + 4)
-			im.Ellipse(x-3, 6, x+3, 13, c)
-		}
-		return im
-	}
-}
 
 func arcadeFrame(f int) tx.Draw {
 	return func() *paint.Canvas {

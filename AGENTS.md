@@ -175,6 +175,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 **Content**
 
 - Use only invented names; the human approves any real-world name ('Justin Con', 'Elite Comics') ([details](docs/lessons/2026-11-25-no-real-names.md))
+- Measure the walkthrough's frame brightness; night shots and blackouts need an exposure lift (justincon_2026; [details](docs/lessons/2026-12-05-check-video-brightness.md))
 
 **CI**
 
