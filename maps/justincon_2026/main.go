@@ -220,6 +220,9 @@ func (g *gen) write(out string) error {
 	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_2026_steam.spr"), 64, 64, steamFrames(), snowPal, 32); err != nil {
 		return err
 	}
+	if err := mapkit.WriteSPR(filepath.Join(valve, "sprites", "justincon_2026_board.spr"), 32, 32, boardGlow(), greenPal, 16); err != nil {
+		return err
+	}
 	if err := makeSounds(filepath.Join(valve, "sound", "justincon_2026")); err != nil {
 		return err
 	}

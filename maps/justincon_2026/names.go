@@ -78,6 +78,8 @@ const (
 	texVHSBack       = "VHSBACK"
 	texVHSNewWall    = "VHSNEWWALL"
 	texRewindWall    = "REWINDWALL"
+	texBoardPad      = "BOARDPAD"
+	texBoardSign     = "BOARDSIGN"
 	texRewindBlue    = "REWINDBLUE"
 	texMovieStandee  = "MOVIESTANDEE"
 	texGate          = "SECGATE"
