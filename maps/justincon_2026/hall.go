@@ -97,7 +97,8 @@ func (g *gen) outdoors() {
 	} {
 		g.w = append(g.w, g.box(b[0], b[1], 0, b[2], b[3], 28, texRinkboard))
 	}
-	g.snowmenEnts() // breakable snowmen (snowmodel.go)
+	g.snowmenEnts()     // breakable snowmen (snowmodel.go)
+	g.streetFurniture() // garbage cans, street lamps and stop signs (propmodel.go)
 	for _, t := range [][3]float64{{-700, -300, 1}, {-640, 320, 1.1}, {680, 300, 0.9}, {720, -280, 1}} {
 		g.xmasTree(t[0], t[1], t[2]) // the park's four corner pines are decorated
 	}

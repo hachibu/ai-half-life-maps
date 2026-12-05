@@ -65,7 +65,6 @@ type item struct {
 type gen struct {
 	*mapkit.Maker
 	w, decor, glass []string
-	xlights         []string   // the houses' Christmas lights (one func_wall: the fuse box switches them all)
 	scratch         []string   // brushes on their way into a brush entity (houseKit helpers write to a list)
 	shopGlass       []shopPane // shop windows: breakable, and they ring the shop's alarm
 	terrain         []string   // the hills around the town: scenery behind the clip walls (func_illusionary)
@@ -229,6 +228,12 @@ func (g *gen) write(out string) error {
 		return err
 	}
 	if err := makeSounds(filepath.Join(valve, "sound", "justincon_2026")); err != nil {
+		return err
+	}
+	if err := writeProps(valve); err != nil {
+		return err
+	}
+	if err := writeXLights(valve); err != nil {
 		return err
 	}
 	if err := writeSnowmen(valve); err != nil {

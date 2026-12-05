@@ -2,7 +2,7 @@
 title: Round props out in the open cost hundreds of leafs as brushes; make them studio models
 area: geometry
 tags: [justincon_2026]
-source: JustinCon's snowmen (four brush snowmen took the map from 8,001 to 8,517 leafs; as models, 7,657)
+source: JustinCon's snowmen (four brush snowmen took the map from 8,001 to 8,517 leafs; as models, 7,657), then its street furniture and Christmas lights
 ---
 
 ## What happened
@@ -23,3 +23,8 @@ its own tree and clipnodes. A studio model shown by an env_sprite costs no leafs
 - To make one breakable, put an invisible box round it (func_breakable, rendermode 2, renderamt 0) whose `target`
   switches the env_sprite off.
 - The preview renderer draws normal-mode models opaque and skips invisible brush entities.
+- Street furniture and light strings are the same: a lamp, a garbage can, a stop sign or a string of bulbs is a model
+  (`propmodel.go`, `xlightmodel.go`) with an invisible solid box (one func_wall for all the poles). A fullbright
+  texture (`mapkit.MDLFullbright`) makes bulbs and lantern glass glow at night; give every triangle one palette
+  index, because the game interpolates the index across a triangle. For a blinking string, give each colour its own
+  bone and park the colour that is off far below the world in that frame.

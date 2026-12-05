@@ -661,7 +661,6 @@ func emissive() []mapkit.Glow {
 		{Name: texCrtTerm, Glow: 220},
 		{Name: texLamp, Glow: 255},
 		{Name: texNewscast, Glow: 220},
-		{Name: "+0" + texXLights, Glow: 90},
 		{Name: texEmbAxe, Glow: 140},
 		{Name: texEmbMoon, Glow: 140},
 		{Name: texTsAxe, Glow: 200},
