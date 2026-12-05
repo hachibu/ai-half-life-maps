@@ -29,7 +29,8 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
   and land unhurt. To board from the ground, wait on the PLANE BOARDING pad north of the rink: when its green
   light comes on (about 3 s a lap, as the plane passes overhead) it teleports you into the cabin.
 - Nine houses around a loop road, a long street running west into the storm, a slippery skating rink in the park
-  ringed by lit Christmas trees with stars, and a snowman in a top hat outside the blue house.
+  ringed by lit Christmas trees with stars, and snowmen in top hats (outside the blue house, in the
+  park and in Taco Tower's lot) that burst when you shoot or crowbar them.
 - Snow falls constantly: thousands of single flakes drifting east on the wind, everywhere outdoors and never
   indoors or under the rooftop bridges. It is patchy (heavier and lighter drifts across town), and flakes fall at
   different speeds, sway and are caught by gusts; three overlapping layers loop at different speeds, so it never pulses.
