@@ -5,7 +5,7 @@
 #   make test  MAP=justincon_2026     structure/limits, placements, wiring, walk routes, preview cameras
 #   make unit                      Go unit tests (go test): the helpers that must match the old generator's output
 #   make views MAP=justincon_2026     preview images  -> build/justincon_2026/previews/
-#   make video MAP=justincon_2026     walkthrough mp4 + 30-second Discord clip <map>_discord.mp4 (maps with video/main.go)
+#   make video MAP=justincon_2026     the walkthrough: ~30 s of highlights, Discord size (maps with video/main.go)
 #   make all                       build + test every map
 #   make buildkey MAP=x            a fingerprint of what `make build` compiles (CI reuses a compiled map when it matches)
 #   make readme [V=<commit>]       regenerate README screenshot sections (V: a previews commit, so browsers refetch
@@ -110,11 +110,9 @@ video: check-map
 	timeout 900  go run ./maps/$(MAP)/video audio
 	cd $(BD)/video && ls chunk_??.mp4 | sort | sed "s/^/file '/; s/$$/'/" > list.txt \
 	  && ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy video_only.mp4 \
-	  && ffmpeg -y -loglevel error -i video_only.mp4 -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -shortest full.mp4 \
-	  && ffmpeg -y -loglevel error -i full.mp4 -c:v libx264 -preset medium -b:v 1450k -pass 1 -an -f mp4 /dev/null \
-	  && ffmpeg -y -loglevel error -i full.mp4 -c:v libx264 -preset medium -b:v 1450k -pass 2 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart ../$(MAP)_walkthrough.mp4
+	  && ffmpeg -y -loglevel error -i video_only.mp4 -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -shortest full.mp4
 	timeout 600  go run ./maps/$(MAP)/video reel
-	@ls -la $(BD)/$(MAP)_walkthrough.mp4 $(BD)/$(MAP)_discord.mp4
+	@ls -la $(BD)/$(MAP)_walkthrough.mp4
 
 all:
 	@set -e; for m in $(MAPS); do $(MAKE) build MAP=$$m && $(MAKE) test MAP=$$m; done

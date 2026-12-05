@@ -6,9 +6,10 @@
 //	go run ./maps/<map>/video render     # build/<map>/video/chunk_*.mp4
 //	go run ./maps/<map>/video audio      # build/<map>/video/audio.wav
 //	go run ./maps/<map>/video stills T…  # single-frame clips at the given times
-//	go run ./maps/<map>/video reel       # build/<map>/<map>_discord.mp4: the Film's Reel cut from video/full.mp4
+//	go run ./maps/<map>/video reel       # build/<map>/<map>_walkthrough.mp4: the Film's Reel cut from video/full.mp4
 //
-// make video MAP=<map> runs check, render and audio, joins them, and cuts the Discord clip (reel.go).
+// make video MAP=<map> runs check, render and audio, joins them into the full-length video/full.mp4, and cuts the
+// walkthrough from it: about 30 s of highlights, Discord size (reel.go).
 package video
 
 import (
@@ -167,7 +168,7 @@ type Film struct {
 	Setup func(r *renderer.Renderer) (Scene, error)
 	// Audio makes the soundtrack (SampleRate, mono, Duration long); valve is the map's asset folder.
 	Audio func(valve string) ([]float64, error)
-	// Reel is the highlights cut from the walkthrough for the Discord clip (about 30 s; see CheckReel).
+	// Reel is the highlights cut from the full-length film for the walkthrough (about 30 s; see CheckReel).
 	Reel []Clip
 }
 
@@ -309,7 +310,7 @@ func (f Film) run(args []string) error {
 		return f.check(p)
 	case "reel":
 		bd := filepath.Dir(p.vid)
-		return Reel(filepath.Join(p.vid, "full.mp4"), filepath.Join(bd, f.Map+"_discord.mp4"), f.Reel)
+		return Reel(filepath.Join(p.vid, "full.mp4"), filepath.Join(bd, f.Map+"_walkthrough.mp4"), f.Reel)
 	case "render":
 		return f.render(p)
 	case "audio":

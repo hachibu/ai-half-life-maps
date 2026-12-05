@@ -15,7 +15,7 @@ you can download each one ready to play.
 <td>
 <h3><a href="maps/battleaxecombatleague/">BattleAxe Combat League - Fight Night</a></h3>
 <p>Pay-per-view fight night in a packed stadium; fighters spawn in locker rooms and walk out to the octagon.</p>
-<p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/battleaxecombatleague_walkthrough.mp4">Watch the walkthrough</a></b> · <a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/battleaxecombatleague_discord.mp4">30-second clip for Discord</a> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/battleaxecombatleague.zip">Download</a></b> · <a href="maps/battleaxecombatleague/">More screenshots</a></p>
+<p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/battleaxecombatleague_walkthrough.mp4">Watch the walkthrough</a></b> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/battleaxecombatleague.zip">Download</a></b> · <a href="maps/battleaxecombatleague/">More screenshots</a></p>
 <p><a href="maps/battleaxecombatleague/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/cage.jpg?v=b1bc7e3" alt="cage" width="130"></a> <a href="maps/battleaxecombatleague/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/walkout.jpg?v=b1bc7e3" alt="walkout" width="130"></a> <a href="maps/battleaxecombatleague/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/upperdeck.jpg?v=b1bc7e3" alt="upperdeck" width="130"></a></p>
 </td>
 </tr>
@@ -24,7 +24,7 @@ you can download each one ready to play.
 <td>
 <h3><a href="maps/justincon_2026/">JustinCon 2026</a></h3>
 <p>Snowstorm on a prairie loop street; nine basements and tunnels lead to a neon LAN hall where BattleAxe faces Crescent. Includes the Restore the Power event.</p>
-<p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4">Watch the walkthrough</a></b> · <a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_discord.mp4">30-second clip for Discord</a> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026.zip">Download</a></b> · <a href="maps/justincon_2026/">More screenshots</a></p>
+<p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4">Watch the walkthrough</a></b> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026.zip">Download</a></b> · <a href="maps/justincon_2026/">More screenshots</a></p>
 <p><a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/reveal.jpg?v=b1bc7e3" alt="reveal" width="130"></a> <a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/compRoom.jpg?v=b1bc7e3" alt="compRoom" width="130"></a> <a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/bluehouse.jpg?v=b1bc7e3" alt="bluehouse" width="130"></a></p>
 </td>
 </tr>

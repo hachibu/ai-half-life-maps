@@ -7,7 +7,7 @@
 //	go run ./maps/battleaxecombatleague/video render    # build/battleaxecombatleague/video/chunk_*.mp4
 //	go run ./maps/battleaxecombatleague/video audio     # build/battleaxecombatleague/video/audio.wav
 //
-// make video MAP=battleaxecombatleague runs all three, joins them and cuts the 30-second Discord clip (reel).
+// make video MAP=battleaxecombatleague runs all three, joins them and cuts the 30-second walkthrough (reel).
 package main
 
 import (
@@ -121,7 +121,7 @@ func rms(x []float64, t0, t1 float64) float64 {
 	return math.Sqrt(s/float64(max(1, i1-i0))) + 1e-9
 }
 
-// reel is the Discord clip: the walkout and the cage lock, a pass through the crowd, and the upper deck.
+// reel is the walkthrough (about 30 s, Discord size): the walkout and the cage lock, a pass through the crowd, and the upper deck.
 var reel = []video.Clip{{From: 0, To: 19, Speed: 1.25}, {From: 22, To: 28, Speed: 2}, {From: 37, To: 51, Speed: 1.25}}
 
 func main() {
