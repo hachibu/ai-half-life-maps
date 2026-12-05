@@ -95,7 +95,7 @@ build/                      everything generated (git-ignored); build/bin/ holds
 make build MAP=<name>                  # generate, compile (SDHLT), package -> build/<name>/<name>.zip
 make test  MAP=<name>                  # structure + limits, placements, wiring, routes, view cameras
 make views MAP=<name>                  # preview PNGs in build/<name>/previews/
-make video MAP=<name>                  # walkthrough mp4 + Discord-size copy (if the map has a video/ program)
+make video MAP=<name>                  # walkthrough mp4 + 30-second Discord clip (if the map has a video/ program)
 make unit                              # Go unit tests (seconds): helpers that must match the old generator's output
 make lint                              # golangci-lint (gofumpt, go vet, staticcheck, errcheck, unused, ...); `golangci-lint fmt -c tools/.golangci.yml` fixes formatting
 make all                               # build + test every map
