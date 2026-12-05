@@ -127,6 +127,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Delete build/<map>/video/chunk_*.mp4 before re-rendering a changed video; render resumes from finished chunks (battleaxecombatleague; [details](docs/lessons/2026-11-28-video-render-resumes-chunks.md))
 - Run `make readme` after adding, renaming or removing a view or a map, or CI's plan job fails ([details](docs/lessons/2026-11-29-make-readme-after-views.md))
 - Renaming a map renames every asset with the map's name in it; replace whole words and grep for leftovers (justincon_2026; [details](docs/lessons/2026-11-29-renaming-a-map.md))
+- The walkthrough video is a 30-second, Discord-size reel of the coolest moments, cut from a full film ([details](docs/lessons/2026-12-05-walkthrough-is-a-discord-reel.md))
 
 **Geometry**
 
@@ -140,7 +141,9 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Shape props from convex hulls (mapkit Hull), not stacked boxes; keep the solid part simple and the trim decoration (justincon_2026; [details](docs/lessons/2026-11-29-shaped-props-from-hulls.md))
 - Budget leafs before adding detail that repeats (every house, every pod); group decoration into big chunks (justincon_2026; [details](docs/lessons/2026-12-04-leafs-budget-for-repeated-rooms.md))
 - Stairs entered from the side need a bottom step wider than a player (32 units); otherwise enter them end-on (justincon_2026; [details](docs/lessons/2026-12-04-stairs-entered-from-the-side.md))
+- Hide a secret room in the sky: wall its outside in sky texture (justincon_2026; [details](docs/lessons/2026-12-05-hidden-rooms-walled-in-sky.md))
 - Round props out in the open cost hundreds of leafs as brushes; make them studio models (justincon_2026; [details](docs/lessons/2026-12-05-props-as-studio-models.md))
+- Faces steeper than about 45 degrees make players slide; use them for slides and sled runs (justincon_2026; [details](docs/lessons/2026-12-05-steep-faces-slide.md))
 
 **Lighting**
 
@@ -156,6 +159,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - For see-through cutouts (crowds, fences, foliage) use a `{` texture keyed on pure blue, with rendermode 4 (battleaxecombatleague; [details](docs/lessons/2026-11-29-cutouts-are-blue-keyed.md))
 - Draw walked-on ground and close-up props at about one texel per unit, with real detail; keep coarse scales for surfaces players don't approach (justincon_2026; [details](docs/lessons/2026-11-29-detail-where-players-look.md))
 - Footstep sounds come from texture names in Half-Life's materials.txt; name textures after its entries (justincon_2026; [details](docs/lessons/2026-12-05-footsteps-from-materials-txt.md))
+- Show a switch's state with +0/+A texture sets; animated sets need two frames, sizes in 16s (justincon_2026; [details](docs/lessons/2026-12-05-toggle-textures.md))
 
 **Entities**
 
@@ -165,6 +169,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Make snow 3-D flakes (mapkit.Snowfall models on env_sprites); every flake column must end inside solid (justincon_2026; [details](docs/lessons/2026-11-29-snow-is-3d-flake-models.md))
 - Turn a shared brush list into entities only after everything that adds to it has run (justincon_2026; [details](docs/lessons/2026-12-05-emit-lists-after-everything-fills-them.md))
 - Spawns and item respawn spots can't ride a func_tracktrain; build it where it starts and spawn under it (justincon_2026; [details](docs/lessons/2026-12-05-moving-trains-and-spawns.md))
+- A multisource only counts entities that target it; gate a teleport or trigger through a relay (justincon_2026; [details](docs/lessons/2026-12-05-multisource-needs-a-targeting-source.md))
 - A named game_player_equip still switches off the default spawn weapons; add an unnamed one for spawns (justincon_2026; [details](docs/lessons/2026-12-05-player-equip-replaces-default-weapons.md))
 
 **Content**

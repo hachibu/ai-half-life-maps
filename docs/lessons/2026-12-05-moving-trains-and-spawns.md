@@ -22,4 +22,7 @@ spawn, turning about its ORIGIN brush, and lighting is baked where its brushes w
   and put its items and lights there too.
 - Don't put spawns in a train. Use spawns in the air inside a low-gravity trigger_gravity under its path
   instead; mapcheck accepts a floating spawn only inside a trigger_gravity with gravity below 1.
-- The preview renderer draws a train where it was built: aim views there.
+- Nothing else rides a train either: GoldSrc has no parenting, so a func_tank, button or trigger stays where it
+  was built. (The plane's "gunner seat" became a flak gun on the ground aiming up at it.)
+- The preview renderer draws a train where it was built: aim views there. The walkthrough video can fly it
+  (a dyn Transform for its model, following the path_tracks).
