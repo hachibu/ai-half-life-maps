@@ -146,7 +146,6 @@ func shopAndHomeTextures(add func(string, tx.Draw)) {
 	add(texStove, stove)
 	add(texSink, sink)
 	add(texQuilt, quilt)
-	add(texShopwall, noiseTex(64, 64, 2, 0.12, 0.88, col{150, 175, 200}, col{185, 205, 225}))
 	add(texEliteSign, eliteSign)
 	add(texOpenSign, openSign)
 	add(texAwning, awning)

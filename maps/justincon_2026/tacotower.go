@@ -172,10 +172,6 @@ func (g *gen) ttDriveThru() {
 
 // ---- textures
 
-func stucco() *paint.Canvas {
-	return paint.Colorize(tx.Noise(64, 64, 1.2).Mul(0.25).Plus(0.75), col{200, 170, 135}, col{235, 212, 180}).Canvas()
-}
-
 func claytile() *paint.Canvas {
 	im := paint.NewCanvas(64, 32, col{150, 60, 35})
 	for x := 0.0; x < 64; x += 16 {
@@ -203,11 +199,9 @@ func pickupSign() *paint.Canvas {
 
 // tacoTextures registers Taco Tower's textures.
 func tacoTextures(add func(string, tx.Draw)) {
-	add(texStucco, stucco)
 	add(texClaytile, claytile)
 	add(texTacoSign, tacoSign)
 	add(texPickup, pickupSign)
 	add(texPurple, noiseTex(32, 32, 2, 0.15, 0.85, col{80, 30, 120}, col{110, 50, 150}))
 	add(texBell, noiseTex(32, 32, 1, 0.3, 0.7, col{140, 110, 40}, col{210, 180, 80}))
-	add(texCurb, noiseTex(32, 32, 1, 0.2, 0.8, col{150, 150, 150}, col{190, 190, 190}))
 }
