@@ -7,8 +7,9 @@
 //	go run ./maps/justincon_2026/video render    # build/justincon_2026/video/chunk_*.mp4 (2 workers)
 //	go run ./maps/justincon_2026/video audio     # build/justincon_2026/video/audio.wav
 //	go run ./maps/justincon_2026/video stills T… # single-frame clips at the given times
+//	go run ./maps/justincon_2026/video reel      # build/justincon_2026/justincon_2026_discord.mp4 (30 s, from the walkthrough)
 //
-// make video MAP=justincon_2026 runs check, render and audio, joins them and makes a Discord-size copy.
+// make video MAP=justincon_2026 runs check, render and audio, joins them, and cuts the Discord clip (reel).
 package main
 
 import (
@@ -29,6 +30,7 @@ import (
 	"halflifemaps/tools/mapkit/paint"
 	tx "halflifemaps/tools/mapkit/textures"
 	"halflifemaps/tools/renderer"
+	"halflifemaps/tools/video"
 )
 
 const (
@@ -481,7 +483,23 @@ func audio(p paths) error {
 	return mapkit.WriteWAV(filepath.Join(p.vid, "audio.wav"), mix, sr)
 }
 
+// reel is the Discord clip (about 30 s): the jump from the plane, the reveal into JustinCon and the power coming
+// back on, the rink with its Christmas trees, Rewind Video and Elite Comics, Taco Tower's drive-thru and the town
+// from above. Times are the walkthrough's.
+var reel = []video.Clip{
+	{From: 0, To: 10, Speed: 2},
+	{From: 43, To: 52, Speed: 1.5},
+	{From: 54, To: 60, Speed: 1.5},
+	{From: 96, To: 101, Speed: 2},
+	{From: 102, To: 112, Speed: 2},
+	{From: 115, To: 121, Speed: 2},
+	{From: 138, To: 144.5, Speed: 1.5},
+}
+
 func check(p paths) error {
+	if err := video.CheckReel(reel); err != nil {
+		return err
+	}
 	r, err := renderer.New(p.bsp, p.valve)
 	if err != nil {
 		return err
@@ -512,6 +530,8 @@ func run(args []string) error {
 		return render(p)
 	case "audio":
 		return audio(p)
+	case "reel":
+		return video.Reel(filepath.Join(p.vid, "full.mp4"), filepath.Join(p.bd, "justincon_2026_discord.mp4"), reel)
 	case "stills":
 		for _, a := range args[1:] {
 			t, err := strconv.ParseFloat(a, 64)
@@ -528,7 +548,7 @@ func run(args []string) error {
 	return errUsage
 }
 
-var errUsage = errors.New("usage: video check|render|audio|stills T")
+var errUsage = errors.New("usage: video check|render|audio|reel|stills T")
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
