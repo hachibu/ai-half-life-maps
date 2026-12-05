@@ -263,7 +263,21 @@ func (g *gen) planeOutside() {
 				disc = append(disc, mapkit.V3{x, ey + 60*math.Cos(a), plZ1 - 14 + 60*math.Sin(a)})
 			}
 		}
-		g.decor = append(g.decor, g.Hull(disc, texProp, ""))
+		// the texture is fitted to the disc's front and back faces (one propeller per disc, not a tiled grid), where
+		// the disc will be once jumpPlane moves the plane to planeY (moving a brush leaves its texture offsets)
+		y0, y1, z0, z1 := ey+planeY-60, ey+planeY+60, plZ1-74, plZ1+46
+		var faces []mapkit.Face
+		for _, pl := range mapkit.HullPlanes(disc) {
+			t := mapkit.T(texProp)
+			switch {
+			case pl.N[0] > 0.9:
+				t = g.Fit(texProp, y0, y1, z0, z1)
+			case pl.N[0] < -0.9:
+				t = g.Fit(texProp, -y1, -y0, z0, z1)
+			}
+			faces = append(faces, mapkit.Face{N: pl.N, D: pl.D, Tex: t})
+		}
+		g.decor = append(g.decor, g.Brush(faces))
 	}
 }
 
@@ -326,16 +340,36 @@ func jumpSign() *paint.Canvas {
 	return im
 }
 
-// propFrame is one frame of a spinning propeller: a grey blur disc with four dark blades at angle a.
-func propFrame(a float64) tx.Draw {
+// propFrame is one frame of a spinning propeller as the eye sees it: a pale motion-blur disc, three blades
+// smeared into soft dark wedges (darkest at their leading edge), a faint tip ring and the hub. Frame i turns the
+// blades by 30 degrees (a quarter of the 120 between blades), so the loop is seamless and reads as a fast spin.
+func propFrame(i int) tx.Draw {
 	return func() *paint.Canvas {
-		im := paint.NewCanvas(64, 64, col{95, 100, 108})
-		im.Ellipse(2, 2, 62, 62, col{120, 125, 132})
-		for k := range 4 {
-			t := a + float64(k)*math.Pi/2
-			im.Line([]float64{32, 32, 32 + 29*math.Cos(t), 32 + 29*math.Sin(t)}, col{30, 30, 34}, 5)
+		const n, c = 64, 31.5
+		im := paint.NewCanvas(n, n, col{50, 54, 60})
+		a0 := float64(i) * 30 * math.Pi / 180
+		for y := range n {
+			for x := range n {
+				dx, dy := float64(x)-c, float64(y)-c
+				r := math.Hypot(dx, dy)
+				if r > c {
+					continue
+				}
+				v := 112.0 - 25*r/c // the blur disc, a little darker out to the tips
+				for k := range 3 {
+					d := math.Mod(a0+float64(k)*2*math.Pi/3-math.Atan2(dy, dx)+4*math.Pi, 2*math.Pi) // behind the blade
+					if d < 0.9 {                                                                     // the smear trails behind each blade
+						v -= 75 * (1 - d/0.9) * min(1, r/8)
+					}
+				}
+				if r > c-3 {
+					v -= 25 // the tip ring
+				}
+				im.Set(x, y, col{v, v + 3, v + 8})
+			}
 		}
-		im.Ellipse(26, 26, 38, 38, col{60, 60, 66})
+		im.Ellipse(c-6, c-6, c+6, c+6, col{45, 45, 50})
+		im.Ellipse(c-2.5, c-2.5, c+2.5, c+2.5, col{150, 150, 158})
 		return im
 	}
 }
@@ -343,7 +377,7 @@ func propFrame(a float64) tx.Draw {
 // planeTextures registers the plane's textures.
 func planeTextures(add func(string, tx.Draw)) {
 	for i := range 4 {
-		add(fmt.Sprintf("+%dPROP", i), propFrame(float64(i)*math.Pi/8))
+		add(fmt.Sprintf("+%dPROP", i), propFrame(i))
 	}
 	add("ORIGIN", tx.Solid(16, 16, col{255, 128, 0}))
 	add(texPlaneSkin, planeSkin)
