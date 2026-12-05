@@ -64,7 +64,7 @@ func (g *gen) shopFront() {
 		g.w = append(g.w, g.box(cur, y0, 0, w[0], y1, shopH, "BRICK", mapkit.Sides{N: mapkit.T(texShopwall)}))
 		g.w = append(g.w, g.box(w[0], y0, 0, w[1], y1, sill, texTrim))
 		g.w = append(g.w, g.box(w[0], y0, head, w[1], y1, shopH, "BRICK", mapkit.Sides{N: mapkit.T(texShopwall)}))
-		g.glass = append(g.glass, g.box(w[0], y0+6, sill, w[1], y0+10, head, "GLASS"))
+		g.shopWindow("comics", g.box(w[0], y0+6, sill, w[1], y0+10, head, "GLASS"))
 		cur = w[1]
 		if cur < shopDoorX0 {
 			g.w = append(g.w, g.box(cur, y0, 0, shopDoorX0, y1, shopH, "BRICK", mapkit.Sides{N: mapkit.T(texShopwall)}))
@@ -138,6 +138,7 @@ func shopAndHomeTextures(add func(string, tx.Draw)) {
 	tacoTextures(add)
 	planeTextures(add)
 	rewindTextures(add)
+	funTextures(add)
 	storeTextures(add)
 	add(texPicture, picture)
 	add(texOven, oven)

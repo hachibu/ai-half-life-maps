@@ -267,6 +267,12 @@ func (k houseKit) light(x, y, z float64, rgb [3]int, i int) {
 	k.g.light(px, py, z, rgb, i)
 }
 
+// lightNamed is one of the house's switchable lights (lights_<house>).
+func (k houseKit) lightNamed(x, y, z float64, rgb [3]int, i int) {
+	px, py := layout.L2W(k.h, x, y)
+	k.g.lightNamed(px, py, z, rgb, i, "lights_"+k.h.Name)
+}
+
 func (g *gen) house(h layout.House) {
 	k := houseKit{g, h}
 	top := texCarpet
@@ -314,6 +320,8 @@ func (g *gen) house(h layout.House) {
 	g.houseWalls(k)
 	g.houseInterior(k)
 	g.exterior(k)
+	g.xmasLights(k)
+	g.houseFun(k, houseIndex(h))
 	if h.TwoStory {
 		g.upstairs(k)
 	}
@@ -381,7 +389,6 @@ func (g *gen) houseInterior(k houseKit) {
 	h := k.h
 	// partition, living room, kitchen
 	k.b(40, -208, 0, 56, -20, gh, texWallpaper, nil)
-	k.s(texNewscast, 30, -140, 36, 40, -80, 76, "w", &g.w, "TVBLACK")
 	k.b(200, -200, 0, 240, 4, 36, texTrim, faces{sideTop: "COUNTER"})
 	g.livingRoom(k)
 	g.kitchen(k)
@@ -390,8 +397,8 @@ func (g *gen) houseInterior(k houseKit) {
 	k.b(-64, -272, 0, 64, -224, 8, texTrim, faces{sideTop: texWoodfloor})
 	k.b(56, -232, 92, 68, -224, 110, texMetal, faces{"s": texLamp}, &g.decor)
 	k.light(62, -250, 98, [3]int{255, 190, 120}, 150)
-	k.light(-100, -60, 100, [3]int{255, 225, 180}, 120)
-	k.light(130, 40, 100, [3]int{255, 235, 200}, 100)
+	k.lightNamed(-100, -60, 100, [3]int{255, 225, 180}, 120) // the light switch by the front door turns these off
+	k.lightNamed(130, 40, 100, [3]int{255, 235, 200}, 100)
 	// basement dressing
 	if h.Blue { // the small computer room
 		for i, y0 := range []float64{-170, -90, -10} {

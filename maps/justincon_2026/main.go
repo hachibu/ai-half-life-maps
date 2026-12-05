@@ -65,7 +65,10 @@ type item struct {
 type gen struct {
 	*mapkit.Maker
 	w, decor, glass []string
-	terrain         []string // the hills around the town: scenery behind the clip walls (func_illusionary)
+	xlights         []string   // the houses' Christmas lights (one func_wall: the fuse box switches them all)
+	scratch         []string   // brushes on their way into a brush entity (houseKit helpers write to a list)
+	shopGlass       []shopPane // shop windows: breakable, and they ring the shop's alarm
+	terrain         []string   // the hills around the town: scenery behind the clip walls (func_illusionary)
 	snowModels      []mapkit.SnowModel
 	ents, bents     []string
 	items, spawns   []item
@@ -165,10 +168,12 @@ func generate(out string) error {
 	g.eliteComics()
 	g.rewindVideo()
 	g.tacoTower()
+	g.shopAlarms()
 	g.jumpPlane()
 	g.tunnelDressing()
 	g.hall()
 	g.restoreThePower()
+	g.fun()
 	g.hills()
 	if err := g.weather(); err != nil {
 		return err

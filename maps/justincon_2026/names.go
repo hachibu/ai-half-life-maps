@@ -1,6 +1,9 @@
 package main
 
 // Texture names used in several places (constants, so a typo is a compile error).
+// Some texture names are Half-Life materials.txt entries, so footsteps sound right (the game matches a texture
+// name against that list; Concrete is the default): snow crunches as dirt (OUT_SND, OUT_DIRT, OUT_GRVL),
+// wood floors as wood (OUT_WD), the plane as metal (SILO2_P2), shop floors and the rink as tile.
 const (
 	texMarquee0      = "+0MARQUEE"
 	texArcadecarpet  = "ARCADECARPET"
@@ -42,7 +45,7 @@ const (
 	texSink          = "SINK"
 	texPlaneSkin     = "PLANESKIN"
 	texPlaneWall     = "PLANEWALL"
-	texPlaneFloor    = "PLANEFLOOR"
+	texPlaneFloor    = "SILO2_P2"
 	texPlaneSeat     = "PLANESEAT"
 	texJumpSign      = "JUMPSIGN"
 	texJumpLight     = "JUMPLIGHT"
@@ -51,7 +54,7 @@ const (
 	texTacoSign      = "TACOSIGN"
 	texMenuBoard     = "MENUBOARD"
 	texPickup        = "PICKUP"
-	texTerracotta    = "TERRACOTTA"
+	texTerracotta    = "C1A2_FLR1"
 	texSoda          = "SODA"
 	texPurple        = "TT_PURPLE"
 	texBooth         = "BOOTH"
@@ -74,7 +77,7 @@ const (
 	texDisplayCase   = "DISPLAYCASE"
 	texSlatwall      = "SLATWALL"
 	texComicsBack    = "COMICSBACK"
-	texVCT           = "VCT"
+	texVCT           = "FIFTIES_F01"
 	texVHSBack       = "VHSBACK"
 	texVHSNewWall    = "VHSNEWWALL"
 	texRewindWall    = "REWINDWALL"
@@ -103,7 +106,7 @@ const (
 	texGaragedoor    = "GARAGEDOOR"
 	texHallceil      = "HALLCEIL"
 	texHallwall      = "HALLWALL"
-	texIce           = "ICE"
+	texIce           = "C1A0_LABFLR"
 	texLamp          = "LAMP"
 	texMatchboard    = "MATCHBOARD"
 	texMetal         = "METAL"
@@ -111,14 +114,14 @@ const (
 	texNewscast      = "NEWSCAST"
 	texPlank         = "PLANK"
 	texRinkboard     = "RINKBOARD"
-	texRoofsnow      = "ROOFSNOW"
-	texShutter       = "SHUTTER"  // painted louvred window shutters
-	texHillsnow      = "HILLSNOW" // snow on the hills around the town (seen from afar: coarse scale)
-	texPineFar       = "PINEFAR"  // the hillside pines' needles and bark: drawn like PINE and BARK, coarse scale
-	texBarkFar       = "BARKFAR"  //
-	texNull          = "NULL"     // tool texture: faces nobody sees (not drawn, not lit)
-	texClip          = "CLIP"     // tool texture: invisible, blocks players
-	texCarlamp       = "CARLAMP"  // headlight lens
+	texRoofsnow      = "OUT_SND2"
+	texShutter       = "SHUTTER"   // painted louvred window shutters
+	texHillsnow      = "OUT_DIRT1" // snow on the hills around the town (seen from afar: coarse scale)
+	texPineFar       = "PINEFAR"   // the hillside pines' needles and bark: drawn like PINE and BARK, coarse scale
+	texBarkFar       = "BARKFAR"   //
+	texNull          = "NULL"      // tool texture: faces nobody sees (not drawn, not lit)
+	texClip          = "CLIP"      // tool texture: invisible, blocks players
+	texCarlamp       = "CARLAMP"   // headlight lens
 	texCaramber      = "CARAMBER"
 	texCartail       = "CARTAIL"  // tail-light lens
 	texCarplate      = "CARPLATE" // number plate
@@ -127,9 +130,9 @@ const (
 	texPowerHint     = "POWERHINT"
 	texServerrack    = "SERVERRACK"
 	texSidingGray    = "SIDING_GRAY"
-	texSnow          = "SNOW"
-	texSnowroad      = "SNOWROAD"  // tyre ruts along y (east and west sides of the loop)
-	texSnowroadX     = "SNOWROADX" // tyre ruts along x (north and south sides, west street)
+	texSnow          = "OUT_SND1"
+	texSnowroad      = "OUT_GRVL1" // tyre ruts along y (east and west sides of the loop)
+	texSnowroadX     = "OUT_GRVL2" // tyre ruts along x (north and south sides, west street)
 	texStageback     = "STAGEBACK"
 	texStep          = "STEP"
 	texStripCoral    = "STRIP_CORAL"
@@ -147,7 +150,7 @@ const (
 	texTunnelwall    = "TUNNELWALL"
 	texWallpaper     = "WALLPAPER"
 	texWoodfence     = "WOODFENCE"
-	texWoodfloor     = "WOODFLOOR"
+	texWoodfloor     = "OUT_WD"
 	sideTop          = "top"
 	sideBottom       = "bottom"
 )

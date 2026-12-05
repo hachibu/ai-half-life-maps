@@ -155,9 +155,56 @@ var segPlane = []key{
 	{13.0, mapkit.V3{-650, -500, 170}, mapkit.V3{-2000, 0, 90}},
 }
 
+// The fun pack, each shot its own segment (a flash between): ride the sled hill, man the flak gun, ride the zip
+// line, past the Christmas lights and snowmen, through the curtain into Rewind's back room, Taco Tower's jukebox,
+// and the arcade cabinet into the secret level.
+var (
+	segSled = []key{
+		{131.5, mapkit.V3{-2962, -70, 322}, mapkit.V3{-2600, -70, 120}},
+		{133.0, mapkit.V3{-2938, -70, 318}, mapkit.V3{-2600, -70, 60}},
+		{134.2, mapkit.V3{-2760, -70, 74}, mapkit.V3{-2400, -70, 70}},
+		{135.0, mapkit.V3{-2520, -70, 104}, mapkit.V3{-2200, -70, 160}},
+		{135.8, mapkit.V3{-2350, -70, 190}, mapkit.V3{-1900, -70, 120}},
+		{136.8, mapkit.V3{-2160, -70, 72}, mapkit.V3{-1600, -70, 60}},
+	}
+	segFlak = []key{
+		{136.8, mapkit.V3{-860, 0, 92}, mapkit.V3{-700, 0, 110}},
+		{139.3, mapkit.V3{-850, 6, 92}, mapkit.V3{-380, 280, 720}},
+	}
+	segZip = []key{
+		{139.3, mapkit.V3{384, 900, 210}, mapkit.V3{300, 600, 190}},
+		{140.3, mapkit.V3{376, 819, 192}, mapkit.V3{220, 300, 150}},
+		{141.6, mapkit.V3{302, 573, 174}, mapkit.V3{150, 100, 120}},
+		{142.6, mapkit.V3{236, 353, 158}, mapkit.V3{60, 0, 60}},
+		{143.8, mapkit.V3{262, 236, 100}, mapkit.V3{-60, -100, 20}},
+	}
+	segLights = []key{
+		{143.8, mapkit.V3{-600, 600, 90}, mapkit.V3{-300, 805, 120}},
+		{146.3, mapkit.V3{600, 600, 90}, mapkit.V3{900, 805, 120}},
+	}
+	segBack = []key{
+		{146.3, mapkit.V3{-1936, 290, 66}, mapkit.V3{-1872, 288, 56}},
+		{147.5, mapkit.V3{-1890, 288, 64}, mapkit.V3{-1800, 300, 64}},
+		{148.8, mapkit.V3{-1805, 300, 64}, mapkit.V3{-1752, 320, 70}},
+	}
+	segJuke = []key{
+		{148.8, mapkit.V3{-2400, -430, 70}, mapkit.V3{-2533, -476, 40}},
+		{150.3, mapkit.V3{-2470, -458, 62}, mapkit.V3{-2533, -476, 40}},
+	}
+	segArcade = []key{
+		{150.3, mapkit.V3{640, 240, -404}, mapkit.V3{814, 241, -404}},
+		{151.8, mapkit.V3{750, 241, -404}, mapkit.V3{814, 241, -404}},
+	}
+	segSecret = []key{
+		{151.8, mapkit.V3{1380, 1080, 1036}, mapkit.V3{1650, 1260, 1010}},
+		{154.3, mapkit.V3{1560, 1250, 1030}, mapkit.V3{1400, 1100, 1000}},
+	}
+	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret}
+)
+
 // The tour's parts were written from 0; they play after the opening drop.
 func init() {
-	for _, sg := range [][]key{segA, segB, segC, segD} {
+	for _, sg := range append([][]key{segA, segB, segC, segD}, funSegs...) {
 		for i := range sg {
 			sg[i].t += intro
 		}
@@ -165,9 +212,52 @@ func init() {
 }
 
 // segs are the walkthrough's parts in order; each after the first opens with a flash.
-var segs = [][]key{segPlane, segA, segB, segC, segD}
+var segs = append([][]key{segPlane, segA, segB, segC, segD}, funSegs...)
 
-var dur = func() float64 { return segD[len(segD)-1].t + intro }()
+// dur is the full-length film (segSecret's last key plus the opening drop: package vars are set before init
+// shifts the keys).
+var dur = func() float64 { return segSecret[len(segSecret)-1].t + intro }()
+
+// The plane flies its loop once you've jumped (as in the game: a func_tracktrain on an oval of 24 path_tracks,
+// plane.go): it waits at the start while the camera's in the cabin, then sets off at its start speed. Its yaw
+// follows the track between its wheels (240 units apart).
+const (
+	trackA, trackB, planeAlt = 800.0, 480.0, 872.0
+	planeSpeed, planeGo      = 140.0, 3.2
+)
+
+var track = func() []mapkit.V3 {
+	var p []mapkit.V3
+	for k := range 25 {
+		a := -math.Pi/2 + 2*math.Pi*float64(k%24)/24
+		p = append(p, mapkit.V3{trackA * math.Cos(a), trackB * math.Sin(a), planeAlt})
+	}
+	return p
+}()
+
+// along is the point s units along the loop.
+func along(s float64) mapkit.V3 {
+	per := 0.0
+	for i := range 24 {
+		per += track[i+1].Sub(track[i]).Norm()
+	}
+	s = math.Mod(math.Mod(s, per)+per, per)
+	for i := range 24 {
+		l := track[i+1].Sub(track[i]).Norm()
+		if s <= l {
+			return track[i].Add(track[i+1].Sub(track[i]).Mul(s / l))
+		}
+		s -= l
+	}
+	return track[0]
+}
+
+// planeAt is the plane's origin and yaw at time t.
+func planeAt(t float64) (mapkit.V3, float64) {
+	s := planeSpeed * max(0, t-planeGo)
+	d := along(s + 120).Sub(along(s - 120)) // between the wheels (along wraps round the loop)
+	return along(s), math.Atan2(d[1], d[0])
+}
 
 func catmull(p0, p1, p2, p3 mapkit.V3, u float64) mapkit.V3 {
 	var o mapkit.V3
@@ -267,7 +357,7 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 	if err != nil {
 		return err
 	}
-	door := -1
+	door, plane := -1, -1
 	type fan struct {
 		mi    int
 		speed float64
@@ -276,6 +366,9 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 	for mi, kv := range r.MInfo {
 		if kv["targetname"] == "server_door" {
 			door = mi
+		}
+		if kv["targetname"] == "plane" {
+			plane = mi
 		}
 		if kv["classname"] == "func_rotating" {
 			sp, _ := strconv.ParseFloat(kv["speed"], 64)
@@ -306,6 +399,10 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 		t := float64(fr) / fps
 		eye, tgt := cam(t)
 		dyn := map[int]renderer.Transform{door: {R: renderer.Identity, T: [3]float64{0, 0, doorH(t)}}}
+		if plane >= 0 {
+			at, yaw := planeAt(t)
+			dyn[plane] = renderer.Transform{R: rz(yaw), T: at}
+		}
 		for _, f := range fans {
 			dyn[f.mi] = renderer.Transform{R: rz(f.speed * t * math.Pi / 180), T: r.MOrigin[f.mi]}
 		}
@@ -412,8 +509,8 @@ func audio(p paths) error {
 	const sr = 22050
 	n := int(dur * sr)
 	snd := filepath.Join(p.valve, "sound", "justincon_2026")
-	var loops [3][]float64
-	for i, f := range []string{"wind_loop.wav", "fans_loop.wav", "alarm.wav"} {
+	var loops [4][]float64
+	for i, f := range []string{"wind_loop.wav", "fans_loop.wav", "alarm.wav", "jukebox.wav"} {
 		x, err := readWAV(filepath.Join(snd, f))
 		if err != nil {
 			return err
@@ -427,7 +524,8 @@ func audio(p paths) error {
 		rooms = append(rooms, room{f[0], f[1], f[2], f[3], 0, layout.Top(h)})
 	}
 	rooms = append(rooms, room{-2560, 200, -2144, 392, 0, 144}, room{-2112, 200, -1872, 392, 0, 144}, // the comic and video shops
-		room{-2560, -620, -2240, -380, 0, 144}, room{-300, -536, 300, -424, 820, 924}) // Taco Tower, the plane's cabin
+		room{-2560, -620, -2240, -380, 0, 144}, room{-300, -536, 300, -424, 820, 924}, // Taco Tower, the plane's cabin
+		room{-1872, 248, -1752, 392, 0, 144}, room{1300, 1000, 1700, 1400, 960, 1100}) // Rewind's back room, the secret level
 	var ts, gw, gf, ga []float64
 	for k := 0; float64(k)*0.1 < dur+0.1; k++ {
 		t := float64(k) * 0.1
@@ -461,7 +559,8 @@ func audio(p paths) error {
 	for i := range mix {
 		t := float64(i) / sr
 		mix[i] = loops[0][i%len(loops[0])]*interp(t, ts, gw)*0.8 + loops[1][i%len(loops[1])]*interp(t, ts, gf)*0.9 +
-			loops[2][i%len(loops[2])]*interp(t, ts, ga)
+			loops[2][i%len(loops[2])]*interp(t, ts, ga) +
+			loops[3][i%len(loops[3])]*jukeGain(t)*0.8
 	}
 	// distant transformer explosion: a low thump
 	k0, l := int((tPower+0.2)*sr), int(1.2*sr)
@@ -484,17 +583,27 @@ func audio(p paths) error {
 	return mapkit.WriteWAV(filepath.Join(p.vid, "audio.wav"), mix, sr)
 }
 
-// reel is the walkthrough (about 30 s, Discord size): the jump from the plane, the reveal into JustinCon and the power coming
-// back on, the rink with its Christmas trees, Rewind Video and Elite Comics, Taco Tower's drive-thru and the town
-// from above. Times are the full-length film's.
+// reel is the walkthrough (about 30 s, Discord size): the coolest moments of the full-length film, quickest first.
+// Times are the film's.
 var reel = []video.Clip{
-	{From: 0, To: 10, Speed: 2},
-	{From: 43, To: 52, Speed: 1.5},
-	{From: 54, To: 60, Speed: 1.5},
-	{From: 96, To: 101, Speed: 2},
-	{From: 102, To: 112, Speed: 2},
-	{From: 115, To: 121, Speed: 2},
-	{From: 138, To: 144.5, Speed: 1.5},
+	{From: 0, To: 9, Speed: 2},           // out of the plane and the float down
+	{From: 152.3, To: 156.8, Speed: 1.5}, // the zip line
+	{From: 144.5, To: 149.8, Speed: 1.5}, // the sled hill
+	{From: 149.8, To: 152.3, Speed: 2},   // the flak gun, up at the plane
+	{From: 45, To: 51, Speed: 2},         // the reveal into JustinCon
+	{From: 55, To: 59, Speed: 2},         // POWER RESTORED
+	{From: 96, To: 101, Speed: 2},        // the rink and its Christmas trees
+	{From: 156.8, To: 159.3, Speed: 1.5}, // Christmas lights and snowmen
+	{From: 102, To: 108, Speed: 2},       // Rewind Video and Elite Comics
+	{From: 159.3, To: 161.8, Speed: 1.5}, // through the curtain into the back room
+	{From: 161.8, To: 163.3, Speed: 1.5}, // the jukebox
+	{From: 163.3, To: 167.3, Speed: 2},   // the arcade cabinet and the secret level
+}
+
+// jukeGain is the jukebox music's level: up while the camera's at Taco Tower's jukebox (segJuke).
+func jukeGain(t float64) float64 {
+	t0, t1 := segJuke[0].t, segJuke[len(segJuke)-1].t
+	return min(max(min(t-t0, t1-t)/0.3, 0), 1)
 }
 
 func check(p paths) error {

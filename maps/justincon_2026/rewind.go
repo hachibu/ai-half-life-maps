@@ -23,14 +23,17 @@ const (
 
 func (g *gen) rewindVideo() {
 	const t = 16.0
-	wall := func(x0, y0, x1, y1, z0, z1 float64, inner string) string {
-		return g.box(x0, y0, z0, x1, y1, z1, texBlock, mapkit.SetSide(mapkit.Sides{}, inner, mapkit.T(texRewindWall)))
+	wall := func(x0, y0, x1, y1, z0 float64, inner string) string { // up to the roof
+		return g.box(x0, y0, z0, x1, y1, rvH, texBlock, mapkit.SetSide(mapkit.Sides{}, inner, mapkit.T(texRewindWall)))
 	}
 	// shell: back and side walls, floor, roof, facade over the front
 	g.w = append(g.w,
-		wall(rvX0, rvY1-t, rvX1, rvY1, 0, rvH, "s"),
-		wall(rvX0, rvY0+t, rvX0+t, rvY1-t, 0, rvH, "e"),
-		wall(rvX1-t, rvY0+t, rvX1, rvY1-t, 0, rvH, "w"),
+		wall(rvX0, rvY1-t, rvX1, rvY1, 0, "s"),
+		wall(rvX0, rvY0+t, rvX0+t, rvY1-t, 0, "e"),
+		// the east wall, with the curtained doorway to the back room (backRoom, fun.go)
+		wall(rvX1-t, rvY0+t, rvX1, brDoorY0, 0, "w"),
+		wall(rvX1-t, brDoorY1, rvX1, rvY1-t, 0, "w"),
+		wall(rvX1-t, brDoorY0, rvX1, brDoorY1, brDoorH, "w"),
 		g.box(rvX0+t, rvY0+t, 0, rvX1-t, rvY1-t, 2, texVideoCarpet),
 		g.box(rvX0, rvY0, rvH, rvX1, rvY1, rvH+14, texTrim, mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}),
 		g.box(rvX0, rvY0, rvH+14, rvX1, rvY0+t, rvFacade, texBlock),
@@ -47,7 +50,7 @@ func (g *gen) rewindVideo() {
 	)
 	g.w = append(g.w, g.box(rvDoorX0, rvY0, 0, rvDoorX1, rvY0+t, sill, texVideoCarpet)) // threshold (the doorway is open)
 	for _, w := range [][2]float64{{rvX0 + 12, rvDoorX0 - 8}, {rvDoorX1 + 8, rvX1 - 12}} {
-		g.glass = append(g.glass, g.box(w[0], rvY0+6, sill, w[1], rvY0+10, head, "GLASS"))
+		g.shopWindow("rewind", g.box(w[0], rvY0+6, sill, w[1], rvY0+10, head, "GLASS"))
 	}
 	g.decor = append(g.decor,
 		g.sign(texRewindSign, rvX0+12, rvY0-4, rvH+18, rvX1-12, rvY0, rvFacade-4, "s"),
@@ -68,7 +71,7 @@ func (g *gen) rewindVideo() {
 		aisle(-2034, aisleTex[0], aisleTex[1]),
 		aisle(-1970, aisleTex[2], aisleTex[3]),
 		g.box(x1-56, y0+20, 0, x1, y0+46, 40, texRewindBlue, mapkit.Sides{N: g.FitBox(texRewindCounter, "n", x1-56, y0+20, x1, y0+46, 0, 40), Top: mapkit.T("COUNTER")}),
-		g.box(x1-14, y0+80, 0, x1, y0+130, 64, texMetal, mapkit.Sides{W: g.FitBox(texCandy, "w", x1-14, y0+80, x1, y0+130, 0, 64)}),
+		g.box(x1-14, y0+98, 0, x1, y0+144, 64, texMetal, mapkit.Sides{W: g.FitBox(texCandy, "w", x1-14, y0+98, x1, y0+144, 0, 64)}),
 	)
 	g.decor = append(g.decor,
 		g.box(x1-40, y0+26, 40, x1-16, y0+42, 52, texCrt),

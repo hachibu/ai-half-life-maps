@@ -534,12 +534,13 @@ func textureList() []mapkit.Texture {
 	var t []mapkit.Texture
 	add := func(name string, d tx.Draw) { t = append(t, mapkit.Texture{Name: name, Draw: d}) }
 	for _, k := range []string{
-		texWallpaper, texWoodfloor, texCeiling, texBasewall, texCeiltile, texCouch, "COUNTER", "FRIDGE",
+		texWallpaper, texCeiling, texBasewall, texCeiltile, texCouch, "COUNTER", "FRIDGE",
 		"TVBLACK", texStep, texTrim, texMetal, "BRICK", texCarpet, texLamp, "GLASS", texCarglass, texTire, texCarred, texCarblue,
 		texCarsilver, texWoodfence, "sky",
 	} {
 		add(k, tx.Base(k))
 	}
+	add(texWoodfloor, tx.Base("WOODFLOOR")) // named for its footsteps (names.go)
 	// outdoor
 	add(texSnow, snowDetail(1, snow(1)))
 	add(texRoofsnow, snowDetail(2, snow(2)))
@@ -660,6 +661,7 @@ func emissive() []mapkit.Glow {
 		{Name: texCrtTerm, Glow: 220},
 		{Name: texLamp, Glow: 255},
 		{Name: texNewscast, Glow: 220},
+		{Name: "+0" + texXLights, Glow: 90},
 		{Name: texEmbAxe, Glow: 140},
 		{Name: texEmbMoon, Glow: 140},
 		{Name: texTsAxe, Glow: 200},
