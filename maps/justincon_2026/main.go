@@ -226,6 +226,9 @@ func (g *gen) write(out string) error {
 	if err := makeSounds(filepath.Join(valve, "sound", "justincon_2026")); err != nil {
 		return err
 	}
+	if err := writeSnowmen(valve); err != nil {
+		return err
+	}
 	if err := g.writeSnow(valve); err != nil {
 		return err
 	}

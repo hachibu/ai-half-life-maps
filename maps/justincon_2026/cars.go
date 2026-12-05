@@ -177,7 +177,13 @@ func (g *gen) minivan(x, y float64, paint string, alongX bool) {
 // func_breakable: shoot it enough and it bursts into metal and glass gibs with a small explosion. The trim rides
 // along, so nothing is left floating.
 func (g *gen) breakable(w0, d0 int) {
+	g.breakableAs(w0, d0, "material", 2, "health", 300, "explodemagnitude", 60, "gibmodel", "models/metalplategibs.mdl")
+}
+
+// breakableAs moves the brushes added since w0 (world) and d0 (decoration) into one func_breakable with the
+// given keys.
+func (g *gen) breakableAs(w0, d0 int, kv ...any) {
 	parts := append(append([]string{}, g.w[w0:]...), g.decor[d0:]...)
 	g.w, g.decor = g.w[:w0], g.decor[:d0]
-	g.bent("func_breakable", parts, "material", 2, "health", 300, "explodemagnitude", 60, "gibmodel", "models/metalplategibs.mdl")
+	g.bent("func_breakable", parts, kv...)
 }
