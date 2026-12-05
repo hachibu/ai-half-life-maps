@@ -97,6 +97,26 @@ func edgeFade(s int) []float64 {
 	return out
 }
 
+// greenPal and boardGlow are the boarding light: a soft green glow (additive).
+var greenPal = func() (p [256][3]uint8) {
+	for i := range 256 {
+		p[i] = [3]uint8{uint8(float64(i) * 0.35), uint8(i), uint8(float64(i) * 0.5)}
+	}
+	return p
+}()
+
+func boardGlow() [][]byte {
+	const s = 32
+	f := make([]byte, s*s)
+	for y := range s {
+		for x := range s {
+			dx, dy := float64(x)-15.5, float64(y)-15.5
+			f[y*s+x] = byte(255 * math.Exp(-(dx*dx+dy*dy)/40))
+		}
+	}
+	return [][]byte{f}
+}
+
 // steamFrames is puffs of steam rising from the vent.
 func steamFrames() [][]byte {
 	const n, s = 32, 64

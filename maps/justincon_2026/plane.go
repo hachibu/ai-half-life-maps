@@ -51,6 +51,7 @@ func (g *gen) jumpPlane() {
 	g.bent("func_tracktrain", parts, "targetname", "plane", "target", "plane_p0", "speed", planeSpeed+40,
 		"startspeed", planeSpeed, "wheels", 240, "height", 0, "spawnflags", 3, "volume", 0, "bank", 0)
 	g.planeTrack()
+	g.boarding()
 	g.planeCargo()
 	g.planeGlide()
 	g.skyDrops()
@@ -61,9 +62,44 @@ func (g *gen) planeTrack() {
 	const n = 24
 	for k := range n {
 		a := -math.Pi/2 + 2*math.Pi*float64(k)/n
-		g.point("path_track", trackA*math.Cos(a), trackB*math.Sin(a), planeAlt,
-			"targetname", fmt.Sprintf("plane_p%d", k), "target", fmt.Sprintf("plane_p%d", (k+1)%n))
+		kv := []any{"targetname", fmt.Sprintf("plane_p%d", k), "target", fmt.Sprintf("plane_p%d", (k+1)%n)}
+		if k == boardK-1 || k == boardK+1 { // the boarding window opens and closes as the plane passes these
+			kv = append(kv, "message", "board_relay")
+		}
+		g.point("path_track", trackA*math.Cos(a), trackB*math.Sin(a), planeAlt, kv...)
 	}
+}
+
+// Boarding: a pad in the park, north of the rink, under the top of the plane's loop. Teleport destinations
+// can't move, so the pad teleports to a fixed point in the sky (boardK's path_track, at cabin height) and works
+// only while the plane's cabin is round it: the train opens the window when it passes the path_track before and
+// closes it at the one after (the path_tracks' "message"; the cabin covers the point the whole time, about 3 s
+// a lap). A trigger_relay toggles a multisource, the teleport's master, and a green light over the pad's sign.
+// The plane starts at the bottom of the loop, so its first toggle each round is the one that opens the window.
+const (
+	boardK         = 12         // the path_track at the top of the loop: (0, trackB)
+	boardX, boardY = 0.0, 330.0 // the pad's centre, between the rink (to y 192) and the park's edge
+)
+
+func (g *gen) boarding() {
+	const r = 32.0
+	// the pad's top: its 64 px texture laid exactly over the pad, the arrow pointing north to the sign (a top
+	// face's texture runs along x and down -y)
+	padTop := mapkit.T(texBoardPad).WithScale(1, 1).WithOU(-(boardX - r)).WithOV(boardY + r)
+	g.decor = append(g.decor,
+		g.box(boardX-r, boardY-r, 0, boardX+r, boardY+r, 2, texTelepad, mapkit.Sides{Top: padTop}),
+		g.box(boardX-3, boardY+r+2, 0, boardX+3, boardY+r+8, 92, texMetal),
+		g.sign(texBoardSign, boardX-44, boardY+r+2, 92, boardX+44, boardY+r+4, 132, "s"),
+	)
+	g.point("env_sprite", boardX, boardY+r, 142, "targetname", "board", "model", "sprites/justincon_2026_board.spr",
+		"rendermode", 5, "renderamt", 255, "scale", 0.5)
+	g.point("trigger_relay", boardX, boardY, 40, "targetname", "board_relay", "target", "board", "triggerstate", 2)
+	g.point("multisource", boardX, boardY, 48, "targetname", "board")
+	g.bent("trigger_teleport", []string{g.box(boardX-r+4, boardY-r+4, 2, boardX+r-4, boardY+r-4, 72, "AAATRIGGER")},
+		"target", "board_dest", "master", "board")
+	a := -math.Pi/2 + 2*math.Pi*boardK/24
+	g.point("info_teleport_destination", trackA*math.Cos(a), trackB*math.Sin(a), plZ0+40, "targetname", "board_dest", "angles", "0 180 0")
+	g.light(boardX, boardY, 60, [3]int{120, 255, 140}, 70)
 }
 
 // planeCargo is lots of weapons and ammo on the cabin floor at the plane's start, and its lights (lighting is
@@ -340,6 +376,25 @@ func jumpSign() *paint.Canvas {
 	return im
 }
 
+// boardPad is the boarding pad's top: a green ring and an arrow up.
+func boardPad() *paint.Canvas {
+	im := paint.NewCanvas(64, 64, col{40, 44, 50})
+	im.Ellipse(2, 2, 62, 62, col{60, 200, 100})
+	im.Ellipse(8, 8, 56, 56, col{30, 60, 40})
+	im.Polygon([]float64{32, 12, 48, 32, 38, 32, 38, 52, 26, 52, 26, 32, 16, 32}, col{140, 255, 170})
+	return im
+}
+
+// boardSign tells players how to board.
+func boardSign() *paint.Canvas {
+	im := paint.NewCanvas(128, 64, col{20, 40, 30})
+	im.RectOutline(2, 2, 125, 61, col{120, 255, 150}, 3)
+	im.Text(64, 18, "PLANE BOARDING", col{255, 255, 255}, tx.Bold(13), "mm")
+	im.Text(64, 36, "WAIT ON THE PAD", col{160, 255, 180}, tx.Bold(9), "mm")
+	im.Text(64, 50, "GO WHEN THE LIGHT IS ON", col{160, 255, 180}, tx.Bold(7), "mm")
+	return im
+}
+
 // propFrame is one frame of a spinning propeller as the eye sees it: a pale motion-blur disc, three blades
 // smeared into soft dark wedges (darkest at their leading edge), a faint tip ring and the hub. Frame i turns the
 // blades by 30 degrees (a quarter of the 120 between blades), so the loop is seamless and reads as a fast spin.
@@ -380,6 +435,8 @@ func planeTextures(add func(string, tx.Draw)) {
 		add(fmt.Sprintf("+%dPROP", i), propFrame(i))
 	}
 	add("ORIGIN", tx.Solid(16, 16, col{255, 128, 0}))
+	add(texBoardPad, boardPad)
+	add(texBoardSign, boardSign)
 	add(texPlaneSkin, planeSkin)
 	add(texPlaneWall, planeWall)
 	add(texPlaneFloor, planeFloor)
