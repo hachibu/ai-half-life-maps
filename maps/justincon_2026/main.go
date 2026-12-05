@@ -52,6 +52,7 @@ var (
 	scale   = map[string]float64{
 		texSnow: 1, texHillsnow: 4, texPineFar: 3, texBarkFar: 3, texSnowroad: 1, texSnowroadX: 1, texRoofsnow: 1, texTunnelwall: 1, texTunnelfloor: 1,
 		texHallwall: 1, texHallceil: 2, texArcadecarpet: 1, texIce: 3, texCeiltile: 2, texCeiling: 2, texWallpaper: 1,
+		texComicWall: 0.5, texComicSpin: 0.5, texTradeShelf: 0.5, texVCT: 0.75, texVideoCarpet: 0.75, texTerracotta: 0.75,
 	}
 )
 

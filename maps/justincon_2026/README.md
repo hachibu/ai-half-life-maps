@@ -12,12 +12,17 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
   bedroom with a computer desk; the rooftop bridges come in through doors in its side walls.
 - Prairie-style houses: low flat roofs (all walkable) with deep eaves and gutters, framed windows with shutters,
   porch roofs on posts. Parked cars (breakable: shoot one enough and it blows up into scrap) with sloped hoods and windshields, round wheels and lights. A blue early-90s family minivan (two-tone with grey lower body and pinstripe, flush glass with black pillars, one sliding door, wraparound headlamps, roof rack, alloy wheels) by the south row.
-- Elite Comics on the long west street: a brick storefront with a big sign, an awning and display windows; inside, a
-  checkered floor, NEW RELEASES on the walls, spinner racks, back-issue bins, a counter and posters of invented heroes.
-- Rewind Video next to Elite Comics: a 90s video rental store with a big lit sign and a tape-return slot; walls of VHS
-  boxes, NEW RELEASES, two aisles, a candy stand and a BE KIND REWIND counter.
+- Elite Comics on the long west street: a brick storefront with a big sign, an awning and display windows; inside,
+  vinyl tile, stepped wall racks of bagged new releases under a NEW RELEASES header, graphic novels, spinner racks,
+  long boxes of back issues with divider cards, a glass case of graded comics and figures, and a slatwall of action
+  figures and posters behind the counter (all invented heroes).
+- Rewind Video next to Elite Comics: a 90s video rental store with a big lit sign and a tape-return slot; butter-yellow
+  walls and blue carpet tiles, walls of VHS boxes face out under category headers (NEW RELEASES, ACTION, COMEDY,
+  DRAMA; HORROR, SCI-FI, FAMILY, THRILLER down the aisles), a candy stand, security gates, a movie standee and the
+  blue BE KIND REWIND counter.
 - Taco Tower across the street: a 90s taco drive-thru with a bell tower sign, clay-tile roof edge and arched
-  windows; booths and menu boards inside; a drive-thru lane round the back to the pickup window, where a red car waits.
+  windows; inside, the 90s look: teal wainscot and Memphis confetti walls, teal striped booths at white tables, a
+  quarry-tile floor, a backlit photo menu over the purple counter, a soda fountain and a THANK YOU bin; a drive-thru lane round the back to the pickup window, where a red car waits.
 - A jump plane flies a slow loop over the town, above the snow, its propellers a spinning blur. Its cabin is full of
   weapons and ammo (taken ones come back as air drops into the park). Some players spawn in the sky under the loop
   and float down in low gravity, or steer into the plane as it passes; jump out of its side doors to float down
@@ -101,6 +106,7 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/propeller.jpg?v=b1bc7e3" alt="propeller" width="400"><br>`propeller` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/lanNames.jpg?v=b1bc7e3" alt="lanNames" width="400"><br>`lanNames` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/livingRoom.jpg?v=b1bc7e3" alt="livingRoom" width="400"><br>`livingRoom` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/kitchen.jpg?v=b1bc7e3" alt="kitchen" width="400"><br>`kitchen` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rewindVideo.jpg?v=b1bc7e3" alt="rewindVideo" width="400"><br>`rewindVideo` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rewindInside.jpg?v=b1bc7e3" alt="rewindInside" width="400"><br>`rewindInside` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rewindCounter.jpg?v=b1bc7e3" alt="rewindCounter" width="400"><br>`rewindCounter` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/comicsCounter.jpg?v=b1bc7e3" alt="comicsCounter" width="400"><br>`comicsCounter` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/minivan.jpg?v=b1bc7e3" alt="minivan" width="400"><br>`minivan` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/minivanFront.jpg?v=b1bc7e3" alt="minivanFront" width="400"><br>`minivanFront` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rink.jpg?v=b1bc7e3" alt="rink" width="400"><br>`rink` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/roofs.jpg?v=b1bc7e3" alt="roofs" width="400"><br>`roofs` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/compRoom.jpg?v=b1bc7e3" alt="compRoom" width="400"><br>`compRoom` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/reveal.jpg?v=b1bc7e3" alt="reveal" width="400"><br>`reveal` |
