@@ -173,8 +173,8 @@ func (g *gen) bedroom(k houseKit) {
 	k.b(155, 142, z, 181, 146, z+40, texCouch, nil)
 	// rug, lights
 	k.b(-130, -70, z, 70, 70, z+1, texRug, nil, &g.decor)
-	k.light(-100, -100, up1-20, [3]int{255, 225, 185}, 110)
-	k.light(120, 100, up1-20, [3]int{230, 235, 255}, 90)
+	k.lightNamed(-100, -100, up1-20, [3]int{255, 225, 185}, 110)
+	k.lightNamed(120, 100, up1-20, [3]int{230, 235, 255}, 90)
 }
 
 // livingRoom: a sofa with arms and a back against the west wall, a coffee table, an armchair, the TV on a low

@@ -140,7 +140,12 @@ func FirePalette() [256][3]uint8 {
 }
 
 // WriteWAV writes 16-bit mono PCM with a cue point, so GoldSrc loops it (samples are clipped to -1..1).
-func WriteWAV(path string, x []float64, sr int) error {
+func WriteWAV(path string, x []float64, sr int) error { return writeWAV(path, x, sr, true) }
+
+// WriteWAVOnce writes 16-bit mono PCM without a cue point: GoldSrc plays it once (an alarm bell, a one-shot).
+func WriteWAVOnce(path string, x []float64, sr int) error { return writeWAV(path, x, sr, false) }
+
+func writeWAV(path string, x []float64, sr int, loop bool) error {
 	le := binary.LittleEndian
 	pcm := make([]byte, 0, 2*len(x))
 	for _, v := range x {
@@ -163,9 +168,11 @@ func WriteWAV(path string, x []float64, sr int) error {
 	body := []byte("WAVEfmt ")
 	body = le.AppendUint32(body, 16)
 	body = append(body, fmtc...)
-	body = append(body, "cue "...)
-	body = le.AppendUint32(body, uint32(len(cue))) //nolint:gosec // small
-	body = append(body, cue...)
+	if loop {
+		body = append(body, "cue "...)
+		body = le.AppendUint32(body, uint32(len(cue))) //nolint:gosec // small
+		body = append(body, cue...)
+	}
 	body = append(body, "data"...)
 	body = le.AppendUint32(body, uint32(len(pcm))) //nolint:gosec // a few MB at most
 	body = append(body, pcm...)

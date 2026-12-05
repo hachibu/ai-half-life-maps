@@ -269,7 +269,10 @@ func makeSounds(dir string) error {
 	if err := mapkit.WriteWAV(filepath.Join(dir, "fans_loop.wav"), normalise(fans, 0.6), sr); err != nil {
 		return err
 	}
-	return makeAlarm(filepath.Join(dir, "alarm.wav"))
+	if err := makeAlarm(filepath.Join(dir, "alarm.wav")); err != nil {
+		return err
+	}
+	return makeFunSounds(dir)
 }
 
 // makeAlarm is a two-tone siren with a whole number of cycles per tone.

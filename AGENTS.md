@@ -155,6 +155,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Make anything that flows one way (rain sheets, a waterfall, a river) a scroll texture on a func_conveyor, not a looping +0 animation ([details](docs/lessons/2026-11-28-falling-particles-scroll-not-animate.md))
 - For see-through cutouts (crowds, fences, foliage) use a `{` texture keyed on pure blue, with rendermode 4 (battleaxecombatleague; [details](docs/lessons/2026-11-29-cutouts-are-blue-keyed.md))
 - Draw walked-on ground and close-up props at about one texel per unit, with real detail; keep coarse scales for surfaces players don't approach (justincon_2026; [details](docs/lessons/2026-11-29-detail-where-players-look.md))
+- Footstep sounds come from texture names in Half-Life's materials.txt; name textures after its entries (justincon_2026; [details](docs/lessons/2026-12-05-footsteps-from-materials-txt.md))
 
 **Entities**
 
@@ -162,6 +163,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Set worldspawn MaxRange past the map's longest sightline, or far walls smear into a hall of mirrors (battleaxecombatleague, justincon_2026; [details](docs/lessons/2026-11-29-draw-distance-maxrange.md))
 - Every interactive event needs an in-world hint at the place players get stuck (justincon_2026, battleaxecombatleague; [details](docs/lessons/2026-11-29-events-need-in-world-hints.md))
 - Make snow 3-D flakes (mapkit.Snowfall models on env_sprites); every flake column must end inside solid (justincon_2026; [details](docs/lessons/2026-11-29-snow-is-3d-flake-models.md))
+- Turn a shared brush list into entities only after everything that adds to it has run (justincon_2026; [details](docs/lessons/2026-12-05-emit-lists-after-everything-fills-them.md))
 - Spawns and item respawn spots can't ride a func_tracktrain; build it where it starts and spawn under it (justincon_2026; [details](docs/lessons/2026-12-05-moving-trains-and-spawns.md))
 - A named game_player_equip still switches off the default spawn weapons; add an unnamed one for spawns (justincon_2026; [details](docs/lessons/2026-12-05-player-equip-replaces-default-weapons.md))
 

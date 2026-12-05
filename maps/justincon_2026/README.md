@@ -51,6 +51,23 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
   Hornpipe2, inspector42, jonypawks, jow, kc0bfv, Lamblor, natedillon, rkenny168, seraph, b0mbadil. The blue house's
   LAN PCs are logged in as aljskfd, battleaxe and nafkert.
 
+## Things to play with
+- **Flak gun** on a sandbag emplacement in the park: use it to aim up at the plane and its passengers as it loops
+  overhead.
+- **Sled hill** at the far west end of the street: climb the ladder, slide down the icy face, and the kicker throws
+  you down the street.
+- **Zip line** from the blue house's roof (where the stage teleport lands) over the road into the park.
+- **Icy corners** on the loop road.
+- **Christmas lights** blink on every house; shoot the fuse box on the lamp post north of the park and they all go out.
+- **Light switches** by every front door turn the house's lights off and on; **TVs** switch off and on (five channels
+  round town: news, cartoons, weather, a game show, static).
+- **Shop windows** break, and set off the shop's alarm bell.
+- **Jukebox** in Taco Tower: use it for music.
+- **Rewind Video's back room**: through the bead curtain, a wall of tapes starring the JustinCon legends.
+- **Secret arcade cabinet** in the hall (SNOW INVADERS, by the Crescent door): use it three times.
+- Sounds: footsteps crunch on snow, knock on wood floors, clank in the plane and click on shop tile; a dog barks
+  behind the south row, church bells ring in the distance, the drive-thru speaker crackles.
+
 ## Restore the Power (interactive event)
 Three breaker switches: inside the north garage (smash the garage door first), on the south side of the
 loop tunnel, and on a pole at the far west end of the street. Flip all three and everyone sees
@@ -106,7 +123,12 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/jumpPlane.jpg?v=b1bc7e3" alt="jumpPlane" width="400"><br>`jumpPlane` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/planeCabin.jpg?v=b1bc7e3" alt="planeCabin" width="400"><br>`planeCabin` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/planeDoor.jpg?v=b1bc7e3" alt="planeDoor" width="400"><br>`planeDoor` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/jumpSign.jpg?v=b1bc7e3" alt="jumpSign" width="400"><br>`jumpSign` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/propeller.jpg?v=b1bc7e3" alt="propeller" width="400"><br>`propeller` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/boardingPad.jpg?v=b1bc7e3" alt="boardingPad" width="400"><br>`boardingPad` |
-| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/snowmen.jpg?v=b1bc7e3" alt="snowmen" width="400"><br>`snowmen` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/lanNames.jpg?v=b1bc7e3" alt="lanNames" width="400"><br>`lanNames` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/snowmen.jpg?v=b1bc7e3" alt="snowmen" width="400"><br>`snowmen` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/flakGun.jpg?v=b1bc7e3" alt="flakGun" width="400"><br>`flakGun` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/sledHill.jpg?v=b1bc7e3" alt="sledHill" width="400"><br>`sledHill` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/zipLine.jpg?v=b1bc7e3" alt="zipLine" width="400"><br>`zipLine` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/xmasLights.jpg?v=b1bc7e3" alt="xmasLights" width="400"><br>`xmasLights` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/tvRoom.jpg?v=b1bc7e3" alt="tvRoom" width="400"><br>`tvRoom` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/jukebox.jpg?v=b1bc7e3" alt="jukebox" width="400"><br>`jukebox` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/backRoom.jpg?v=b1bc7e3" alt="backRoom" width="400"><br>`backRoom` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/arcade.jpg?v=b1bc7e3" alt="arcade" width="400"><br>`arcade` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/secretLevel.jpg?v=b1bc7e3" alt="secretLevel" width="400"><br>`secretLevel` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/icyCorner.jpg?v=b1bc7e3" alt="icyCorner" width="400"><br>`icyCorner` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/lanNames.jpg?v=b1bc7e3" alt="lanNames" width="400"><br>`lanNames` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/livingRoom.jpg?v=b1bc7e3" alt="livingRoom" width="400"><br>`livingRoom` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/kitchen.jpg?v=b1bc7e3" alt="kitchen" width="400"><br>`kitchen` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rewindVideo.jpg?v=b1bc7e3" alt="rewindVideo" width="400"><br>`rewindVideo` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rewindInside.jpg?v=b1bc7e3" alt="rewindInside" width="400"><br>`rewindInside` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/rewindCounter.jpg?v=b1bc7e3" alt="rewindCounter" width="400"><br>`rewindCounter` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/comicsCounter.jpg?v=b1bc7e3" alt="comicsCounter" width="400"><br>`comicsCounter` |

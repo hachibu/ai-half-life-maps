@@ -74,7 +74,7 @@ func (g *gen) ttShell() {
 		g.box(ttX0, ttY0, ttH, ttX1, ttY1, ttH+14, texStucco, mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}),
 	)
 	for _, w := range frontWins {
-		g.glass = append(g.glass, g.box(w[0], ttY1-10, sill, w[1], ttY1-6, head, "GLASS"))
+		g.shopWindow("taco", g.box(w[0], ttY1-10, sill, w[1], ttY1-6, head, "GLASS"))
 		g.ttArch(w[0], w[1], ttY1, head)
 	}
 	// clay-tile roof edge: a sloped band round the top, and a purple stripe under it
@@ -165,7 +165,7 @@ func (g *gen) ttDriveThru() {
 		g.box(east+l+6, back+70, 36, east+l+14, back+80, 50, texMetal),
 		g.box(ttX1, -548, 96, ttX1+20, -472, 100, texClaytile, mapkit.Sides{Top: mapkit.T(texRoofsnow)}),
 		g.sign(texPickup, ttX1, -536, 100, ttX1+2, -484, 112, "e"))
-	g.glass = append(g.glass, g.box(ttX1-12, -540, 44, ttX1-8, -480, 92, "GLASS"))
+	g.shopWindow("taco", g.box(ttX1-12, -540, 44, ttX1-8, -480, 92, "GLASS"))
 	// the car at the window, waiting for its order
 	g.car(east+l/2, -510, texCarred, false)
 }
