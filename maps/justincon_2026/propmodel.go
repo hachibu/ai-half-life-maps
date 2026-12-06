@@ -185,6 +185,16 @@ func writeProps(valve string) error {
 	return nil
 }
 
+func init() {
+	register(feature{
+		name: "street furniture", models: writeProps, build: (*gen).streetFurniture,
+		views: []mapkit.View{
+			view("shopStreet", -2030, -70, 120, -2500, 150, 70), view("stopSign", -1330, -90, 110, -1215, -142, 104),
+			view("trashCans", -2200, 70, 90, -2348, 166, 20),
+		},
+	})
+}
+
 // ---------------------------------------------------------------- placement
 
 // garbageCans stand by the shop doors and along the west street's sidewalks.

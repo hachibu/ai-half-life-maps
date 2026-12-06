@@ -5,6 +5,8 @@
 //	mapcheck wiring      MAP.bsp            every target / multi_manager key names an existing targetname
 //	mapcheck routes      MAP.bsp ROUTES.json   walk routes ([[name, floor_z, [[x, y], ...]], ...])
 //	mapcheck views       MAP.bsp VIEWS.json    every preview camera stands in open space
+//	mapcheck assets      MAP.bsp [VALVE]    entity values are sane (no Go format leaks, lights are numbers), the map's own models and
+//	                                        sprites exist, and no texture sits unused
 //	mapcheck lightbudget MAP.bsp [N]        light samples per texture, biggest first (top N, default 12)
 package main
 
@@ -13,6 +15,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -39,6 +43,8 @@ func main() {
 		bad = placements(m)
 	case "wiring":
 		bad = wiring(m)
+	case "assets":
+		bad = assets(m, os.Args[2], os.Args[3:])
 	case "routes":
 		if len(os.Args) < 4 {
 			fmt.Fprintln(os.Stderr, "routes needs ROUTES.json")
@@ -336,4 +342,53 @@ func lightBudget(m *bspfile.BSP, top int) {
 		fmt.Printf("%-16s %8d\n", n, count[n])
 	}
 	fmt.Printf("%-16s %8d / %d\n", "total", m.Lux, bspfile.Limits[0].Max)
+}
+
+var lightRe = regexp.MustCompile(`^-?\d+(\.\d+)?( -?\d+(\.\d+)?){2,3}$`)
+
+// assets catches mistakes the compiler and the engine hide: a Go formatting verb that leaked into an entity value
+// ("%!d(float64=255)": the light is silently wrong), a light that isn't "r g b [intensity]", a model or sprite of the
+// map's own (models/<map>/..., sprites/<map>/...) that was never written, and textures no face uses (reported, not
+// an error: animated frames and toggles are used by name).
+func assets(m *bspfile.BSP, bspPath string, rest []string) bool {
+	name := strings.TrimSuffix(filepath.Base(bspPath), ".bsp")
+	valve := filepath.Join(filepath.Dir(bspPath), "valve")
+	if len(rest) > 0 {
+		valve = rest[0]
+	}
+	bad := 0
+	fail := func(f string, a ...any) { bad++; fmt.Printf("ASSET "+f+"\n", a...) }
+	for _, e := range m.Entities {
+		cls := e.Get("classname")
+		for _, k := range e.Keys {
+			v := e.Get(k)
+			switch {
+			case strings.Contains(v, "%!"):
+				fail("%s %q has a Go format leak: %q (use int(...) or %%g for a float)", cls, k, v)
+			case k == "_light" && !lightRe.MatchString(v):
+				fail("light has _light %q: it must be \"r g b\" or \"r g b intensity\" (numbers)", v)
+			case k == "model" && (strings.HasPrefix(v, "models/"+name+"/") || strings.HasPrefix(v, "sprites/"+name+"/")):
+				if _, err := os.Stat(filepath.Join(valve, v)); err != nil {
+					fail("%s uses %s, which was not written to %s (write it where the map writes its other models)", cls, v, valve)
+				}
+			}
+		}
+	}
+	used := map[int32]bool{}
+	for _, f := range m.Faces {
+		if int(f.TexInfo) < len(m.TexInfo) {
+			used[m.TexInfo[f.TexInfo].Miptex] = true
+		}
+	}
+	var unused []string
+	for i, t := range m.Textures {
+		if !used[int32(i)] && !strings.HasPrefix(t.Name, "+") {
+			unused = append(unused, t.Name)
+		}
+	}
+	fmt.Printf("assets problems: %d  textures unused by any face: %d (animated sets, the names starting with +, are skipped)\n", bad, len(unused))
+	if len(unused) > 0 && len(unused) <= 40 {
+		fmt.Println("  unused:", strings.Join(unused, " "))
+	}
+	return bad > 0
 }

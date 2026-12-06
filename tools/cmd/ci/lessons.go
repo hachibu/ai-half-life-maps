@@ -16,11 +16,11 @@ import (
 )
 
 // Areas a lesson can belong to, in the order AGENTS.md lists them.
-var lessonAreas = []string{"workflow", "geometry", "lighting", "textures", "entities", "content", "ci", "github", "go"}
+var lessonAreas = []string{areaWorkflow, "geometry", "lighting", "textures", "entities", "content", "ci", "github", "go"}
 
 // areaNames are the headings AGENTS.md uses for the areas.
 var areaNames = map[string]string{
-	"workflow": "Workflow", "geometry": "Geometry", "lighting": "Lighting", "textures": "Textures",
+	areaWorkflow: "Workflow", "geometry": "Geometry", "lighting": "Lighting", "textures": "Textures",
 	"entities": "Entities", "content": "Content", "ci": "CI", "github": "GitHub", "go": "Go",
 }
 
@@ -116,7 +116,7 @@ func lessonsIndex(ls []lesson) string {
 
 func cmdLessons(root string, check bool) (int, error) {
 	maps := map[string]bool{}
-	for _, d := range subdirs(filepath.Join(root, "maps")) {
+	for _, d := range subdirs(filepath.Join(root, dirMaps)) {
 		maps[filepath.Base(d)] = true
 	}
 	paths, err := filepath.Glob(filepath.Join(root, "docs", "lessons", "*.md"))

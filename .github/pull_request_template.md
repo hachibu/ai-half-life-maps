@@ -17,8 +17,8 @@ and what moves or reacts. For tools-only changes, write "Nothing in game" and ex
 
 ## Screenshots
 
-<!-- CI posts before/after screenshots as a comment on this pull request a few minutes after each push
-(before = main, after = this branch; changed views are shown first).
+<!-- CI does not post screenshots on pull requests (it only checks that the map compiles); main renders them after merge.
+Run `make baseline`, edit, `make views`, `make compare` and paste build/compare_<map>.png here.
 
 Every change a player can see needs at least one shot aimed at it. Add a view to your zone's Views
 (or the map's views.go) named for what it shows, e.g. {Name: "pond_from_bridge", Eye: ..., Target: ...}.

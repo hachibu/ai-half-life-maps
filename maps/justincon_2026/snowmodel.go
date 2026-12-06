@@ -213,6 +213,13 @@ func (g *gen) snowmenEnts() {
 	}
 }
 
+func init() {
+	register(feature{
+		name: "snowmen", models: writeSnowmen, build: (*gen).snowmenEnts,
+		views: []mapkit.View{view("snowmen", -120, -200, 90, -300, -350, 70)},
+	})
+}
+
 // writeSnowmen saves the models (one per facing used).
 func writeSnowmen(valve string) error {
 	done := map[string]bool{}

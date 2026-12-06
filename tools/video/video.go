@@ -222,6 +222,7 @@ func (f Film) renderChunk(p paths, ci, f0, f1 int, out string) error {
 			}
 		}
 		img := r.Frame(eye, tgt, t, Width, Height, FOV, dyn)
+		AutoExpose(img) // dim shots are lifted to a readable level
 		if sc.Post != nil {
 			sc.Post(img, t)
 		}

@@ -4,6 +4,11 @@
 //	ci previews store ARTIFACTS WORKTREE PREFIX     PNG previews -> WORKTREE/PREFIX/<map>/*.jpg
 //	ci previews comment WORKTREE PREFIX REPO REF RUN_URL    the PR's before/after markdown, to stdout
 //	ci previews gate WORKTREE PREFIX "map1 map2"    visual gate: exit 1 with reasons
+//	ci videocheck FILE...                           a walkthrough is 30.0 s, one video + one audio stream, Discord size, not dark
+//	ci compare BEFORE_DIR AFTER_DIR OUT.png [VIEW...]   side-by-side before/after sheet (default: the 6 most changed views)
+//	ci lessons --for FILE...                        only the lessons that apply to the files you will change
+//	ci codemap [--check]                            docs/CODEMAP.md: one line per package and file, from the doc comments
+//	ci new feature MAP NAME                         a new maps/MAP/NAME.go feature file to fill in (maps with feature.go)
 //	ci lessons [--check]                            check docs/lessons/*.md and write their index into AGENTS.md
 //	ci readme [--check] [--version V]               regenerate (or check) the READMEs' screenshot sections
 package main
@@ -44,8 +49,18 @@ func run(args []string) (int, error) {
 		return 0, cmdPackage(root, args[1])
 	case args[0] == "previews" && len(args) >= 2:
 		return cmdPreviews(args[1:])
+	case args[0] == "videocheck" && len(args) >= 2:
+		return 0, cmdVideoCheck(args[1:])
+	case args[0] == "compare" && len(args) >= 4:
+		return 0, cmdCompare(args[1], args[2], args[3], args[4:])
+	case args[0] == "lessons" && len(args) > 2 && args[1] == "--for":
+		return cmdLessonsFor(root, args[2:])
+	case args[0] == "codemap":
+		return cmdCodemap(root, len(args) > 1 && args[1] == flagCheck)
+	case args[0] == "new" && len(args) == 4 && args[1] == "feature":
+		return 0, cmdNewFeature(root, args[2], args[3])
 	case args[0] == "lessons":
-		return cmdLessons(root, len(args) > 1 && args[1] == "--check")
+		return cmdLessons(root, len(args) > 1 && args[1] == flagCheck)
 	case args[0] == "readme":
 		return readmeArgs(root, args[1:])
 	}
@@ -75,7 +90,7 @@ func readmeArgs(root string, args []string) (int, error) {
 	check, version := false, ""
 	for i := 0; i < len(args); i++ {
 		switch {
-		case args[i] == "--check":
+		case args[i] == flagCheck:
 			check = true
 		case args[i] == "--version" && i+1 < len(args):
 			version = args[i+1]

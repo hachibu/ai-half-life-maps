@@ -13,23 +13,41 @@ or gates to satisfy, only the checks in CI.
 1. **Look for existing work first.** Search open and recently merged PRs: another session may already be on it.
    Ask the human only when the task is ambiguous in a way the code can't settle.
 2. **Read the lessons.** The "Lessons" section below lists every rule we learned the hard way, one line each, by
-   area. Read it all (it's short), and open the details of any lesson that touches your task.
+   area. Skim it, then run `make lessons FOR="<the files you expect to change>"` for the ones that match your
+   task (best first) and read those in full. To find where something lives, read `docs/CODEMAP.md`; to add the
+   usual things (a prop, a switch, a texture, a view, a video change), follow the matching recipe in
+   `docs/cookbook/`.
 3. **Branch `claude/<topic>`, one change per PR.** Never push to `main`. Rebase on the latest `main` first.
 4. **Adding, renaming or removing a map or a view? Run `make readme`** (CI fails if you forget). It updates the
    main README's maps table and the map's screenshot grid. In map.toml, `hero` picks the map's big shot in the
    table and `gallery` (comma-separated views) its three small ones.
    To make browsers show new README screenshots after a release, run `make readme V=<commit>` with the
    `previews` commit that stored them (`git log -1 --format=%h origin/previews -- main`) and open a PR.
-5. **Fill every section of the PR template.** Run `make build test views MAP=<map>` before pushing and look at
-   the images yourself. Add a named view aimed at every visible change: CI's visual gate fails a map change
-   that no screenshot shows.
-6. **CI merges agent PRs.** `map-check` builds and checks everything; when it passes on a `claude/...` PR,
+5. **Fill every section of the PR template.** Iterate with `make quick MAP=<map>` (about a minute; see below),
+   then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change. PR CI posts no screenshots (main renders them after merge), so
+   put your own `make compare` image in the PR.
+6. **CI merges agent PRs.** `map-check` compiles a draft of each changed map and runs every check; when it passes on a `claude/...` PR,
    `automerge.yml` squash-merges it and starts the release. A human stops that with the `hold` label (or by
    making the PR a draft) and merges their own PRs themselves. If a check fails, fix it and push.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
    human corrected you, or when something took much longer than it should have. Update or replace an existing
    lesson rather than adding a near-duplicate, and delete lessons that no longer apply. Run `make readme` so the
    index below picks it up, and mention lessons you applied or added in the PR description.
+
+### The fast loop
+
+- `make setup` once per session (checks go, ffmpeg, cmake, golangci-lint; builds the tools and SDHLT) and
+  `make sync` to rebase on `origin/main`. A stale local `main` is a trap: branch from `origin/main`.
+- `make quick MAP=<map>`: gofmt, vet, unit tests, a draft build (fast VIS and lighting, the same limits as the real
+  one) and every check, in about a minute. The full build is mostly lighting (about 3 minutes) and only changes how
+  it looks.
+- `make lint-changed` lints only what differs from `origin/main`. `make lint` is the full run CI does.
+- `make baseline MAP=<map>` before editing, `make compare MAP=<map>` after `make views`: one before/after image.
+- `make video-check MAP=<map>`: the walkthrough is 30.0 s, two streams, Discord size, not dark.
+- `make test` also runs `mapcheck assets`: no Go format leaks in entity values, lights are numbers, the map's own
+  models exist; a texture registered twice fails the build with its name.
+- JustinCon features are one file each (`go run ./tools/cmd/ci new feature justincon_2026 <name>`; recipe in
+  `docs/cookbook/new-feature.md`).
 
 Never delete or weaken a check to get green: fix the map. A check that's wrong gets fixed in its own PR, with
 the reason.
@@ -111,8 +129,9 @@ Each line below is a rule that cost real time once; the link has what happened a
 before you start: it's short. Open a lesson's details when its rule touches your task. The list is generated
 from `docs/lessons/` (`make readme`); CI fails if it's out of date.
 
-PRs and releases compile what players get, full VIS and full lighting: `make build` runs both, and
-`LIGHT=quick VIS=fast` is the draft mode for iterating locally. When a check fails, read its own message first:
+Releases (main) compile what players get, full VIS and full lighting: `make build` runs both. PR CI only checks that the
+map compiles and passes its checks, so it builds a draft (`LIGHT=quick VIS=fast`, same engine limits) and posts no screenshots; screenshots and videos are
+made on main. `LIGHT=quick VIS=fast` is also the draft mode for iterating locally. When a check fails, read its own message first:
 CI's checks name what's wrong, and they've been right every time so far.
 
 <!-- lessons:start -->
@@ -127,6 +146,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Delete build/<map>/video/chunk_*.mp4 before re-rendering a changed video; render resumes from finished chunks (battleaxecombatleague; [details](docs/lessons/2026-11-28-video-render-resumes-chunks.md))
 - Run `make readme` after adding, renaming or removing a view or a map, or CI's plan job fails ([details](docs/lessons/2026-11-29-make-readme-after-views.md))
 - Renaming a map renames every asset with the map's name in it; replace whole words and grep for leftovers (justincon_2026; [details](docs/lessons/2026-11-29-renaming-a-map.md))
+- Iterate with make quick (about a minute); run the full build once, before pushing ([details](docs/lessons/2026-12-05-iterate-with-make-quick.md))
 - The walkthrough video is a 30-second, Discord-size reel of the coolest moments, cut from a full film ([details](docs/lessons/2026-12-05-walkthrough-is-a-discord-reel.md))
 
 **Geometry**

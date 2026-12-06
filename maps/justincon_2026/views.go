@@ -7,7 +7,7 @@ func views() []mapkit.View {
 	v := func(name string, ex, ey, ez, tx, ty, tz float64) mapkit.View {
 		return mapkit.View{Name: name, Eye: mapkit.V3{ex, ey, ez}, Target: mapkit.V3{tx, ty, tz}}
 	}
-	return []mapkit.View{
+	return append([]mapkit.View{
 		v("street", -1700, -40, 70, 0, 300, 80), v("bluehouse", 384, 560, 60, 384, 1000, 90),
 		v("twoStory", -150, 560, 130, -384, 1056, 170), v("bedroom", -234, 936, 200, -584, 906, 160),
 		v("stairsUp", -324, 1116, 50, -584, 1180, 100), v("eliteComics", -2348, -200, 90, -2348, 260, 120), v("comicsInside", -2240, 240, 76, -2480, 345, 55),
@@ -15,10 +15,9 @@ func views() []mapkit.View {
 		v("tacoInside", -2290, -425, 72, -2460, -570, 60),
 		v("jumpPlane", 700, -1380, 700, 0, -480, 870), v("planeCabin", 280, -450, 880, -200, -520, 850),
 		v("planeDoor", -80, -450, 875, -80, -880, 500), v("jumpSign", -16, -460, 898, -16, -536, 898),
-		v("propeller", 330, -800, 935, 163, -710, 905), v("boardingPad", 0, 140, 70, 0, 370, 60), v("snowmen", -120, -200, 90, -300, -350, 70),
-		v("shopStreet", -2030, -70, 120, -2500, 150, 70), v("stopSign", -1330, -90, 110, -1215, -142, 104), v("trashCans", -2200, 70, 90, -2348, 166, 20),
+		v("propeller", 330, -800, 935, 163, -710, 905), v("boardingPad", 0, 140, 70, 0, 370, 60),
 		v("flakGun", -690, 90, 95, -800, 0, 55), v("sledHill", -2440, 70, 130, -2900, -70, 140),
-		v("zipLine", 150, 200, 110, 384, 846, 200), v("xmasLights", 200, 560, 100, 384, 805, 125),
+		v("zipLine", 150, 200, 110, 384, 846, 200),
 		v("tvRoom", -1302, 946, 60, -1117, 946, 56),
 		v("jukebox", -2420, -440, 70, -2533, -476, 40), v("backRoom", -1862, 290, 62, -1760, 330, 60),
 		v("arcade", 664, 240, -404, 814, 241, -404), v("secretLevel", 1380, 1080, 1036, 1650, 1260, 1010),
@@ -43,5 +42,5 @@ func views() []mapkit.View {
 		v("parkedCar", -330, 560, 64, -480, 650, 40), v("houseCorner", -720, 690, 64, -600, 860, 120),
 		// the whole street from the east end: about 4900 units, past the game's default 4096 draw distance
 		v("longStreet", 1800, 0, 300, -3000, 0, 100),
-	}
+	}, featureViews()...)
 }
