@@ -249,6 +249,15 @@ func (k houseKit) b(x0, y0, z0, x1, y1, z1 float64, tex string, f faces, dest ..
 	*d = append(*d, k.g.box(ax, ay, z0, bx, by, z1, tex, s))
 }
 
+// fitTop adds a thin house-local slab of metal whose top shows tex stretched exactly over it, into decor.
+func (k houseKit) fitTop(x0, y0, z0, x1, y1, z1 float64, tex string) {
+	ax, ay := layout.L2W(k.h, x0, y0)
+	bx, by := layout.L2W(k.h, x1, y1)
+	wx0, wx1, wy0, wy1 := min(ax, bx), max(ax, bx), min(ay, by), max(ay, by)
+	k.g.decor = append(k.g.decor, k.g.box(wx0, wy0, z0, wx1, wy1, z1, texMetal,
+		mapkit.Sides{Top: k.g.Fit(tex, wx0, wx1, wy0, wy1)}))
+}
+
 // s adds a house-local sign facing the house-local direction facing.
 // box is a house-local box as a brush (for the glass list and other entity brushes).
 func (k houseKit) box(x0, y0, z0, x1, y1, z1 float64, tex string) string {

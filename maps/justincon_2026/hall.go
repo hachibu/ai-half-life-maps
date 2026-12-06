@@ -348,9 +348,9 @@ func (g *gen) pod(pi int, px, py float64) {
 func (g *gen) restoreThePower() {
 	// breaker switches (3): north garage, south loop tunnel, far west end of the street
 	breakers := []string{
-		g.box(gx1-32, 560, 40, gx1-16, 600, 90, texMetal, mapkit.Sides{W: mapkit.T(texBreaker)}),
-		g.box(-20, -640, -150, 20, -630, -110, texMetal, mapkit.Sides{N: mapkit.T(texBreaker)}),
-		g.box(-2956, 184, 50, -2944, 216, 90, texMetal, mapkit.Sides{E: mapkit.T(texBreaker)}),
+		g.box(gx1-32, 560, 40, gx1-16, 600, 90, texMetal, mapkit.Sides{W: g.FitBox(texBreaker, "w", gx1-32, 560, gx1-16, 600, 40, 90)}),
+		g.box(-20, -640, -150, 20, -630, -110, texMetal, mapkit.Sides{N: g.FitBox(texBreaker, "n", -20, -640, 20, -630, -150, -110)}),
+		g.box(-2956, 184, 50, -2944, 216, 90, texMetal, mapkit.Sides{E: g.FitBox(texBreaker, "e", -2956, 184, -2944, 216, 50, 90)}),
 	}
 	g.w = append(g.w, g.box(-2964, 196, 0, -2956, 204, 200, texMetal)) // utility pole for breaker 3
 	for _, b := range breakers {
@@ -414,8 +414,8 @@ func (g *gen) restoreThePower() {
 		g.bent("func_rotating", blades, "speed", speed, "spawnflags", 1|64, "fanfriction", 20)
 	}
 	// chargers: health in the BattleAxe tunnel, armour in the Crescent tunnel
-	g.bent("func_healthcharger", []string{g.box(-1088, -420, -150, -1084, -372, -100, texMetal, mapkit.Sides{E: mapkit.T(texChargerH)})})
-	g.bent("func_recharge", []string{g.box(1084, -420, -150, 1088, -372, -100, texMetal, mapkit.Sides{W: mapkit.T(texChargerA)})})
+	g.bent("func_healthcharger", []string{g.box(-1088, -420, -150, -1084, -372, -100, texMetal, mapkit.Sides{E: g.FitBox(texChargerH, "e", -1088, -420, -1084, -372, -150, -100)})})
+	g.bent("func_recharge", []string{g.box(1084, -420, -150, 1088, -372, -100, texMetal, mapkit.Sides{W: g.FitBox(texChargerA, "w", 1084, -420, 1088, -372, -150, -100)})})
 }
 
 // serverRoom is the room behind a sliding door in the hall's south wall that opens when the power is back.
