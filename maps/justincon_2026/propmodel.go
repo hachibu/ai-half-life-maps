@@ -52,6 +52,12 @@ func newProp(facing string) *smMesh {
 
 // prism is an upright n-sided prism (capped) centred at (0, cy) from z0 to z1, round at the radius r.
 func (m *smMesh) prism(cy, r, z0, z1 float64, n, base int) {
+	m.prismCaps(cy, r, z0, z1, n, base, true, true)
+}
+
+// prismCaps is prism with the bottom and top caps optional. A cap that lies in the plane of a neighbour's cap (one
+// prism stacked on another) is left out: the models are double-sided, so two coplanar caps z-fight.
+func (m *smMesh) prismCaps(cy, r, z0, z1 float64, n, base int, bottom, topCap bool) {
 	p := func(j int, z float64) mapkit.V3 {
 		th := 2 * math.Pi * float64(j) / float64(n)
 		return mapkit.V3{r * math.Cos(th), cy + r*math.Sin(th), z}
@@ -64,14 +70,22 @@ func (m *smMesh) prism(cy, r, z0, z1 float64, n, base int) {
 		nm = nm.Unit()
 		m.tri(a, b, c, nm, base)
 		m.tri(a, c, d, nm, base)
-		m.tri(d, c, top, mapkit.V3{0, 0, 1}, base)
-		m.tri(b, a, bot, mapkit.V3{0, 0, -1}, base)
+		if topCap {
+			m.tri(d, c, top, mapkit.V3{0, 0, 1}, base)
+		}
+		if bottom {
+			m.tri(b, a, bot, mapkit.V3{0, 0, -1}, base)
+		}
 	}
 }
 
 // slab is a flat box: x and z extents, y from y0 to y1.
 func (m *smMesh) slab(x0, x1, y0, y1, z0, z1 float64, base int) {
-	for _, y := range []float64{y0, y1} {
+	ys := []float64{y0, y1}
+	if y0 == y1 {
+		ys = ys[:1] // one face, not two on top of each other
+	}
+	for _, y := range ys {
 		a, b, c, d := mapkit.V3{x0, y, z0}, mapkit.V3{x1, y, z0}, mapkit.V3{x1, y, z1}, mapkit.V3{x0, y, z1}
 		m.tri(a, b, c, mapkit.V3{0, -1, 0}, base)
 		m.tri(a, c, d, mapkit.V3{0, -1, 0}, base)
@@ -88,33 +102,33 @@ func propModel(name string, facing string, build func(m *smMesh)) *mapkit.Studio
 
 // trashCan is a ribbed galvanised can with a domed lid.
 func buildTrashCan(m *smMesh) {
-	m.prism(0, 10, 0, 32, 12, prGalv)
-	m.prism(0, 10.8, 7, 10, 12, prGalv) // ribs
+	m.prismCaps(0, 10, 0, 32, 12, prGalv, true, false) // (its top is inside the lid)
+	m.prism(0, 10.8, 7, 10, 12, prGalv)                // ribs
 	m.prism(0, 10.8, 21, 24, 12, prGalv)
-	m.prism(0, 11.5, 31, 36, 12, prIron) // the lid
-	m.prism(0, 9, 36, 38, 12, prIron)
-	m.prism(0, 2.5, 38, 42, 8, prGalv) // its knob
+	m.prism(0, 11.5, 31, 36, 12, prIron)                // the lid
+	m.prismCaps(0, 9, 36, 38, 12, prIron, false, true)  // (its foot sits on the lid)
+	m.prismCaps(0, 2.5, 38, 42, 8, prGalv, false, true) // its knob
 }
 
 // buildLamp is a street lamp with its arm over the street (towards -y): a cast base, the pole, a curved arm and a
 // glowing lantern.
 func buildLamp(m *smMesh) {
 	m.prism(0, 7, 0, 16, 8, prIron)
-	m.prism(0, 5, 16, 24, 8, prIron)
-	m.prism(0, 2.6, 24, 188, 8, prIron)
+	m.prismCaps(0, 5, 16, 24, 8, prIron, false, true)
+	m.prismCaps(0, 2.6, 24, 188, 8, prIron, false, true)
 	m.piece()
 	m.stick(mapkit.V3{0, 0, 184}, mapkit.V3{0, -10, 200}, 4)
 	m.stick(mapkit.V3{0, -10, 200}, mapkit.V3{0, -26, 204}, 4)
 	m.stick(mapkit.V3{0, -26, 204}, mapkit.V3{0, -40, 200}, 3.5)
-	m.prism(-44, 11, 196, 199, 8, prIron) // the lantern's cap
-	m.prism(-44, 8, 186, 196, 8, prGlow)  // the glass
-	m.prism(-44, 5, 183, 186, 8, prIron)
+	m.prism(-44, 11, 196, 199, 8, prIron)                 // the lantern's cap
+	m.prismCaps(-44, 8, 186, 196, 8, prGlow, true, false) // the glass (the cap's underside closes it)
+	m.prismCaps(-44, 5, 183, 186, 8, prIron, true, false)
 }
 
 // buildStop is a stop sign on a pole, facing -y: a white octagon with a red one in front and STOP in seven-segment
 // strokes.
 func buildStop(m *smMesh) {
-	m.prism(0, 1.8, 0, 96, 8, prGalv)
+	m.prism(0, 1.8, 0, 89.3, 8, prGalv) // ends at the sign's lower edge, so it never pokes through the sign
 	m.piece()
 	const zc = 104.0
 	oct := func(y, r float64, base int) {
