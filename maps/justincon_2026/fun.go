@@ -267,7 +267,7 @@ func (g *gen) arcade() {
 	g.point("game_text", arcX0-20, (arcY0+arcY1)/2, hf+90, "targetname", "arcade_msg", "message", "SECRET LEVEL!",
 		"x", -1, "y", 0.4, "effect", 0, "color", "120 255 160", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 2, "channel", 4)
 	g.bent("trigger_teleport", []string{g.box(arcX0-44, arcY0-4, hf, arcX0, arcY1+4, hf+72, "AAATRIGGER")}, "target", "secret_in", "master", "arcade_ms")
-	g.point("info_teleport_destination", slX-slR+60, slY, slZ0+37, "targetname", "secret_in", "angles", "0 0 0")
+	g.point("info_teleport_destination", slX-slR+60, slY, slZ0, "targetname", "secret_in", "angles", "0 0 0")
 	g.point("info_teleport_destination", arcX0-120, (arcY0+arcY1)/2, hf+37, "targetname", "secret_out", "angles", "0 0 0")
 }
 
