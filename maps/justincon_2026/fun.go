@@ -91,6 +91,7 @@ func (g *gen) sledHill() {
 	)
 	g.decor = append(g.decor, g.box(foot, y0, 1, kick0, y1, 2, texIce)) // the icy run-out
 	g.bent("func_friction", []string{g.box(foot, y0, 0, kick1, y1, 40, "AAATRIGGER")}, "modifier", 5)
+	g.bent("func_friction", []string{g.box(kick1, y0-64, 0, kick1+500, y1+64, 40, "AAATRIGGER")}, "modifier", 100) // where the kicker lands you
 	g.bent("func_ladder", []string{g.box(tx0-10, (y0+y1)/2-20, 0, tx0, (y0+y1)/2+20, top+8, "AAATRIGGER")})
 }
 
@@ -132,6 +133,10 @@ func (g *gen) icyCorners() {
 			y0, y1 := min(sy*park[3], sy*road[3]), max(sy*park[3], sy*road[3])
 			g.decor = append(g.decor, g.box(x0, y0, 1, x1, y1, 1.5, texIce))
 			g.bent("func_friction", []string{g.box(x0, y0, 0, x1, y1, 40, "AAATRIGGER")}, "modifier", 15)
+			// players leave a corner along the road, over its two edges that face the park: put normal friction there
+			ix, iy := sx*park[2], sy*park[3]
+			g.bent("func_friction", []string{g.box(min(ix, ix-sx*64), y0, max(ix, ix-sx*64), y1, 0, 40, "AAATRIGGER")}, "modifier", 100)
+			g.bent("func_friction", []string{g.box(x0, min(iy, iy-sy*64), x1, max(iy, iy-sy*64), 0, 40, "AAATRIGGER")}, "modifier", 100)
 		}
 	}
 }
@@ -262,7 +267,7 @@ func (g *gen) arcade() {
 	g.point("game_text", arcX0-20, (arcY0+arcY1)/2, hf+90, "targetname", "arcade_msg", "message", "SECRET LEVEL!",
 		"x", -1, "y", 0.4, "effect", 0, "color", "120 255 160", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 2, "channel", 4)
 	g.bent("trigger_teleport", []string{g.box(arcX0-44, arcY0-4, hf, arcX0, arcY1+4, hf+72, "AAATRIGGER")}, "target", "secret_in", "master", "arcade_ms")
-	g.point("info_teleport_destination", slX-slR+60, slY, slZ0+37, "targetname", "secret_in", "angles", "0 0 0")
+	g.point("info_teleport_destination", slX-slR+60, slY, slZ0, "targetname", "secret_in", "angles", "0 0 0")
 	g.point("info_teleport_destination", arcX0-120, (arcY0+arcY1)/2, hf+37, "targetname", "secret_out", "angles", "0 0 0")
 }
 

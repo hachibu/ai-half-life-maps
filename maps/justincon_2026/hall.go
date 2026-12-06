@@ -87,6 +87,10 @@ func (g *gen) outdoors() {
 	g.w = append(g.w, g.box(-384, -192, 0, 384, 192, 2, texIce))
 	// the ice is slippery: a func_friction over it (10% of normal friction)
 	g.bent("func_friction", []string{g.box(-384, -192, 2, 384, 192, 12, "AAATRIGGER")}, "modifier", 10)
+	// players leave the rink over its long sides; normal friction there (the short ends are not covered: leaf budget)
+	for _, y := range [][2]float64{{-256, -192}, {192, 256}} {
+		g.bent("func_friction", []string{g.box(-384, y[0], 0, 384, y[1], 40, "AAATRIGGER")}, "modifier", 100)
+	}
 	for _, b := range [][4]float64{
 		{-392, -200, -32, -192},
 		{32, -200, 392, -192},
@@ -420,7 +424,16 @@ func (g *gen) serverRoom() {
 		S: g.FitBox(texServerdoor, "s", sdoorX0, hallY0, sdoorX1, hallY0+7, hf, -352),
 	}
 	g.bent("func_door", []string{g.box(sdoorX0, hallY0+1, hf, sdoorX1, hallY0+7, -352, texMetal, door)},
-		"targetname", "server_door", "angles", "0 -1 0", "speed", 110, "lip", 8, "wait", 14, "movesnd", 1, "stopsnd", 1)
+		"targetname", "server_door", "angles", "0 -1 0", "speed", 110, "lip", 8, "wait", -1, "movesnd", 1, "stopsnd", 1)
+	// the way out: a button on the inside wall beside the door, so nobody is stuck in here once it has closed
+	g.bent("func_button", []string{g.box(-490, hallY0-6, -420, -450, hallY0, -380, texMetal,
+		mapkit.Sides{S: g.FitBox(texBreaker, "s", -490, hallY0-6, -450, hallY0, -420, -380)})},
+		"target", "server_door", "wait", 3, "spawnflags", 1, "sounds", 21)
+	g.bent("trigger_multiple", []string{g.box(-520, hallY0-60, -440, -440, hallY0-8, -368, "AAATRIGGER")}, "target", "exit_hint", "wait", 8)
+	g.point("game_text", -480, hallY0-30, -400, "targetname", "exit_hint", "message",
+		"Press the button beside the door to open it from inside.",
+		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 4,
+		"channel", 3)
 	g.decor = append(g.decor, g.sign(texMarquee0, sdoorX0-20, hallY0+8, -344, sdoorX1+20, hallY0+10, -324, "n"))
 	for _, r := range []struct {
 		x0   float64
