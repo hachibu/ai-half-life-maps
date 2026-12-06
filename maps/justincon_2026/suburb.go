@@ -26,7 +26,7 @@ const (
 
 // Bands of the model texture (8 shades each, dark to bright). Not fullbright: the lightgrid lights them.
 const (
-	sbWhite, sbCream, sbGlass, sbBlack, sbWood, sbRed, sbBlue, sbGrey, sbOrange = 8, 16, 24, 32, 40, 48, 56, 64, 72
+	sbWhite, sbCream, sbGlass, sbBlack, sbWood, sbRed, sbBlue, sbGrey, sbOrange, sbTank, sbStripe = 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88
 )
 
 func suburbTexture() mapkit.MDLTexture {
@@ -48,6 +48,8 @@ func suburbTexture() mapkit.MDLTexture {
 	band(sbBlue, [3]float64{14, 38, 105}, [3]float64{50, 95, 190})
 	band(sbGrey, [3]float64{70, 74, 80}, [3]float64{190, 194, 200})
 	band(sbOrange, [3]float64{150, 50, 5}, [3]float64{255, 130, 30})
+	band(sbTank, [3]float64{140, 168, 196}, [3]float64{228, 240, 250})
+	band(sbStripe, [3]float64{20, 55, 130}, [3]float64{60, 105, 190})
 	for y := range 16 {
 		for x := range 128 {
 			t.Pix[y*128+x] = byte(x)
@@ -90,7 +92,15 @@ func frontFacing(h layout.House) string {
 
 // ---------------------------------------------------------------- meshes (model space: -y is out of the wall)
 
+// room starts a new bodypart before the current one fills up (a bodypart holds at most 2048 vertices).
+func (m *smMesh) room() {
+	if len(m.cur) > 560 {
+		m.piece()
+	}
+}
+
 func (m *smMesh) quad(a, b, c, d, n mapkit.V3, base int) {
+	m.room()
 	m.tri(a, b, c, n, base)
 	m.tri(a, c, d, n, base)
 }
