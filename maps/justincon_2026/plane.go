@@ -98,8 +98,10 @@ func (g *gen) boarding() {
 	g.point("multisource", boardX, boardY, 48, "targetname", "board")
 	g.bent("trigger_teleport", []string{g.box(boardX-r+4, boardY-r+4, 2, boardX+r-4, boardY+r-4, 72, "AAATRIGGER")},
 		"target", "board_dest", "master", "board")
+	// the game stands a teleported player on the destination plus 36 (the hull's half height), so the destination sits
+	// 2 above the cabin floor and the player's head clears the ceiling 104 up
 	a := -math.Pi/2 + 2*math.Pi*boardK/24
-	g.point("info_teleport_destination", trackA*math.Cos(a), trackB*math.Sin(a), plZ0+40, "targetname", "board_dest", "angles", "0 180 0")
+	g.point("info_teleport_destination", trackA*math.Cos(a), trackB*math.Sin(a), plZ0+2, "targetname", "board_dest", "angles", "0 180 0")
 	g.light(boardX, boardY, 60, [3]int{120, 255, 140}, 70)
 }
 
