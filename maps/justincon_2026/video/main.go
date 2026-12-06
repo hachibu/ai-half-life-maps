@@ -262,8 +262,8 @@ func along(s float64) mapkit.V3 {
 // planeAt is the plane's origin and yaw at time t.
 func planeAt(t float64) (mapkit.V3, float64) {
 	s := planeSpeed * max(0, t-planeGo)
-	d := along(s + 120).Sub(along(s - 120)) // between the wheels (along wraps round the loop)
-	return along(s), math.Atan2(d[1], d[0])
+	d := along(s + 120).Sub(along(s - 120))           // between the wheels (along wraps round the loop)
+	return along(s), math.Atan2(d[1], d[0]) + math.Pi // the engine turns a tracktrain's model half a turn (plane.go: turnBrush)
 }
 
 func catmull(p0, p1, p2, p3 mapkit.V3, u float64) mapkit.V3 {

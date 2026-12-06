@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"strconv"
 
 	"halflifemaps/maps/justincon_2026/layout"
 
@@ -46,7 +47,7 @@ func (g *gen) jumpPlane() {
 	g.w, g.decor, g.glass = g.w[:w0], g.decor[:d0], g.glass[:gl0] // the portholes stay open: no glass on a train
 	parts = append(parts, g.box(-8, -8, planeAlt-8, 8, 8, planeAlt+8, "ORIGIN"))
 	for i, b := range parts {
-		parts[i] = shiftBrush(b, 0, planeY)
+		parts[i] = turnBrush(b, planeY)
 	}
 	g.bent("func_tracktrain", parts, "targetname", "plane", "target", "plane_p0", "speed", planeSpeed+40,
 		"startspeed", planeSpeed, "wheels", 240, "height", 0, "spawnflags", 3, "volume", 0, "bank", 0)
@@ -112,7 +113,7 @@ func (g *gen) planeCargo() {
 	for _, x := range []float64{-250, -170, 0, 65, 125, 185, 245} {
 		g.ammo(x, y, plZ0+8)
 	}
-	g.light(-80, y, plZ1-14, [3]int{255, 90, 70}, 120) // red jump light
+	g.light(80, y, plZ1-14, [3]int{255, 90, 70}, 120) // red jump light (by the doors, which the turn puts at x 40..120)
 	g.light(150, y, plZ1-14, [3]int{220, 225, 235}, 110)
 	g.light(-220, y, plZ1-14, [3]int{220, 225, 235}, 90)
 	g.light(85, y-600, plZ1+10, [3]int{255, 40, 40}, 60) // wingtips
@@ -128,16 +129,29 @@ func (g *gen) skyDrops() {
 	}
 }
 
-// shiftBrush moves a brush's planes by (dx, dy) (its texture offsets are left as they are).
-func shiftBrush(b string, dx, dy float64) string {
-	return brushPoint.ReplaceAllStringFunc(b, func(m string) string {
+// turnBrush turns a brush half a turn about the vertical axis through the origin (x and y change sign, in its
+// planes and in its texture axes) and then moves it dy along y, like shiftBrush; texture offsets are corrected so
+// the textures fitted for the old pose (Fit above) keep their fit. GoldSrc's func_tracktrain points
+// its model WEST along the track (the engine adds 180 degrees to the train's yaw), so the plane, drawn nose to +x,
+// would fly tail first; jumpPlane turns it to put the nose at -x, which the engine then sends forward.
+func turnBrush(b string, dy float64) string {
+	b = brushPoint.ReplaceAllStringFunc(b, func(m string) string {
 		var x, y, z float64
 		if _, err := fmt.Sscanf(m, "( %f %f %f )", &x, &y, &z); err != nil {
 			return m
 		}
-		return fmt.Sprintf("( %f %f %f )", x+dx, y+dy, z)
+		return fmt.Sprintf("( %f %f %f )", -x, -y+dy, z)
+	})
+	return texAxis.ReplaceAllStringFunc(b, func(m string) string {
+		var x, y, z, o float64
+		if _, err := fmt.Sscanf(m, "[ %f %f %f %f ]", &x, &y, &z, &o); err != nil {
+			return m
+		}
+		return fmt.Sprintf("[ %f %f %f %s ]", -x, -y, z, strconv.FormatFloat(o+2*y*dy, 'f', -1, 64))
 	})
 }
+
+var texAxis = regexp.MustCompile(`\[ -?[0-9.]+ -?[0-9.]+ -?[0-9.]+ -?[0-9.]+ \]`)
 
 var brushPoint = regexp.MustCompile(`\( -?[0-9.]+ -?[0-9.]+ -?[0-9.]+ \)`)
 
