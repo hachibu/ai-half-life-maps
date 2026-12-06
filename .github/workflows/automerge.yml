@@ -10,11 +10,14 @@ name: automerge
 # is behind its base, this workflow brings it up to date and re-runs map-check on the new commit (a push made with the
 # Actions token starts no workflows, so it dispatches map-check itself); the run that finishes then merges it. PRs
 # therefore merge one at a time, each tested on top of the one before. A conflict is left for a human.
+# While main is red (the latest finished release run failed) nothing is merged, because a merge on top of a broken
+# main only piles on: the PR gets the `waiting-main` label, and when a release run succeeds again the `resume` job
+# re-runs map-check on every PR with that label, so they carry on by themselves. A human fixes main.
 # (A merge made with the Actions token doesn't trigger push workflows, so the release is dispatched here.)
 # Runs main's copy of this file (workflow_run), never code from the pull request.
 on:
   workflow_run:
-    workflows: [map-check]
+    workflows: [map-check, release]
     types: [completed]
 
 permissions:
@@ -25,8 +28,14 @@ permissions:
 jobs:
   merge:
     if: >-
+      github.event.workflow_run.name == 'map-check' &&
       github.event.workflow_run.conclusion == 'success' &&
       (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch')
+    # One run per branch at a time: two finished map-check runs of the same PR (its own and a dispatched one) must not
+    # both update or merge it. Runs for different PRs still go in parallel; the merge API and behind() settle those.
+    concurrency:
+      group: automerge-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -53,6 +62,14 @@ jobs:
             grep -E '^(\.github/|tools/|Makefile$|AGENTS\.md$|CLAUDE\.md$)' files.txt
             exit 0
           fi
+          # Pause while main is red. The resume job below picks these PRs up again after a release succeeds.
+          LAST=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0].conclusion // "none"')
+          case "$LAST" in
+            failure | timed_out)
+              echo "main is red (the last finished release run: $LAST): #$N waits until a release succeeds"
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$N/labels" -f 'labels[]=waiting-main' > /dev/null || true
+              exit 0 ;;
+          esac
 
           behind() { [ "$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA" --jq .behind_by)" -gt 0 ]; }
           update_and_retest() {
@@ -89,3 +106,25 @@ jobs:
           done
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" || true
           gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" -f ref=main
+
+  # A release run that succeeds means main is healthy again: let the PRs that waited for it try again.
+  resume:
+    if: >-
+      github.event.workflow_run.name == 'release' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Re-run map-check on the PRs that waited for main
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" > open.json
+          jq -r --arg repo "$GITHUB_REPOSITORY" \
+            '.[] | select(.head.repo.full_name == $repo and ([.labels[].name] | index("waiting-main"))) | "\(.number) \(.head.ref)"' open.json |
+          while read -r N REF; do
+            echo "main is green again: re-running map-check on #$N ($REF)"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$N/labels/waiting-main" > /dev/null || true
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/map-check.yml/dispatches" -f ref="$REF" || true
+          done
