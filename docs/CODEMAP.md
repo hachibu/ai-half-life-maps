@@ -62,6 +62,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `snow.go` | Snowfall: 3-D flakes in studio models shown by env_sprites (see mapkit.Snowfall). |
 | `snowmodel.go` | The snowman model's texture is 64 x 16 texels in bands: packed snow (32 shades, dark to bright), then coal, scarf, carrot and stick (8 shades each). |
 | `storetex.go` | shade multiplies a colour (k < 1 darkens). |
+| `suburb.go` | Brick textures of the house fronts. |
 | `tacotower.go` | The building's walls (outer faces), the tower and the lane. |
 | `textures.go` | drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across the tile, so it repeats without se... |
 | `upstairs.go` | backWindow is the x span of the ground floor's back window: two-story houses move it off the stairs. |
