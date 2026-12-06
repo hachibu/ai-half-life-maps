@@ -27,8 +27,10 @@ or gates to satisfy, only the checks in CI.
    then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change. PR CI posts no screenshots (main renders them after merge), so
    put your own `make compare` image in the PR.
 6. **CI merges agent PRs.** `map-check` compiles a draft of each changed map and runs every check; when it passes on a `claude/...` PR,
-   `automerge.yml` squash-merges it and starts the release. A human stops that with the `hold` label (or by
-   making the PR a draft) and merges their own PRs themselves. If a check fails, fix it and push.
+   `automerge.yml` squash-merges it and starts the release. It also merges PRs opened by a collaborator or member
+   (their own agents' PRs, any branch of this repo). It never merges a PR that touches shared infrastructure
+   (`.github/`, `tools/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`): the owner reviews and merges those. A human stops
+   the merge with the `hold` label (or by making the PR a draft) and merges the owner's own PRs themselves. If a check fails, fix it and push.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
    human corrected you, or when something took much longer than it should have. Update or replace an existing
    lesson rather than adding a near-duplicate, and delete lessons that no longer apply. Run `make readme` so the
