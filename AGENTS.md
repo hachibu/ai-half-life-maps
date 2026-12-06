@@ -24,9 +24,9 @@ or gates to satisfy, only the checks in CI.
    To make browsers show new README screenshots after a release, run `make readme V=<commit>` with the
    `previews` commit that stored them (`git log -1 --format=%h origin/previews -- main`) and open a PR.
 5. **Fill every section of the PR template.** Iterate with `make quick MAP=<map>` (about a minute; see below),
-   then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change: CI's visual gate fails a map change
-   that no screenshot shows.
-6. **CI merges agent PRs.** `map-check` builds and checks everything; when it passes on a `claude/...` PR,
+   then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change. PR CI posts no screenshots (main renders them after merge), so
+   put your own `make compare` image in the PR.
+6. **CI merges agent PRs.** `map-check` compiles a draft of each changed map and runs every check; when it passes on a `claude/...` PR,
    `automerge.yml` squash-merges it and starts the release. A human stops that with the `hold` label (or by
    making the PR a draft) and merges their own PRs themselves. If a check fails, fix it and push.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
@@ -129,8 +129,9 @@ Each line below is a rule that cost real time once; the link has what happened a
 before you start: it's short. Open a lesson's details when its rule touches your task. The list is generated
 from `docs/lessons/` (`make readme`); CI fails if it's out of date.
 
-Releases (main) compile what players get, full VIS and full lighting: `make build` runs both. PR CI uses fast VIS
-(`VIS=fast`, full lighting) to save time, and says so in its screenshot comment. `LIGHT=quick VIS=fast` is the draft mode for iterating locally. When a check fails, read its own message first:
+Releases (main) compile what players get, full VIS and full lighting: `make build` runs both. PR CI only checks that the
+map compiles and passes its checks, so it builds a draft (`LIGHT=quick VIS=fast`, same engine limits) and posts no screenshots; screenshots and videos are
+made on main. `LIGHT=quick VIS=fast` is also the draft mode for iterating locally. When a check fails, read its own message first:
 CI's checks name what's wrong, and they've been right every time so far.
 
 <!-- lessons:start -->

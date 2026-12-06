@@ -11,7 +11,7 @@ builder.
      entity, `g.bent(class, brushes, key, value...)` a brush entity, `g.light(x, y, z, rgb, intensity)` a light.
    - `textures`: add by name; names must be unique in the whole WAD (the build fails with the name if not).
    - `models`: write studio models and sprites under `valve/models/<map>/`.
-   - `views`: one shot aimed at each visible thing. CI's visual gate fails a change no screenshot shows.
+   - `views`: one shot aimed at each visible thing. PR CI posts no screenshots, so put a `make compare` image in the PR.
 3. Keep names unique: prefix targetnames and textures with the feature's name.
 4. `make quick MAP=justincon_2026`, then look at the view (`build/justincon_2026/previews/<name>.png`).
 5. Add a lesson if something surprised you (`docs/lessons/README.md`), then `make readme`.

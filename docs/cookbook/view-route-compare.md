@@ -8,4 +8,4 @@
 - **Look at it:** `make views MAP=x` writes `build/x/previews/<view>.png`.
 - **Before and after:** run `make baseline MAP=x` before you edit (it copies the current previews), edit,
   `make views MAP=x`, then `make compare MAP=x` writes `build/compare_x.png`: before on the left, after on the
-  right, for the 6 most changed views (or `VIEWS="a b"`). Send that image with your PR. CI also posts its own.
+  right, for the 6 most changed views (or `VIEWS="a b"`). Put that image in your PR: CI posts no screenshots on PRs (main renders them after merge).
