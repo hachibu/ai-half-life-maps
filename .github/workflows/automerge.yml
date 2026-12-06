@@ -8,7 +8,7 @@ name: automerge
 # a draft.
 # main requires branches to be up to date, so two PRs that each pass alone can't land together unchecked. When a PR
 # is behind its base, this workflow brings it up to date and re-runs map-check on the new commit (a push made with the
-# Actions token starts no workflows, so it dispatches map-check itself); the run that finishes then merges it. PRs
+# Actions token starts no workflows, so it dispatches map-check itself and waits for it), then merges it. PRs
 # therefore merge one at a time, each tested on top of the one before. A conflict is left for a human.
 # While main is red (the latest finished release run failed) nothing is merged, because a merge on top of a broken
 # main only piles on: the PR gets the `waiting-main` label, and when a release run succeeds again the `resume` job
@@ -23,6 +23,7 @@ on:
 permissions:
   contents: write                 # merge, update the branch, delete the merged branch
   pull-requests: write
+  issues: write                   # close the issues a merged PR names, add the waiting-main label
   actions: write                  # dispatch map-check and the release
 
 jobs:
@@ -37,9 +38,10 @@ jobs:
       group: automerge-${{ github.event.workflow_run.head_branch }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 30             # a run may wait for map-check (about 3 minutes, up to three times)
     env:
       GH_TOKEN: ${{ github.token }}
+      UPDATE_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}   # optional; see update_and_retest
       SHA: ${{ github.event.workflow_run.head_sha }}
       BRANCH: ${{ github.event.workflow_run.head_branch }}
     steps:
@@ -72,12 +74,16 @@ jobs:
           esac
 
           behind() { [ "$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA" --jq .behind_by)" -gt 0 ]; }
+          # Bring the branch up to date and test it again. With the AUTOMERGE_TOKEN secret (a personal access token) the
+          # commit is the owner's, so the push starts the normal map-check run, whose completion runs this workflow
+          # again: nothing more to do here. Without it the commit is the bot's, GitHub holds the pull_request run for a
+          # person's approval, so run map-check by dispatch (not gated), wait for it here and carry on to the merge.
           update_and_retest() {
             echo "#$N is behind $BASE: updating the branch and re-running map-check on the new commit"
-            if ! gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/update-branch" -f expected_head_sha="$SHA" > /dev/null 2> err.txt; then
+            if ! GH_TOKEN="${UPDATE_TOKEN:-$GH_TOKEN}" gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/update-branch" -f expected_head_sha="$SHA" > /dev/null 2> err.txt; then
               echo "could not update #$N (a conflict with $BASE?): a human resolves it"; cat err.txt; exit 0
             fi
-            # The update is asynchronous. Wait for the new head commit, then run map-check on it.
+            # The update is asynchronous. Wait for the new head commit.
             NEW=$SHA
             for _ in $(seq 1 30); do
               NEW=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$N" --jq .head.sha)
@@ -85,23 +91,44 @@ jobs:
               sleep 4
             done
             if [ "$NEW" = "$SHA" ]; then echo "the branch of #$N did not move after the update"; exit 1; fi
+            if [ -n "$UPDATE_TOKEN" ]; then echo "map-check starts by itself on $NEW and its run will merge #$N if it passes"; exit 0; fi
+            START=$(date -u +%Y-%m-%dT%H:%M:%SZ)
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/map-check.yml/dispatches" -f ref="$BRANCH"
-            echo "map-check dispatched on $BRANCH at $NEW; its run will merge #$N if it passes"
+            RUN=
+            for _ in $(seq 1 20); do
+              RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/map-check.yml/runs?event=workflow_dispatch&head_sha=$NEW" --jq "[.workflow_runs[] | select(.created_at >= \"$START\")][0].id // empty")
+              [ -n "$RUN" ] && break
+              sleep 6
+            done
+            if [ -z "$RUN" ]; then echo "map-check did not start on $NEW"; exit 1; fi
+            echo "waiting for map-check run $RUN on $NEW"
+            for _ in $(seq 1 80); do
+              CONCLUSION=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq 'if .status == "completed" then .conclusion else empty end')
+              [ -n "$CONCLUSION" ] && break
+              sleep 15
+            done
+            if [ "$CONCLUSION" != "success" ]; then echo "map-check on $NEW ended as '${CONCLUSION:-still running}': #$N is not merged"; exit 0; fi
+            SHA=$NEW
           }
 
-          if behind; then update_and_retest; exit 0; fi
-          if ! gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/merge" -f merge_method=squash -f sha="$SHA" \
-            -f commit_title="$TITLE (#$N)" > /dev/null 2> err.txt; then
+          # Merge. If main moved on while this ran, update and test again (a few times at most).
+          MERGED=
+          for _ in 1 2 3; do
+            if behind; then update_and_retest; continue; fi
+            if gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/merge" -f merge_method=squash -f sha="$SHA" \
+              -f commit_title="$TITLE (#$N)" > /dev/null 2> err.txt; then MERGED=1; break; fi
             # Another PR may have merged just now. If so this one is behind after all: update it and test again.
-            if behind; then update_and_retest; exit 0; fi
+            if behind; then update_and_retest; continue; fi
             echo "could not merge #$N"; cat err.txt; exit 1
-          fi
+          done
+          if [ -z "$MERGED" ]; then echo "#$N kept falling behind $BASE: left for the next run"; exit 0; fi
           echo "merged #$N"
           # GitHub did not close the issue of a PR merged by this workflow (#160, "Fixes #149"), so close the issues the PR
           # names ("Fixes #N", "Closes #N", "Resolves #N") here. The PR's author is trusted, so its text may name them.
           for ISSUE in $(echo "$PR" | jq -r '.body // ""' | grep -oiE '\b(fix|fixes|fixed|close|closes|closed|resolve|resolves|resolved):? +#[0-9]+' | grep -oE '[0-9]+$' | sort -un); do
-            if [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '.state + (if .pull_request then "-pr" else "" end)')" = "open" ]; then
-              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE" -f state=closed -f state_reason=completed > /dev/null && echo "closed #$ISSUE"
+            STATE=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '.state + (if .pull_request then "-pr" else "" end)') || { echo "could not read #$ISSUE: not closing it"; continue; }
+            if [ "$STATE" = "open" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE" -f state=closed -f state_reason=completed > /dev/null && echo "closed #$ISSUE" || echo "could not close #$ISSUE"
             fi
           done
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" || true
