@@ -97,7 +97,11 @@ func (m *smMesh) ball(c mapkit.V3, r float64) {
 }
 
 // cyl is an upright cylinder (capped) on the snowman's axis from z0 to z1.
-func (m *smMesh) cyl(r, z0, z1 float64, base int) {
+func (m *smMesh) cyl(r, z0, z1 float64, base int) { m.cylCaps(r, z0, z1, base, true) }
+
+// cylCaps is cyl with the bottom cap optional (left out where the cylinder stands on another's top cap, so the two
+// double-sided caps do not z-fight).
+func (m *smMesh) cylCaps(r, z0, z1 float64, base int, bottom bool) {
 	const x, y = 0.0, 0.0
 	const segs = 12
 	p := func(j int, z float64) mapkit.V3 {
@@ -113,7 +117,9 @@ func (m *smMesh) cyl(r, z0, z1 float64, base int) {
 		m.tri(a, b, c, n, base)
 		m.tri(a, c, d, n, base)
 		m.tri(d, c, top, mapkit.V3{0, 0, 1}, base)
-		m.tri(b, a, bot, mapkit.V3{0, 0, -1}, base)
+		if bottom {
+			m.tri(b, a, bot, mapkit.V3{0, 0, -1}, base)
+		}
 	}
 }
 
@@ -158,7 +164,7 @@ func snowmanModel(facing string) *mapkit.StudioModel {
 		m.ball(mapkit.V3{0, 0, b[0]}, b[1])
 	}
 	m.cyl(19, 121, 124, smCoal) // the hat: brim and crown
-	m.cyl(11, 124, 150, smCoal)
+	m.cylCaps(11, 124, 150, smCoal, false)
 	m.cyl(12, 135, 139, smScarf) // its band
 	m.cyl(17.5, 86, 92, smScarf) // the scarf
 	m.cone(mapkit.V3{0, -13, 108}, mapkit.V3{0, -32, 106}, 2.5, smCarrot)

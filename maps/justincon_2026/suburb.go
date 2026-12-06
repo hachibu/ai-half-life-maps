@@ -107,13 +107,23 @@ func (m *smMesh) quad(a, b, c, d, n mapkit.V3, base int) {
 
 // sbox is a box with each face in the band base.
 func (m *smMesh) sbox(x0, x1, y0, y1, z0, z1 float64, base int) {
+	m.sboxCaps(x0, x1, y0, y1, z0, z1, base, true, true)
+}
+
+// sboxCaps is sbox with the top and bottom faces optional (left out where another box's face lies in the same
+// plane: the models are double-sided, so coplanar faces z-fight).
+func (m *smMesh) sboxCaps(x0, x1, y0, y1, z0, z1 float64, base int, topFace, bottomFace bool) {
 	v := func(x, y, z float64) mapkit.V3 { return mapkit.V3{x, y, z} }
 	m.quad(v(x0, y0, z0), v(x1, y0, z0), v(x1, y0, z1), v(x0, y0, z1), mapkit.V3{0, -1, 0}, base)
 	m.quad(v(x1, y1, z0), v(x0, y1, z0), v(x0, y1, z1), v(x1, y1, z1), mapkit.V3{0, 1, 0}, base)
 	m.quad(v(x0, y1, z0), v(x0, y0, z0), v(x0, y0, z1), v(x0, y1, z1), mapkit.V3{-1, 0, 0}, base)
 	m.quad(v(x1, y0, z0), v(x1, y1, z0), v(x1, y1, z1), v(x1, y0, z1), mapkit.V3{1, 0, 0}, base)
-	m.quad(v(x0, y0, z1), v(x1, y0, z1), v(x1, y1, z1), v(x0, y1, z1), mapkit.V3{0, 0, 1}, base)
-	m.quad(v(x0, y1, z0), v(x1, y1, z0), v(x1, y0, z0), v(x0, y0, z0), mapkit.V3{0, 0, -1}, base)
+	if topFace {
+		m.quad(v(x0, y0, z1), v(x1, y0, z1), v(x1, y1, z1), v(x0, y1, z1), mapkit.V3{0, 0, 1}, base)
+	}
+	if bottomFace {
+		m.quad(v(x0, y1, z0), v(x1, y1, z0), v(x1, y0, z0), v(x0, y0, z0), mapkit.V3{0, 0, -1}, base)
+	}
 }
 
 // rod is a square rod from a to b, w thick, in the band base.
@@ -206,12 +216,12 @@ func buildBay(m *smMesh) {
 
 // buildMailbox is a curbside mailbox on a wooden post, its door towards the street (-y), the flag up.
 func buildMailbox(m *smMesh) {
-	m.sbox(-1.6, 1.6, -1.6, 1.6, 0, 36, sbWood)
-	m.sbox(-5.5, 5.5, -10, 10, 36, 38, sbBlack) // the shelf
-	m.sbox(-5, 5, -9, 9, 38, 49, sbBlue)
-	m.sbox(-3.5, 3.5, -9, 9, 49, 51, sbBlue)
+	m.sboxCaps(-1.6, 1.6, -1.6, 1.6, 0, 36, sbWood, false, true) // (the shelf covers its top)
+	m.sbox(-5.5, 5.5, -10, 10, 36, 38, sbBlack)                  // the shelf
+	m.sboxCaps(-5, 5, -9, 9, 38, 49, sbBlue, true, false)
+	m.sboxCaps(-3.5, 3.5, -9, 9, 49, 51, sbBlue, true, false)
 	m.quad(mapkit.V3{-4, -9.4, 39}, mapkit.V3{4, -9.4, 39}, mapkit.V3{4, -9.4, 48}, mapkit.V3{-4, -9.4, 48}, mapkit.V3{0, -1, 0}, sbBlack)
-	m.sbox(5.2, 6.4, 1, 3, 40, 53, sbRed) // the flag
+	m.sboxCaps(5.2, 6.4, 1, 3, 40, 50, sbRed, false, true) // the flag: its arm, then the blade on top
 	m.sbox(5.2, 6.4, 1, 6, 50, 53, sbRed)
 }
 
