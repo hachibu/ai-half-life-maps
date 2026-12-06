@@ -194,8 +194,8 @@ func (g *gen) livingRoom(k houseKit) {
 
 // kitchen: a stove and a sink set into the counter, a dining table with a bench each side.
 func (g *gen) kitchen(k houseKit) {
-	k.b(199, -150, 36, 239, -110, 37, texMetal, faces{sideTop: texStove, "w": texOven}, &k.g.decor)
-	k.b(201, -70, 36, 239, -40, 37, texMetal, faces{sideTop: texSink}, &k.g.decor)
+	k.fitTop(199, -150, 36, 239, -110, 37, texStove) // the burners / basin fit the counter-top exactly
+	k.fitTop(201, -70, 36, 239, -40, 37, texSink)
 	k.b(90, -110, 14, 150, -60, 30, texStep, faces{sideTop: texShoptable}) // dining table
 	k.b(90, -128, 0, 150, -116, 16, texStep, nil)                          // benches
 	k.b(90, -54, 0, 150, -42, 16, texStep, nil)
