@@ -30,7 +30,7 @@ or gates to satisfy, only the checks in CI.
    or a collaborator (any branch name), `automerge.yml` squash-merges it, closes the issues it names ("Fixes #N") and starts the release. It never merges a PR that touches shared infrastructure
    (`.github/`, `tools/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`): the owner reviews and merges those. A human stops
    the merge with the `hold` label (or by making the PR a draft). `main` requires branches to be
-   up to date, so when `main` has moved on, automerge updates the PR branch and re-runs `map-check` on the result before it merges. While `main` is red (the last release run failed) nothing merges: PRs wait with the
+   up to date, so when `main` has moved on the PR waits: automerge never updates a branch, the fixer agent merges `main` into its own PRs (you do the same for yours). While `main` is red (the last release run failed) nothing merges: PRs wait with the
    `waiting-main` label and resume by themselves after a release succeeds, so fix `main` first. If a check fails, fix it and push.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
    human corrected you, or when something took much longer than it should have. Update or replace an existing
@@ -217,6 +217,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 **GitHub**
 
 - From Claude sessions, use GitHub's REST API (no GraphQL); ask the human for deletions and settings ([details](docs/lessons/2026-11-25-claude-sessions-use-rest.md))
+- Never let a workflow update a PR branch with the Actions token; the branch's author must be the owner so checks run without approval ([details](docs/lessons/2026-12-06-automerge-must-not-update-branches.md))
 
 **Go**
 

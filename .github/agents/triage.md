@@ -84,10 +84,11 @@ You only flag; you never fix, close, merge, push or touch issues here. Never dec
 2. For each such PR read its mergeable_state, the conclusion of the latest map-check run on its head SHA, the time of
    its last commit, and the time of its last comment by a trusted author. A PR is STALLED when map-check has failed,
    or mergeable_state is "dirty" (conflicts with main), AND both the last commit and the last trusted comment are more
-   than 2 days old (or there is no comment). A PR that is only "behind" main, waiting for main (label waiting-main) or
-   has a run in progress is not stalled: automerge handles those.
+   than 2 days old (or there is no comment). A PR that is only "behind" main also counts as STALLED when it has been
+   behind with no commit and no trusted comment for more than 2 days (nobody has brought it up to date; automerge does
+   not). A PR waiting for main (label waiting-main) or with a run in progress is not stalled.
 3. For a STALLED PR without the label stalled: add the label stalled (gh label create stalled if missing) and post
-   exactly one comment: "**Stalled PR**: <the failing check name, or the files that conflict>. Nobody has worked on
+   exactly one comment: "**Stalled PR**: <the failing check name, the files that conflict, or "behind main">. Nobody has worked on
    this for over 2 days; it needs a human or the next fixer run." then a blank line and, as the last line,
    `<!-- triage-stalled -->`. If the PR already has a comment containing that marker, do not post another.
 4. For a PR that has the label stalled but is no longer stalled (map-check green and not dirty, or fresh activity
