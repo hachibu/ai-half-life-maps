@@ -92,7 +92,10 @@ tools/cmd/mapcheck/         `make test`: structure (engine limits), placements, 
                             `mapcheck lightbudget MAP.bsp`: light samples per texture
 tools/cmd/render/           `make views` (views render concurrently)
 tools/cmd/ci/               CI helpers: package (valve/ layout, .res, zip), previews (screenshots, PR comment, visual
-                            gate), readme (generated README sections)
+                            gate), readme (generated README sections); `ci agent triage|fix`
+                            lists the issues the scheduled agents may work on
+tools/agentpick/            the rules for that list (who is trusted, points, budget); the agents' instructions are
+                            .github/agents/ (read from main by the scheduled tasks; a human merges any change)
 tools/bspfile/              Go: reads a compiled .bsp (limits, consistency, hulls); used by the checks and renderer
 tools/walker/               Go: the route walker (18-unit steps, free drops)
 tools/renderer/             Go: the preview + video renderer (videos import it directly)

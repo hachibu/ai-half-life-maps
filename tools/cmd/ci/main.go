@@ -11,6 +11,7 @@
 //	ci new feature MAP NAME                         a new maps/MAP/NAME.go feature file to fill in (maps with feature.go)
 //	ci lessons [--check]                            check docs/lessons/*.md and write their index into AGENTS.md
 //	ci readme [--check] [--version V]               regenerate (or check) the READMEs' screenshot sections
+//	ci agent triage|fix [flags]                     the issues an agent may work on, as JSON (rules: tools/agentpick)
 package main
 
 import (
@@ -63,6 +64,8 @@ func run(args []string) (int, error) {
 		return cmdLessons(root, len(args) > 1 && args[1] == flagCheck)
 	case args[0] == "readme":
 		return readmeArgs(root, args[1:])
+	case args[0] == "agent":
+		return cmdAgent(args[1:])
 	}
 	return 2, errUsage
 }
