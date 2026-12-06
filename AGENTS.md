@@ -26,11 +26,10 @@ or gates to satisfy, only the checks in CI.
 5. **Fill every section of the PR template.** Iterate with `make quick MAP=<map>` (about a minute; see below),
    then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change. PR CI posts no screenshots (main renders them after merge), so
    put your own `make compare` image in the PR.
-6. **CI merges agent PRs.** `map-check` compiles a draft of each changed map and runs every check; when it passes on a `claude/...` PR,
-   `automerge.yml` squash-merges it and starts the release. It also merges PRs opened by a collaborator or member
-   (their own agents' PRs, any branch of this repo). It never merges a PR that touches shared infrastructure
+6. **CI merges agent PRs.** `map-check` compiles a draft of each changed map and runs every check; when it passes on a PR from this repo by the owner, a member
+   or a collaborator (any branch name), `automerge.yml` squash-merges it and starts the release. It never merges a PR that touches shared infrastructure
    (`.github/`, `tools/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`): the owner reviews and merges those. A human stops
-   the merge with the `hold` label (or by making the PR a draft) and merges the owner's own PRs themselves. `main` requires branches to be
+   the merge with the `hold` label (or by making the PR a draft). `main` requires branches to be
    up to date, so when `main` has moved on, automerge updates the PR branch and re-runs `map-check` on the result before it merges. If a check fails, fix it and push.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
    human corrected you, or when something took much longer than it should have. Update or replace an existing
@@ -67,7 +66,7 @@ The repo is laid out so that two agent sessions almost never edit the same file:
   `Routes` and `Views`, and a `Build` function. Take a zone, not a map. New zone = new file. The build fails if
   two zones overlap or define the same texture or targetname.
 - **Prefix names with the zone.** Textures `HALL_CARPET`, targetnames via `ctx.Name("door")` -> `hall_door`.
-- **Branch names:** `claude/<topic>` (other prefixes count as a human's PR). Rebase on `main` before opening a PR.
+- **Branch names:** `claude/<topic>` (CI merges by author, not by branch name). Rebase on `main` before opening a PR.
 - **Shared files change rarely and alone:** `tools/`, `.github/`, `Makefile`, `AGENTS.md`, a zone-based map's
   helper files (the files that aren't `zone_*.go`). Change them in a dedicated pull request, not mixed into map work.
 - **Don't reformat files you didn't otherwise change.** No mass renames or style sweeps mixed into map work.
