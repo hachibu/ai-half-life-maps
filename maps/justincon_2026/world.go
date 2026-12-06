@@ -330,7 +330,7 @@ func (g *gen) house(h layout.House) {
 func (g *gen) houseWalls(k houseKit) {
 	const gh = 128.0
 	sd := k.h.Siding
-	wallLocal := func(x0, x1, y0, y1 float64, openings [][4]float64, inner string) {
+	wallLocal := func(x0, x1, y0, y1 float64, openings [][4]float64, inner, sd string) {
 		f := faces{inner: texWallpaper}
 		cur := x0
 		for _, o := range sortedOpenings(openings) {
@@ -349,9 +349,9 @@ func (g *gen) houseWalls(k houseKit) {
 		}
 	}
 	wins := [][4]float64{{-200, -104, 40, 100}, {104, 200, 40, 100}}
-	wallLocal(-256, 256, -224, -208, append([][4]float64{{-40, 40, 0, 112}}, wins...), "n")
+	wallLocal(-256, 256, -224, -208, append([][4]float64{{-40, 40, 0, 112}}, wins...), "n", frontTex(k.h))
 	bw := backWindow(k.h)
-	wallLocal(-256, 256, 208, 224, [][4]float64{{bw[0], bw[1], 40, 100}}, "s")
+	wallLocal(-256, 256, 208, 224, [][4]float64{{bw[0], bw[1], 40, 100}}, "s", sd)
 	sideWall := func(x0, x1 float64, inner string) {
 		f := faces{inner: texWallpaper}
 		k.b(x0, -208, 0, x1, -120, gh, sd, f)

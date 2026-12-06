@@ -82,6 +82,27 @@ func brick() *paint.Canvas {
 	})
 }
 
+// Bricks is running-bond brick in the given colours (key keeps its grain apart from other bricks): thin mortar,
+// each brick its own shade between c0 and c1, a little grain.
+func Bricks(key string, c0, c1, mortar paint.Col) Draw {
+	return func() *paint.Canvas {
+		r := Seeded("bricks " + key)
+		body := TileNoise(r, 128, 128, 16, 16, 2)
+		shade := make([]float64, 64)
+		for i := range shade {
+			shade[i] = 0.84 + 0.26*r.Float64()
+		}
+		return Paint(128, 128, func(x, y int) paint.Col {
+			row := y / 16
+			bx := wrap(x+16*(row%2), 128)
+			if y%16 < 2 || bx%32 < 2 {
+				return mortar.Scale(0.92 + 0.12*r.Float64())
+			}
+			return Mix(c0, c1, body.At(x, y)).Scale(shade[row*4+bx/32])
+		})
+	}
+}
+
 // wallpaper is striped wallpaper with a small repeating motif between the stripes and a little age.
 func wallpaper() *paint.Canvas {
 	r := Seeded("wallpaper")
