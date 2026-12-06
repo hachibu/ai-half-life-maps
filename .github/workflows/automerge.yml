@@ -1,8 +1,13 @@
 name: automerge
 
-# Merges a claude/* pull request as soon as map-check passes on its head commit, then starts the release.
+# Merges a pull request as soon as map-check passes on its head commit, then starts the release. Which PRs:
+#   - claude/* branches (agent PRs), and
+#   - PRs opened by a collaborator or member (their own agents' PRs), on any branch of this repo.
+# The owner merges their own non-claude PRs. Never merged here: a PR that touches shared infrastructure
+# (.github/, tools/, Makefile, AGENTS.md, CLAUDE.md), because a PR's own copy of the checks runs on that PR, so
+# letting it change them would let it approve itself. To stop any PR from merging, add the `hold` label or make it
+# a draft.
 # (A merge made with the Actions token doesn't trigger push workflows, so the release is dispatched here.)
-# Humans merge their own PRs. To stop an agent PR from merging, add the `hold` label or make it a draft.
 # Runs main's copy of this file (workflow_run), never code from the pull request.
 on:
   workflow_run:
@@ -24,15 +29,28 @@ jobs:
       SHA: ${{ github.event.workflow_run.head_sha }}
       BRANCH: ${{ github.event.workflow_run.head_branch }}
     steps:
-      - name: Merge the PR if it's an agent's, still at this commit, and not on hold
+      - name: Merge the PR if it is from a trusted source, still at this commit, not on hold and not shared infra
         run: |
-          case "$BRANCH" in claude/*) ;; *) echo "$BRANCH is not an agent branch: a human merges it"; exit 0 ;; esac
           gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" > pulls.json
-          PR=$(jq -c --arg sha "$SHA" '[.[] | select(.head.sha == $sha)][0]' pulls.json)
-          if [ "$PR" = "null" ]; then echo "no open PR at $SHA (a newer commit was pushed?)"; exit 0; fi
+          PR=$(jq -c --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" \
+            '[.[] | select(.head.sha == $sha and .head.repo.full_name == $repo)][0]' pulls.json)
+          if [ "$PR" = "null" ]; then echo "no open PR from this repo at $SHA (a newer commit was pushed, or a fork?)"; exit 0; fi
           N=$(echo "$PR" | jq -r .number); TITLE=$(echo "$PR" | jq -r .title)
           if [ "$(echo "$PR" | jq -r .draft)" = "true" ]; then echo "#$N is a draft"; exit 0; fi
           if echo "$PR" | jq -e '[.labels[].name] | index("hold")' > /dev/null; then echo "#$N is on hold"; exit 0; fi
+          # Who may be merged here: agent branches, and PRs opened by a collaborator or member (not the owner, who merges their own).
+          ASSOC=$(echo "$PR" | jq -r .author_association)
+          TRUSTED=
+          case "$BRANCH" in claude/*) TRUSTED=1 ;; esac
+          case "$ASSOC" in COLLABORATOR | MEMBER) TRUSTED=1 ;; esac
+          if [ -z "$TRUSTED" ]; then echo "#$N ($BRANCH, author $ASSOC) is not an agent or collaborator PR: a human merges it"; exit 0; fi
+          # Shared infrastructure is never merged by CI, so a PR cannot change the checks that approve it.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$N/files" --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          if grep -Eq '^(\.github/|tools/|Makefile$|AGENTS\.md$|CLAUDE\.md$)' files.txt; then
+            echo "#$N touches shared infrastructure: a human merges it"
+            grep -E '^(\.github/|tools/|Makefile$|AGENTS\.md$|CLAUDE\.md$)' files.txt
+            exit 0
+          fi
           gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/merge" -f merge_method=squash -f sha="$SHA" \
             -f commit_title="$TITLE (#$N)" > /dev/null
           echo "merged #$N"
