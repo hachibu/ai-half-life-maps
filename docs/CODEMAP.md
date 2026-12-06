@@ -56,6 +56,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `houses.go` | roofAccess are the ways up to the roofs that run past a house wall (x0, y0, x1, y1, world): the exterior stairs and the snowbank (roofs()) and the ... |
 | `main.go` | Layout constants (the street plan itself is in package layout). |
 | `names.go` | Texture names used in several places (constants, so a typo is a compile error). |
+| `period.go` | houseStyle is each house's style. |
 | `plane.go` | The cabin's inside: floor, ceiling and walls; the fuselage runs along x over the park. |
 | `propmodel.go` | Bands of the props' texture (8 shades each, dark to bright; band 0 is unused). |
 | `rewind.go` | rewindTextures registers Rewind Video's textures. |

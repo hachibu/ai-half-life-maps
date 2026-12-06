@@ -339,7 +339,7 @@ func (g *gen) house(h layout.House) {
 
 func (g *gen) houseWalls(k houseKit) {
 	const gh = 128.0
-	sd := k.h.Siding
+	sd := sideTex(k.h)
 	wallLocal := func(x0, x1, y0, y1 float64, openings [][4]float64, inner, sd string) {
 		f := faces{inner: texWallpaper}
 		cur := x0
