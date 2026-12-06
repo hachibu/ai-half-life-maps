@@ -157,7 +157,7 @@ var segPlane = []key{
 
 // The fun pack, each shot its own segment (a flash between): ride the sled hill, man the flak gun, ride the zip
 // line, past the Christmas lights and snowmen, through the curtain into Rewind's back room, Taco Tower's jukebox,
-// and the arcade cabinet into the secret level.
+// the arcade cabinet into the secret level, and a climb up the water tower.
 var (
 	segSled = []key{
 		{131.5, mapkit.V3{-2962, -70, 322}, mapkit.V3{-2600, -70, 120}},
@@ -199,7 +199,14 @@ var (
 		{151.8, mapkit.V3{1380, 1080, 1036}, mapkit.V3{1650, 1260, 1010}},
 		{154.3, mapkit.V3{1560, 1250, 1030}, mapkit.V3{1400, 1100, 1000}},
 	}
-	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret}
+	// segTower climbs the water tower in the north-east corner and ends on its balcony, looking over the park.
+	segTower = []key{
+		{154.3, mapkit.V3{1330, 880, 180}, mapkit.V3{1700, 1240, 420}},
+		{155.6, mapkit.V3{1560, 980, 330}, mapkit.V3{1700, 1240, 500}},
+		{156.9, mapkit.V3{1660, 1000, 560}, mapkit.V3{1700, 1240, 640}},
+		{158.3, mapkit.V3{1620, 1120, 545}, mapkit.V3{1000, 500, 200}},
+	}
+	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower}
 )
 
 // The tour's parts were written from 0; they play after the opening drop.
@@ -214,9 +221,9 @@ func init() {
 // segs are the walkthrough's parts in order; each after the first opens with a flash.
 var segs = append([][]key{segPlane, segA, segB, segC, segD}, funSegs...)
 
-// dur is the full-length film (segSecret's last key plus the opening drop: package vars are set before init
+// dur is the full-length film (segTower's last key plus the opening drop: package vars are set before init
 // shifts the keys).
-var dur = func() float64 { return segSecret[len(segSecret)-1].t + intro }()
+var dur = func() float64 { return segTower[len(segTower)-1].t + intro }()
 
 // The plane flies its loop once you've jumped (as in the game: a func_tracktrain on an oval of 24 path_tracks,
 // plane.go): it waits at the start while the camera's in the cabin, then sets off at its start speed. Its yaw
@@ -593,12 +600,13 @@ var reel = []video.Clip{
 	{From: 149.8, To: 152.3, Speed: 2},   // the flak gun, up at the plane
 	{From: 45, To: 51, Speed: 2},         // the reveal into JustinCon
 	{From: 55, To: 59, Speed: 2},         // POWER RESTORED
-	{From: 96, To: 101, Speed: 2},        // the rink and its Christmas trees
+	{From: 96, To: 99, Speed: 2},         // the rink and its Christmas trees
 	{From: 156.8, To: 159.3, Speed: 1.5}, // Christmas lights and snowmen
-	{From: 102, To: 109.767, Speed: 2},   // Rewind Video and Elite Comics
+	{From: 102, To: 107.767, Speed: 2},   // Rewind Video and Elite Comics
 	{From: 159.3, To: 161.8, Speed: 1.5}, // through the curtain into the back room
 	{From: 161.8, To: 163.3, Speed: 1.5}, // the jukebox
 	{From: 163.3, To: 167.3, Speed: 2},   // the arcade cabinet and the secret level
+	{From: 167.3, To: 171.3, Speed: 2},   // up the water tower
 }
 
 // jukeGain is the jukebox music's level: up while the camera's at Taco Tower's jukebox (segJuke).
