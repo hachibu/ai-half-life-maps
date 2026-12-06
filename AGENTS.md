@@ -28,7 +28,8 @@ or gates to satisfy, only the checks in CI.
    put your own `make compare` image in the PR.
 6. **CI merges agent PRs.** `map-check` compiles a draft of each changed map and runs every check; when it passes on a `claude/...` PR,
    `automerge.yml` squash-merges it and starts the release. A human stops that with the `hold` label (or by
-   making the PR a draft) and merges their own PRs themselves. If a check fails, fix it and push.
+   making the PR a draft) and merges their own PRs themselves. PRs that touch shared infrastructure (`.github/`, `tools/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`) are never
+   merged by CI: the human reviews and merges them. If a check fails, fix it and push.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
    human corrected you, or when something took much longer than it should have. Update or replace an existing
    lesson rather than adding a near-duplicate, and delete lessons that no longer apply. Run `make readme` so the

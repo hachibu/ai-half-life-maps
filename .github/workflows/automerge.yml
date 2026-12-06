@@ -3,6 +3,7 @@ name: automerge
 # Merges a claude/* pull request as soon as map-check passes on its head commit, then starts the release.
 # (A merge made with the Actions token doesn't trigger push workflows, so the release is dispatched here.)
 # Humans merge their own PRs. To stop an agent PR from merging, add the `hold` label or make it a draft.
+# Agent PRs that touch .github/, tools/, Makefile, AGENTS.md or CLAUDE.md are never merged here: a human does it.
 # Runs main's copy of this file (workflow_run), never code from the pull request.
 on:
   workflow_run:
@@ -33,6 +34,14 @@ jobs:
           N=$(echo "$PR" | jq -r .number); TITLE=$(echo "$PR" | jq -r .title)
           if [ "$(echo "$PR" | jq -r .draft)" = "true" ]; then echo "#$N is a draft"; exit 0; fi
           if echo "$PR" | jq -e '[.labels[].name] | index("hold")' > /dev/null; then echo "#$N is on hold"; exit 0; fi
+          # Shared infrastructure (the paths CODEOWNERS lists) is never merged by an agent, so an agent PR cannot
+          # change the workflows, the tools or these rules. A human reviews and merges those.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$N/files" --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          if grep -Eq '^(\.github/|tools/|Makefile$|AGENTS\.md$|CLAUDE\.md$)' files.txt; then
+            echo "#$N touches shared infrastructure: a human merges it"
+            grep -E '^(\.github/|tools/|Makefile$|AGENTS\.md$|CLAUDE\.md$)' files.txt
+            exit 0
+          fi
           gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/merge" -f merge_method=squash -f sha="$SHA" \
             -f commit_title="$TITLE (#$N)" > /dev/null
           echo "merged #$N"
