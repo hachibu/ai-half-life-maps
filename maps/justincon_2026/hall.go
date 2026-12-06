@@ -87,6 +87,10 @@ func (g *gen) outdoors() {
 	g.w = append(g.w, g.box(-384, -192, 0, 384, 192, 2, texIce))
 	// the ice is slippery: a func_friction over it (10% of normal friction)
 	g.bent("func_friction", []string{g.box(-384, -192, 2, 384, 192, 12, "AAATRIGGER")}, "modifier", 10)
+	// players leave the rink over its long sides; normal friction there (the short ends are not covered: leaf budget)
+	for _, y := range [][2]float64{{-256, -192}, {192, 256}} {
+		g.bent("func_friction", []string{g.box(-384, y[0], 0, 384, y[1], 40, "AAATRIGGER")}, "modifier", 100)
+	}
 	for _, b := range [][4]float64{
 		{-392, -200, -32, -192},
 		{32, -200, 392, -192},
