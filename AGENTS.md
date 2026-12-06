@@ -27,7 +27,7 @@ or gates to satisfy, only the checks in CI.
    then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change. PR CI posts no screenshots (main renders them after merge), so
    put your own `make compare` image in the PR.
 6. **CI merges agent PRs.** `map-check` compiles a draft of each changed map and runs every check; when it passes on a PR from this repo by the owner, a member
-   or a collaborator (any branch name), `automerge.yml` squash-merges it and starts the release. It never merges a PR that touches shared infrastructure
+   or a collaborator (any branch name), `automerge.yml` squash-merges it, closes the issues it names ("Fixes #N") and starts the release. It never merges a PR that touches shared infrastructure
    (`.github/`, `tools/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`): the owner reviews and merges those. A human stops
    the merge with the `hold` label (or by making the PR a draft). `main` requires branches to be
    up to date, so when `main` has moved on, automerge updates the PR branch and re-runs `map-check` on the result before it merges. If a check fails, fix it and push.

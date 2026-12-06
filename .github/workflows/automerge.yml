@@ -80,5 +80,12 @@ jobs:
             echo "could not merge #$N"; cat err.txt; exit 1
           fi
           echo "merged #$N"
+          # GitHub did not close the issue of a PR merged by this workflow (#160, "Fixes #149"), so close the issues the PR
+          # names ("Fixes #N", "Closes #N", "Resolves #N") here. The PR's author is trusted, so its text may name them.
+          for ISSUE in $(echo "$PR" | jq -r '.body // ""' | grep -oiE '\b(fix|fixes|fixed|close|closes|closed|resolve|resolves|resolved):? +#[0-9]+' | grep -oE '[0-9]+$' | sort -un); do
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '.state + (if .pull_request then "-pr" else "" end)')" = "open" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE" -f state=closed -f state_reason=completed > /dev/null && echo "closed #$ISSUE"
+            fi
+          done
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" || true
           gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" -f ref=main
