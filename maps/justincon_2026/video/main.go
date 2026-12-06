@@ -195,9 +195,9 @@ var (
 		{150.3, mapkit.V3{640, 240, -404}, mapkit.V3{814, 241, -404}},
 		{151.8, mapkit.V3{750, 241, -404}, mapkit.V3{814, 241, -404}},
 	}
-	segSecret = []key{
-		{151.8, mapkit.V3{1380, 1080, 1036}, mapkit.V3{1650, 1260, 1010}},
-		{154.3, mapkit.V3{1560, 1250, 1030}, mapkit.V3{1400, 1100, 1000}},
+	segSecret = []key{ // the secret level sits far under the town (fun.go slZ0 -1300)
+		{151.8, mapkit.V3{1380, 1080, -1240}, mapkit.V3{1650, 1260, -1266}},
+		{154.3, mapkit.V3{1560, 1250, -1246}, mapkit.V3{1400, 1100, -1276}},
 	}
 	// segTower climbs the water tower in the north-east corner and ends on its balcony, looking over the park.
 	segTower = []key{
@@ -206,7 +206,20 @@ var (
 		{156.9, mapkit.V3{1660, 1000, 560}, mapkit.V3{1700, 1240, 640}},
 		{158.3, mapkit.V3{1620, 1120, 545}, mapkit.V3{1000, 500, 200}},
 	}
-	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower}
+	// segHouses drives the loop road past the north row, the restyled Tudor and Colonial houses and their parked cars.
+	segHouses = []key{
+		{158.3, mapkit.V3{-1100, 540, 64}, mapkit.V3{-900, 900, 120}},
+		{160.3, mapkit.V3{-400, 540, 64}, mapkit.V3{-200, 900, 120}},
+		{162.3, mapkit.V3{400, 540, 64}, mapkit.V3{600, 900, 120}},
+		{164.3, mapkit.V3{1000, 540, 64}, mapkit.V3{1250, 900, 120}},
+	}
+	// segKitchen: a house's kitchen, slowly pushing in on the counter, stove and sink (breaker, charger, stove and sink textures).
+	segKitchen = []key{
+		{164.3, mapkit.V3{1222, 880, 76}, mapkit.V3{1350, 990, 22}},
+		{166.3, mapkit.V3{1236, 892, 74}, mapkit.V3{1352, 1000, 24}},
+		{168.0, mapkit.V3{1250, 904, 72}, mapkit.V3{1356, 1010, 26}},
+	}
+	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen}
 )
 
 // The tour's parts were written from 0; they play after the opening drop.
@@ -221,9 +234,9 @@ func init() {
 // segs are the walkthrough's parts in order; each after the first opens with a flash.
 var segs = append([][]key{segPlane, segA, segB, segC, segD}, funSegs...)
 
-// dur is the full-length film (segTower's last key plus the opening drop: package vars are set before init
+// dur is the full-length film (the last segment's last key plus the opening drop: package vars are set before init
 // shifts the keys).
-var dur = func() float64 { return segTower[len(segTower)-1].t + intro }()
+var dur = func() float64 { return segKitchen[len(segKitchen)-1].t + intro }()
 
 // The plane flies its loop once you've jumped (as in the game: a func_tracktrain on an oval of 24 path_tracks,
 // plane.go): it waits at the start while the camera's in the cabin, then sets off at its start speed. Its yaw
@@ -591,21 +604,20 @@ func audio(p paths) error {
 	return mapkit.WriteWAV(filepath.Join(p.vid, "audio.wav"), mix, sr)
 }
 
-// reel is the walkthrough (30 s, Discord size): the coolest moments of the full-length film, quickest first.
-// Times are the film's.
+// reel is the walkthrough (30 s, Discord size): the coolest moments of the full-length film, and, so the fixes people
+// asked for show, the street's restyled houses, a house kitchen, the breaker, the server room exit button and the
+// secret level. Times are the film's.
 var reel = []video.Clip{
-	{From: 0, To: 9, Speed: 2},           // out of the plane and the float down
-	{From: 152.3, To: 156.8, Speed: 1.5}, // the zip line
-	{From: 144.5, To: 149.8, Speed: 1.5}, // the sled hill
-	{From: 149.8, To: 152.3, Speed: 2},   // the flak gun, up at the plane
-	{From: 45, To: 51, Speed: 2},         // the reveal into JustinCon
+	{From: 0, To: 9, Speed: 2},           // out of the nose-first plane and the float down
+	{From: 171.3, To: 177.3, Speed: 1.5}, // the street's Tudor and Colonial houses
+	{From: 13, To: 17.5, Speed: 1.5},     // the west street and the breaker
 	{From: 55, To: 59, Speed: 2},         // POWER RESTORED
-	{From: 96, To: 99, Speed: 2},         // the rink and its Christmas trees
+	{From: 59.5, To: 63.5, Speed: 2},     // the server room and its exit button
+	{From: 95.5, To: 99.5, Speed: 2},     // the rink and its Christmas trees
+	{From: 177.5, To: 181, Speed: 1.5},   // a house kitchen: stove, sink and counter
+	{From: 152.2, To: 156.8, Speed: 1.5}, // the zip line
 	{From: 156.8, To: 159.3, Speed: 1.5}, // Christmas lights and snowmen
-	{From: 102, To: 107.767, Speed: 2},   // Rewind Video and Elite Comics
-	{From: 159.3, To: 161.8, Speed: 1.5}, // through the curtain into the back room
-	{From: 161.8, To: 163.3, Speed: 1.5}, // the jukebox
-	{From: 163.3, To: 167.3, Speed: 2},   // the arcade cabinet and the secret level
+	{From: 162.2, To: 167.3, Speed: 1.5}, // the arcade cabinet and the secret level
 	{From: 167.3, To: 171.3, Speed: 2},   // up the water tower
 }
 
