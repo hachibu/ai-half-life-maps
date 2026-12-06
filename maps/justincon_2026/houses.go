@@ -131,11 +131,11 @@ func (g *gen) exterior(k houseKit) {
 		k.wallBox("front", a, a+6, 42, 48, 8, 118, texTrim, nil)
 	}
 	// foundation band (not across the door) and corner boards
-	k.wallBox("front", -258, -46, 0, 2, 0, 14, texTunnelwall, nil)
-	k.wallBox("front", 46, 258, 0, 2, 0, 14, texTunnelwall, nil)
-	k.wallBox("back", -258, 258, 0, 2, 0, 14, texTunnelwall, nil)
-	k.wallBox("left", -224, 224, 0, 2, 0, 14, texTunnelwall, nil)
-	k.wallBox("right", -224, 224, 0, 2, 0, 14, texTunnelwall, nil)
+	k.wallBox("front", -258, -46, 0, 2, 0, 14, texTudorBase, nil)
+	k.wallBox("front", 46, 258, 0, 2, 0, 14, texTudorBase, nil)
+	k.wallBox("back", -258, 258, 0, 2, 0, 14, texTudorBase, nil)
+	k.wallBox("left", -224, 224, 0, 2, 0, 14, texTudorBase, nil)
+	k.wallBox("right", -224, 224, 0, 2, 0, 14, texTudorBase, nil)
 	for _, c := range [][2]float64{{-258, -226}, {250, -226}, {-258, 218}, {250, 218}} {
 		k.b(c[0], c[1], 14, c[0]+8, c[1]+8, 128, texTrim, nil, &g.decor)
 	}

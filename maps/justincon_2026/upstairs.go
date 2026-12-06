@@ -72,7 +72,7 @@ func (g *gen) stairsUp(k houseKit) {
 // eaves, the railing round the stairwell, a bedroom and a computer desk, lights.
 func (g *gen) upstairs(k houseKit) {
 	h := k.h
-	sd := h.Siding
+	sd := sideTex(h)
 	g.stairsUp(k)
 	wall := func(x0, x1, y0, y1 float64, openings [][4]float64, inner string) {
 		ff := faces{inner: texWallpaper}

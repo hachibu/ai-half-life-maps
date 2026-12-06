@@ -66,19 +66,15 @@ type suburbHouse struct {
 
 // suburbHouses are the elevations, mixed along both rows the way a builder would repeat them.
 var suburbHouses = map[string]suburbHouse{
-	"N0": {texBrickRed, true, true},
-	"N1": {texBrickBuff, true, false}, // two-story
-	"N2": {"", true, true},            // the blue house
-	"N3": {texBrickRed, false, true},
-	"S0": {texBrickBuff, true, true},
-	"S1": {texBrickRed, true, false}, // two-story
-	"S2": {"", false, true},
-	"S3": {texBrickBuff, true, true},
-	"E":  {"", true, false},
+	"N0": {}, "N1": {brick: texBrickRed}, "N2": {}, "N3": {}, "S0": {brick: texBrickRed},
+	"S1": {}, "S2": {}, "S3": {}, "E": {},
 }
 
 // frontTex is the texture of house h's front wall: its brick, or its siding.
 func frontTex(h layout.House) string {
+	if isTudor(h) {
+		return texTudor
+	}
 	if b := suburbHouses[h.Name].brick; b != "" {
 		return b
 	}
