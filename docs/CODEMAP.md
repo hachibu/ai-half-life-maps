@@ -67,6 +67,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `textures.go` | drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across the tile, so it repeats without se... |
 | `upstairs.go` | backWindow is the x span of the ground floor's back window: two-story houses move it off the stairs. |
 | `views.go` | views are the preview shots (name, eye, target); make views MAP=justincon_2026 renders them. |
+| `watertower.go` | ringHull is a convex solid: an n-sided ring of radius r0 at z0 and (for r1 > 0) r1 at z1; with r1 = 0 a point at z1. |
 | `world.go` | cellSig is the stack of solid earth in one grid cell, between the holes that pass through it. |
 | `xlightmodel.go` | Palette indices of the model's texture (the texel at x is palette entry x). |
 
