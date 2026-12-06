@@ -12,7 +12,7 @@ import (
 
 const (
 	hillRing = 1536.0 // how far the hills reach past the playable edge
-	hillCell = 512.0  // terrain grid (coarse: every triangle adds BSP leafs)
+	hillCell = 768.0  // terrain grid (coarse: every triangle adds BSP leafs)
 	hillBase = -32.0  // terrain brushes reach down to here
 	hillSky  = 1100.0 // the sky ceiling
 )
@@ -97,7 +97,7 @@ func (g *gen) hills() {
 			}
 		}
 	}
-	// pines on the hills, thinning out with distance
+	// pines on the hills (studio models, hillpines.go)
 	r := tx.Seeded("hill pines")
 	for range 40 {
 		x := xw - hillRing + r.Float64()*(xe-xw+2*hillRing)
@@ -106,7 +106,7 @@ func (g *gen) hills() {
 		if z < 60 || z > 600 {
 			continue
 		}
-		g.treeAt(&g.terrain, x, y, z, 1+0.6*r.Float64(), texPineFar, texBarkFar)
+		g.hillPine(x, y, z, 1+0.6*r.Float64()) // a studio model: brush pines cost about 17 leafs each
 	}
 	// fence across the west end, and player clip all around the playable area up to the sky
 	g.w = append(g.w, g.box(xw+32, ys+40, 0, xw+40, yn-40, 96, texWoodfence))
