@@ -196,7 +196,8 @@ func (g *gen) earth() {
 // ------------------------------------------------------------------ sky shell
 
 func (g *gen) skyShell() {
-	const sk0, sk1 = eb - 16, hillSky
+	// the shell reaches down past the secret level, which sits below the town (sky faces do not seal a leak by themselves)
+	const sk0, sk1 = slZ0 - 96, hillSky
 	x0, x1, y0, y1 := xw-hillRing, xe+hillRing, ys-hillRing, yn+hillRing // around the hills too
 	for _, b := range [][6]float64{
 		{x0 - 32, y0 - 32, sk1, x1 + 32, y1 + 32, sk1 + 16},

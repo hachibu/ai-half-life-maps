@@ -251,8 +251,8 @@ func (g *gen) backRoom() {
 const (
 	arcX0, arcX1 = ix1 - 36, ix1
 	arcY0, arcY1 = 220.0, 262.0
-	// the secret level: a room in the sky over the far north-east, walled in sky (unseen from town).
-	slX, slY, slZ0, slZ1 = 1500.0, 1200.0, 976.0, 1084.0
+	// the secret level: a room far under the town (below the sky shell and every floor), walled in sky; nothing above it, so it is never seen from the street.
+	slX, slY, slZ0, slZ1 = 1500.0, 1200.0, -1300.0, -1192.0
 	slR                  = 176.0
 )
 
