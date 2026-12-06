@@ -30,7 +30,8 @@ or gates to satisfy, only the checks in CI.
    `automerge.yml` squash-merges it and starts the release. It also merges PRs opened by a collaborator or member
    (their own agents' PRs, any branch of this repo). It never merges a PR that touches shared infrastructure
    (`.github/`, `tools/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`): the owner reviews and merges those. A human stops
-   the merge with the `hold` label (or by making the PR a draft) and merges the owner's own PRs themselves. If a check fails, fix it and push.
+   the merge with the `hold` label (or by making the PR a draft) and merges the owner's own PRs themselves. `main` requires branches to be
+   up to date, so when `main` has moved on, automerge updates the PR branch and re-runs `map-check` on the result before it merges. If a check fails, fix it and push.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
    human corrected you, or when something took much longer than it should have. Update or replace an existing
    lesson rather than adding a near-duplicate, and delete lessons that no longer apply. Run `make readme` so the
@@ -166,6 +167,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Hide a secret room in the sky: wall its outside in sky texture (justincon_2026; [details](docs/lessons/2026-12-05-hidden-rooms-walled-in-sky.md))
 - Round props out in the open cost hundreds of leafs as brushes; make them studio models (justincon_2026; [details](docs/lessons/2026-12-05-props-as-studio-models.md))
 - Faces steeper than about 45 degrees make players slide; use them for slides and sled runs (justincon_2026; [details](docs/lessons/2026-12-05-steep-faces-slide.md))
+- Put every func_friction (or other trigger) zone of one kind in a single entity; each separate entity costs leafs (justincon_2026; [details](docs/lessons/2026-12-06-one-friction-entity-per-modifier.md))
 
 **Lighting**
 

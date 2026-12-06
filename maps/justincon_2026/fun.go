@@ -127,6 +127,7 @@ func (g *gen) zipLine() {
 
 // icyCorners: black ice on the loop road's four corners (a slick sheen, 15% friction).
 func (g *gen) icyCorners() {
+	var exits []string // normal-friction strips, one entity for all corners
 	for _, sx := range []float64{-1, 1} {
 		for _, sy := range []float64{-1, 1} {
 			x0, x1 := min(sx*park[2], sx*road[2]), max(sx*park[2], sx*road[2])
@@ -135,10 +136,12 @@ func (g *gen) icyCorners() {
 			g.bent("func_friction", []string{g.box(x0, y0, 0, x1, y1, 40, "AAATRIGGER")}, "modifier", 15)
 			// players leave a corner along the road, over its two edges that face the park: put normal friction there
 			ix, iy := sx*park[2], sy*park[3]
-			g.bent("func_friction", []string{g.box(min(ix, ix-sx*64), y0, max(ix, ix-sx*64), y1, 0, 40, "AAATRIGGER")}, "modifier", 100)
-			g.bent("func_friction", []string{g.box(x0, min(iy, iy-sy*64), x1, max(iy, iy-sy*64), 0, 40, "AAATRIGGER")}, "modifier", 100)
+			exits = append(exits,
+				g.box(min(ix, ix-sx*64), y0, max(ix, ix-sx*64), y1, 0, 40, "AAATRIGGER"),
+				g.box(x0, min(iy, iy-sy*64), x1, max(iy, iy-sy*64), 0, 40, "AAATRIGGER"))
 		}
 	}
+	g.bent("func_friction", exits, "modifier", 100)
 }
 
 // ---------------------------------------------------------------- houses: lights, switches, TVs
