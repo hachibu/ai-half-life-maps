@@ -120,16 +120,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Tag: v2026.11.26 for the day's first release, then v2026.11.26.2, .3 ...
-          DAY="v$(date -u +%Y.%m.%d)"
-          N=$(git ls-remote --tags origin "refs/tags/$DAY" "refs/tags/$DAY.*" | wc -l)
-          TAG="$DAY"; [ "$N" -gt 0 ] && TAG="$DAY.$((N + 1))"
-          # Title: "Nov 26, 2026 · <the merged change>"
+          # `gh release create` sometimes fails with "HTTP 403: Resource not accessible by integration" although the token
+          # is the same as in the runs that succeed (Contents: write, no tag ruleset). So it is tried up to 3 times, picking
+          # the tag again each time, and a failure prints what GitHub answers so the cause can be found.
           SUBJECT=$(git log -1 --format=%s)
-          TITLE="$(date -u '+%b %-d, %Y') · $SUBJECT"
-          echo "release $TAG: $TITLE"
+          TITLE="$(date -u '+%b %-d, %Y') · $SUBJECT"          # "Nov 26, 2026 · <the merged change>"
           VIDEOS=$(ls dist/*/*_walkthrough.mp4 2>/dev/null || true)     # missing if a video failed to render
-          gh release create "$TAG" dist/*/*.zip $VIDEOS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "$TITLE" --generate-notes
+          for ATTEMPT in 1 2 3; do
+            DAY="v$(date -u +%Y.%m.%d)"
+            N=$(git ls-remote --tags origin "refs/tags/$DAY" "refs/tags/$DAY.*" | wc -l)
+            TAG="$DAY"; [ "$N" -gt 0 ] && TAG="$DAY.$((N + 1))"
+            echo "release $TAG (attempt $ATTEMPT): $TITLE"
+            if gh release create "$TAG" dist/*/*.zip $VIDEOS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "$TITLE" --generate-notes; then exit 0; fi
+            echo "::group::what GitHub answers (attempt $ATTEMPT)"
+            gh api -i "repos/$GITHUB_REPOSITORY/releases?per_page=1" 2>&1 | grep -iE '^(HTTP|x-accepted|x-github-request-id|x-ratelimit|retry-after)' || true
+            gh api rate_limit --jq '.resources.core' || true
+            echo "::endgroup::"
+            sleep $((ATTEMPT * 20))
+          done
+          exit 1
 
   screenshots:
     needs: build
