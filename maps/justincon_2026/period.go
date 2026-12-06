@@ -21,13 +21,13 @@ const (
 	texTudorBase = "TUDOR_BRICK"
 )
 
-// houseStyle is each house's style.
-var houseStyle = map[string]string{
-	"N0": "tudor", "N1": "colonial", "N2": "colonial", "N3": "tudor",
-	"S0": "colonial", "S1": "tudor", "S2": "colonial", "S3": "tudor", "E": "colonial",
+// houseStyle is each house's style: true for Tudor, false for Colonial.
+var houseStyle = map[string]bool{
+	"N0": true, "N1": false, "N2": false, "N3": true,
+	"S0": false, "S1": true, "S2": false, "S3": true, "E": false,
 }
 
-func isTudor(h layout.House) bool { return houseStyle[h.Name] == "tudor" }
+func isTudor(h layout.House) bool { return houseStyle[h.Name] }
 
 // sideTex is the texture of house h's side and back walls: timbered stucco, or its siding.
 func sideTex(h layout.House) string {
