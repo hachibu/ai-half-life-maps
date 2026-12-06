@@ -1,12 +1,15 @@
 name: automerge
 
-# Merges a pull request as soon as map-check passes on its head commit, then starts the release. Which PRs:
-#   - claude/* branches (agent PRs), and
-#   - PRs opened by a collaborator or member (their own agents' PRs), on any branch of this repo.
-# The owner merges their own non-claude PRs. Never merged here: a PR that touches shared infrastructure
+# Merges a pull request as soon as map-check passes on its head commit, then starts the release. Which PRs: any
+# PR from a branch of this repo whose author is the owner, a member or a collaborator (read from the API), whatever
+# the branch is called. The agents push with those accounts. Never merged here: a PR that touches shared infrastructure
 # (.github/, tools/, Makefile, AGENTS.md, CLAUDE.md), because a PR's own copy of the checks runs on that PR, so
 # letting it change them would let it approve itself. To stop any PR from merging, add the `hold` label or make it
 # a draft.
+# main requires branches to be up to date, so two PRs that each pass alone can't land together unchecked. When a PR
+# is behind its base, this workflow brings it up to date and re-runs map-check on the new commit (a push made with the
+# Actions token starts no workflows, so it dispatches map-check itself); the run that finishes then merges it. PRs
+# therefore merge one at a time, each tested on top of the one before. A conflict is left for a human.
 # (A merge made with the Actions token doesn't trigger push workflows, so the release is dispatched here.)
 # Runs main's copy of this file (workflow_run), never code from the pull request.
 on:
@@ -15,35 +18,34 @@ on:
     types: [completed]
 
 permissions:
-  contents: write                 # merge, delete the merged branch
+  contents: write                 # merge, update the branch, delete the merged branch
   pull-requests: write
-  actions: write                  # dispatch the release
+  actions: write                  # dispatch map-check and the release
 
 jobs:
   merge:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     env:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.workflow_run.head_sha }}
       BRANCH: ${{ github.event.workflow_run.head_branch }}
     steps:
-      - name: Merge the PR if it is from a trusted source, still at this commit, not on hold and not shared infra
+      - name: Merge the PR if it is from a trusted source, up to date, not on hold and not shared infra
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" > pulls.json
           PR=$(jq -c --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" \
             '[.[] | select(.head.sha == $sha and .head.repo.full_name == $repo)][0]' pulls.json)
           if [ "$PR" = "null" ]; then echo "no open PR from this repo at $SHA (a newer commit was pushed, or a fork?)"; exit 0; fi
-          N=$(echo "$PR" | jq -r .number); TITLE=$(echo "$PR" | jq -r .title)
+          N=$(echo "$PR" | jq -r .number); TITLE=$(echo "$PR" | jq -r .title); BASE=$(echo "$PR" | jq -r .base.ref)
           if [ "$(echo "$PR" | jq -r .draft)" = "true" ]; then echo "#$N is a draft"; exit 0; fi
           if echo "$PR" | jq -e '[.labels[].name] | index("hold")' > /dev/null; then echo "#$N is on hold"; exit 0; fi
-          # Who may be merged here: agent branches, and PRs opened by a collaborator or member (not the owner, who merges their own).
+          # Who may be merged here: the owner, a member or a collaborator, by author_association; the branch name does not matter.
           ASSOC=$(echo "$PR" | jq -r .author_association)
-          TRUSTED=
-          case "$BRANCH" in claude/*) TRUSTED=1 ;; esac
-          case "$ASSOC" in COLLABORATOR | MEMBER) TRUSTED=1 ;; esac
-          if [ -z "$TRUSTED" ]; then echo "#$N ($BRANCH, author $ASSOC) is not an agent or collaborator PR: a human merges it"; exit 0; fi
+          case "$ASSOC" in OWNER | COLLABORATOR | MEMBER) ;; *) echo "#$N (author $ASSOC) is not by the owner or a collaborator: a human merges it"; exit 0 ;; esac
           # Shared infrastructure is never merged by CI, so a PR cannot change the checks that approve it.
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$N/files" --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
           if grep -Eq '^(\.github/|tools/|Makefile$|AGENTS\.md$|CLAUDE\.md$)' files.txt; then
@@ -51,8 +53,32 @@ jobs:
             grep -E '^(\.github/|tools/|Makefile$|AGENTS\.md$|CLAUDE\.md$)' files.txt
             exit 0
           fi
-          gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/merge" -f merge_method=squash -f sha="$SHA" \
-            -f commit_title="$TITLE (#$N)" > /dev/null
+
+          behind() { [ "$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA" --jq .behind_by)" -gt 0 ]; }
+          update_and_retest() {
+            echo "#$N is behind $BASE: updating the branch and re-running map-check on the new commit"
+            if ! gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/update-branch" -f expected_head_sha="$SHA" > /dev/null 2> err.txt; then
+              echo "could not update #$N (a conflict with $BASE?): a human resolves it"; cat err.txt; exit 0
+            fi
+            # The update is asynchronous. Wait for the new head commit, then run map-check on it.
+            NEW=$SHA
+            for _ in $(seq 1 30); do
+              NEW=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$N" --jq .head.sha)
+              [ "$NEW" != "$SHA" ] && break
+              sleep 4
+            done
+            if [ "$NEW" = "$SHA" ]; then echo "the branch of #$N did not move after the update"; exit 1; fi
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/map-check.yml/dispatches" -f ref="$BRANCH"
+            echo "map-check dispatched on $BRANCH at $NEW; its run will merge #$N if it passes"
+          }
+
+          if behind; then update_and_retest; exit 0; fi
+          if ! gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$N/merge" -f merge_method=squash -f sha="$SHA" \
+            -f commit_title="$TITLE (#$N)" > /dev/null 2> err.txt; then
+            # Another PR may have merged just now. If so this one is behind after all: update it and test again.
+            if behind; then update_and_retest; exit 0; fi
+            echo "could not merge #$N"; cat err.txt; exit 1
+          fi
           echo "merged #$N"
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" || true
           gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" -f ref=main
