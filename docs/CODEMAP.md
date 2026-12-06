@@ -87,6 +87,17 @@ Command video renders JustinCon's walkthrough: it opens with a jump from the pla
 |---|---|
 | `main.go` | segA: street -> breaker 3 -> transformer -> blue house -> reveal -> hall -> server room -> teleport pad. |
 
+## tools/agentpick
+
+Package agentpick decides which GitHub issues the triage and fixer agents may work on: who is trusted, which issues qualify, what each costs in poi...
+
+| File | What it holds |
+|---|---|
+| `agentpick.go` | Labels and markers the agents use (see .github/agents/). |
+| `fix.go` | FixOptions are the limits of one fixer run. |
+| `gh.go` | GH reads from the GitHub API through the gh command line tool, which already holds the credentials. |
+| `triage.go` | Kind says why an issue is on the triage list. |
+
 ## tools/bspfile
 
 Package bspfile reads a compiled GoldSrc BSP (v30): the structures every Go check and the renderer need, plus the engine-limit and consistency checks.
@@ -101,6 +112,7 @@ ci: the CI helpers, in one command (run from the repo root; `make tools` builds 
 
 | File | What it holds |
 |---|---|
+| `agent.go` | cmdAgent prints the work list of an issue agent as JSON: which issues it may touch and why the rest are left out. |
 | `codemap.go` | firstSentence is the first sentence of a doc comment, on one line. |
 | `compare.go` | meanDiff is the mean absolute difference of two images' colour values (0..255), or 255 when their sizes differ. |
 | `lessons.go` | Areas a lesson can belong to, in the order AGENTS.md lists them. |
