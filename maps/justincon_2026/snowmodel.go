@@ -201,10 +201,8 @@ var snowmen = []struct {
 	x, y   float64
 	facing string
 }{
-	{232, 768, "s"},    // outside the blue house
-	{-300, -350, "n"},  // the park, south of the rink
-	{430, 380, "s"},    // the park, by the boarding pad
-	{-1980, -270, "n"}, // Taco Tower's lot, facing the street
+	{232, 768, "s"},   // outside the blue house
+	{-300, -350, "n"}, // the park, south of the rink
 }
 
 // snowmenEnts places each snowman: the model (an env_sprite, on) and the invisible breakable box round it that

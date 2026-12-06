@@ -103,20 +103,16 @@ func (g *gen) outdoors() {
 		g.w = append(g.w, g.box(b[0], b[1], 0, b[2], b[3], 28, texRinkboard))
 	}
 	g.buildFeatures() // snowmen, street furniture, ... (feature.go)
-	for _, t := range [][3]float64{{-700, -300, 1}, {-640, 320, 1.1}, {680, 300, 0.9}, {720, -280, 1}} {
-		g.xmasTree(t[0], t[1], t[2]) // the park's four corner pines are decorated
+	for _, t := range [][3]float64{{-700, -300, 1}, {680, 300, 0.9}} {
+		g.xmasTree(t[0], t[1], t[2]) // two of the park's corner pines are decorated
 	}
 	for _, t := range [][3]float64{
 		{-560, 0, 0.8},
 		{560, 40, 0.85},
 		{-1700, 1350, 1.2},
 		{1700, 1350, 1.1},
-		{-1700, -1350, 1.1},
-		{1750, -1300, 1.2},
 		{-2000, 520, 1.3},
 		{-2950, -620, 1.2},
-		{-2700, 600, 1.4},
-		{-1600, -600, 1},
 	} {
 		g.tree(t[0], t[1], t[2])
 	}

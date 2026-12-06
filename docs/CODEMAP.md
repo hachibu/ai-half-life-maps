@@ -51,6 +51,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `fun.go` | Animated and toggling textures (+0.. |
 | `funsound.go` | jukeboxTune is 16 bars of a 50s-style shuffle at 120 bpm (8 s a loop... |
 | `hall.go` | tunnelLamps are the ring tunnel's ceiling lamps. |
+| `hillpines.go` | hillPineScales are the sizes the models come in; a pine takes the nearest. |
 | `hills.go` | hillHeight is the terrain height at (x, y): 0 at the edge of the playable area, rising into rolling hills that reach 450 to 750 units at the outer ... |
 | `houses.go` | roofAccess are the ways up to the roofs that run past a house wall (x0, y0, x1, y1, world): the exterior stairs and the snowbank (roofs()) and the ... |
 | `main.go` | Layout constants (the street plan itself is in package layout). |
