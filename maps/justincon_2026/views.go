@@ -32,7 +32,7 @@ func views() []mapkit.View {
 		v("serverroom", -560, -250, -400, -560, -560, -420), v("farend", -1400, 0, 80, -3000, 0, 120),
 		// 8-unit stairs
 		v("basementStairs", -534, 1224, -120, -184, 1224, -30), v("hallStairs", -690, 360, -390, -792, 40, -190),
-		v("kitchenStairs", -284, 996, 60, -162, 1184, 0), v("serverDoor", -510, -130, -400, -510, -384, -415),
+		v("kitchenStairs", -284, 996, 60, -162, 1184, 0), v("serverDoor", -510, -130, -400, -510, -384, -415), v("serverExitButton", -560, -500, -405, -470, -388, -400),
 		v("stageSteps", 0, -60, -415, 0, -280, -455), v("roofStairs", -1620, 820, 100, -1440, 1110, 50),
 		// snowfall against the sky and the north row, from the park
 		v("snowfall", -300, 250, 40, 300, 900, 260),
