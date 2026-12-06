@@ -1,0 +1,38 @@
+name: triage
+
+# When an issue is opened, a small model (Claude Haiku) classifies it: actionable, needs-info, duplicate or
+# out-of-scope. It runs for anyone because it cannot change code: it has no tools and no repo access, this job
+# has only `issues: write`, and the script (.github/triage/triage.sh) applies a label from a fixed list and writes
+# the comment itself. Strangers are capped per day (TRIAGE_DAILY_CAP); collaborators are not.
+# Kill switch: set the repository variable AGENT_ENABLED to `false`. Needs the secret ANTHROPIC_API_KEY.
+# Runs main's copy of this file and script (issues events use the default branch), never anything from a PR.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: triage-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    if: vars.AGENT_ENABLED != 'false' && github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Triage the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          ASSOCIATION: ${{ github.event.issue.author_association }}
+        run: .github/triage/triage.sh

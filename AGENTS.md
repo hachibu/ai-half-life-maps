@@ -10,6 +10,9 @@ Read this whole file before changing anything.
 Agents run only when a human asks them to. The human's message is the task: there are no task issues, claims
 or gates to satisfy, only the checks in CI.
 
+Issues from other people are triaged automatically (`.github/workflows/triage.yml`): a small model adds a `triage:*`
+label and a comment, and nothing more. Those labels are hints for the human; they are not tasks for you.
+
 1. **Look for existing work first.** Search open and recently merged PRs: another session may already be on it.
    Ask the human only when the task is ambiguous in a way the code can't settle.
 2. **Read the lessons.** The "Lessons" section below lists every rule we learned the hard way, one line each, by
