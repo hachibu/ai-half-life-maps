@@ -626,7 +626,7 @@ var reel = []video.Clip{
 	{From: 59.5, To: 63.5, Speed: 2},     // the server room and its exit button
 	{From: 95.5, To: 99.5, Speed: 2},     // the rink and its Christmas trees
 	{From: 177.5, To: 180.5, Speed: 1.5}, // a house kitchen: stove, sink and counter
-	{From: 181.3, To: 188.23, Speed: 2},   // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
+	{From: 181.3, To: 188.23, Speed: 2},  // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
 	{From: 152.8, To: 156.8, Speed: 1.5}, // the zip line
 	{From: 162.2, To: 167.3, Speed: 1.5}, // the arcade cabinet and the secret level
 	{From: 167.3, To: 171.3, Speed: 2},   // up the water tower
