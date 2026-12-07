@@ -4,7 +4,7 @@
 //	ci previews store ARTIFACTS WORKTREE PREFIX     PNG previews -> WORKTREE/PREFIX/<map>/*.jpg
 //	ci previews comment WORKTREE PREFIX REPO REF RUN_URL    the PR's before/after markdown, to stdout
 //	ci previews gate WORKTREE PREFIX "map1 map2"    visual gate: exit 1 with reasons
-//	ci videocheck FILE...                           a walkthrough is 30.0 s, one video + one audio stream, Discord size, not dark
+//	ci videocheck FILE...                           a walkthrough is a whole 30 to 40 s, one video + one audio stream, Discord size, not dark
 //	ci compare BEFORE_DIR AFTER_DIR OUT.png [VIEW...]   side-by-side before/after sheet (default: the 6 most changed views)
 //	ci lessons --for FILE...                        only the lessons that apply to the files you will change
 //	ci codemap [--check]                            docs/CODEMAP.md: one line per package and file, from the doc comments

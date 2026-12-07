@@ -7,7 +7,7 @@
 //	go run ./maps/justincon_2026/video render    # build/justincon_2026/video/chunk_*.mp4 (2 workers)
 //	go run ./maps/justincon_2026/video audio     # build/justincon_2026/video/audio.wav
 //	go run ./maps/justincon_2026/video stills T… # single-frame clips at the given times
-//	go run ./maps/justincon_2026/video reel      # build/justincon_2026/justincon_2026_walkthrough.mp4 (30 s, Discord size)
+//	go run ./maps/justincon_2026/video reel      # build/justincon_2026/justincon_2026_walkthrough.mp4 (40 s, Discord size)
 //
 // make video MAP=justincon_2026 runs check, render and audio, joins them into the full-length film, and cuts the
 // walkthrough (reel) from it.
@@ -615,9 +615,9 @@ func audio(p paths) error {
 	return mapkit.WriteWAV(filepath.Join(p.vid, "audio.wav"), mix, sr)
 }
 
-// reel is the walkthrough (30 s, Discord size): the coolest moments of the full-length film, and, so the fixes people
+// reel is the walkthrough (40 s, Discord size): the coolest moments of the full-length film, and, so the fixes people
 // asked for show, the street's restyled houses, a house kitchen, the breaker, the server room exit button and the
-// secret level. Times are the film's.
+// secret level, and the new shops. Times are the film's.
 var reel = []video.Clip{
 	{From: 0, To: 9, Speed: 2},           // out of the nose-first plane and the float down
 	{From: 171.3, To: 177.3, Speed: 2},   // the street's Tudor and Colonial houses
@@ -627,6 +627,10 @@ var reel = []video.Clip{
 	{From: 95.5, To: 99.5, Speed: 2},     // the rink and its Christmas trees
 	{From: 177.5, To: 180.5, Speed: 1.5}, // a house kitchen: stove, sink and counter
 	{From: 181.3, To: 188.23, Speed: 2},  // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
+	{From: 103.5, To: 107.4, Speed: 1.5}, // Rewind Video: the aisles and the new releases
+	{From: 159.3, To: 161.8, Speed: 1},   // through the curtain into Rewind's back room
+	{From: 112.8, To: 115.8, Speed: 1.5}, // Elite Comics
+	{From: 124.5, To: 128.8, Speed: 1.5}, // inside Taco Tower: the menu board and the counter
 	{From: 152.8, To: 156.8, Speed: 1.5}, // the zip line
 	{From: 162.2, To: 167.3, Speed: 1.5}, // the arcade cabinet and the secret level
 	{From: 167.3, To: 171.3, Speed: 2},   // up the water tower

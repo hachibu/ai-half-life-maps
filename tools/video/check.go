@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"os"
 	"os/exec"
 	"regexp"
@@ -22,7 +21,7 @@ const (
 
 var (
 	errStreams = errors.New("the walkthrough must be one video and one audio stream")
-	errLength  = errors.New("the walkthrough is not ReelSeconds long")
+	errLength  = errors.New("the walkthrough is not a whole number of seconds long, or its streams differ")
 	errDark    = errors.New("too many dark frames")
 )
 
@@ -38,7 +37,8 @@ type probeOut struct {
 }
 
 // CheckFile checks a finished walkthrough: one video and one audio stream (a leftover chapter or data track made
-// players show the film's length), ReelSeconds long in the container and in both streams, under DiscordBytes,
+// players show the film's length), the same whole number of seconds (MinReelSeconds to MaxReelSeconds) in the container and
+// in both streams, under DiscordBytes,
 // and no more than 3% dark frames (mean luma under 50) outside the last second's fade to black.
 func CheckFile(path string) error {
 	out, err := exec.CommandContext(context.Background(), "ffprobe", "-v", "error", "-show_entries", //nolint:gosec // a fixed program with the file the caller named
@@ -57,21 +57,24 @@ func CheckFile(path string) error {
 	for _, s := range p.Streams {
 		lens = append(lens, s.Duration)
 	}
-	for _, l := range lens {
+	secs := 0
+	for i, l := range lens {
 		d, err := strconv.ParseFloat(l, 64)
-		if err != nil || math.Abs(d-ReelSeconds) > reelSlack {
-			return fmt.Errorf("%w: %s has a %q s part (want %.0f)", errLength, path, l, ReelSeconds)
+		n, ok := WholeSeconds(d)
+		if err != nil || !ok || (i > 0 && n != secs) {
+			return fmt.Errorf("%w: %s has a %q s part (want %d to %d, all the same)", errLength, path, l, MinReelSeconds, MaxReelSeconds)
 		}
+		secs = n
 	}
 	if n, _ := strconv.Atoi(p.Format.Size); n > DiscordBytes {
 		return fmt.Errorf("%w: %d bytes", errTooLarge, n)
 	}
-	return checkBrightness(path)
+	return checkBrightness(path, float64(secs))
 }
 
 var lumaRe = regexp.MustCompile(`pts_time:([\d.]+)|YAVG=([\d.]+)`)
 
-func checkBrightness(path string) error {
+func checkBrightness(path string, secs float64) error {
 	cmd := exec.CommandContext(context.Background(), "ffmpeg", "-v", "error", "-i", path, "-vf", //nolint:gosec // a fixed program with the file the caller named
 		"signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-")
 	pipe, err := cmd.StdoutPipe()
@@ -94,7 +97,7 @@ func checkBrightness(path string) error {
 			t, _ = strconv.ParseFloat(m[1], 64)
 		default:
 			y, _ := strconv.ParseFloat(m[2], 64)
-			if t <= ReelSeconds-closingFade {
+			if t <= secs-closingFade {
 				frames++
 				if y < darkLevel {
 					dark++
