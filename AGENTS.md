@@ -32,6 +32,13 @@ or gates to satisfy, only the checks in CI.
    the merge with the `hold` label (or by making the PR a draft). `main` requires branches to be
    up to date, so when `main` has moved on the PR waits: automerge never updates a branch, the fixer agent merges `main` into its own PRs (you do the same for yours). While `main` is red (the last release run failed) nothing merges: PRs wait with the
    `waiting-main` label and resume by themselves after a release succeeds, so fix `main` first. If a check fails, fix it and push. When a release or automerge run fails, `automation-alert.yml` opens an issue labelled `automation` (and `agent-skip`); the scheduled agents file one the same way for blockers of their own (`.github/scripts/report-problem.sh`, one open issue per problem). Never work an `automation` issue unless the owner asks.
+
+   **The scheduled agents.** A daily Haiku triage task labels new issues (`triage:actionable` or `triage:needs-info`,
+   and `effort:N` in points); a daily Sonnet fixer task then fixes the actionable ones from trusted authors (the
+   owner, members, collaborators), at most 5 a run, and skips any issue above `effort:8`. The label `agent-skip` keeps
+   both agents off an issue and `hold` stops a PR. Their instructions are `.github/agents/{triage,fixer}.md` on `main`
+   and are read fresh each run; the scheduled tasks themselves hold only the model, the schedule and the run limits, so
+   change behaviour by editing those files (the owner reviews them), not the task.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
    human corrected you, or when something took much longer than it should have. Update or replace an existing
    lesson rather than adding a near-duplicate, and delete lessons that no longer apply. Run `make readme` so the
@@ -170,6 +177,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Hide a secret room in the sky: wall its outside in sky texture (justincon_2026; [details](docs/lessons/2026-12-05-hidden-rooms-walled-in-sky.md))
 - Round props out in the open cost hundreds of leafs as brushes; make them studio models (justincon_2026; [details](docs/lessons/2026-12-05-props-as-studio-models.md))
 - Faces steeper than about 45 degrees make players slide; use them for slides and sled runs (justincon_2026; [details](docs/lessons/2026-12-05-steep-faces-slide.md))
+- Check the footprints of neighbouring buildings before adding one, and look at the seam in a view (justincon_2026; [details](docs/lessons/2026-12-06-new-buildings-can-overlap-old-ones.md))
 - Put every func_friction (or other trigger) zone of one kind in a single entity; each separate entity costs leafs (justincon_2026; [details](docs/lessons/2026-12-06-one-friction-entity-per-modifier.md))
 
 **Lighting**
