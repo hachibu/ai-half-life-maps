@@ -95,6 +95,15 @@ You only flag; you never fix, close, merge, push or touch issues here. Never dec
    within 2 days), remove the label stalled. Do not comment. Never touch the labels stuck, hold or agent-skip: those
    belong to the fixer and humans. If the PR has the label stuck, leave it entirely alone.
 
+## Reporting problems with the automation itself
+
+If something stops you from doing this job (you cannot read these instructions, `ci agent triage` fails, `gh` is
+blocked or refuses, labels cannot be changed), file an issue so the owner knows: `bash .github/scripts/report-problem.sh
+KEY "Automation problem: <what>" "<command, exact error, what you tried>"` from a clone of main (KEY: a short stable
+name such as `triage-tool-failed`). It opens one issue per KEY (labelled automation and agent-skip) or comments on the
+open one at most every 12 hours. At most 2 per run, facts only, no secrets. An issue for one task you could not
+score is not a problem report: skip it as usual.
+
 ## Final message
 
 Say how many issues you triaged (new and re-triaged), how many you scored (backfill), the count per verdict, how many
