@@ -183,10 +183,10 @@ var (
 		{143.8, mapkit.V3{-600, 600, 90}, mapkit.V3{-300, 805, 120}},
 		{146.3, mapkit.V3{600, 600, 90}, mapkit.V3{900, 805, 120}},
 	}
-	segBack = []key{
-		{146.3, mapkit.V3{-1936, 290, 66}, mapkit.V3{-1872, 288, 56}},
-		{147.5, mapkit.V3{-1890, 288, 64}, mapkit.V3{-1800, 300, 64}},
-		{148.8, mapkit.V3{-1805, 300, 64}, mapkit.V3{-1752, 320, 70}},
+	segBack = []key{ // through the curtain in Rewind's back wall into the back room
+		{146.3, mapkit.V3{-2008, 440, 66}, mapkit.V3{-2008, 540, 56}},
+		{147.5, mapkit.V3{-2008, 510, 64}, mapkit.V3{-2008, 600, 64}},
+		{148.8, mapkit.V3{-2060, 580, 66}, mapkit.V3{-1900, 650, 56}},
 	}
 	segJuke = []key{
 		{148.8, mapkit.V3{-2400, -430, 70}, mapkit.V3{-2533, -476, 40}},
