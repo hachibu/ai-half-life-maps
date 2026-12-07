@@ -15,12 +15,13 @@ import (
 
 // The shop's walls (outer faces) and height.
 const (
-	shopX0, shopX1 = -2560.0, -2144.0
-	shopY0, shopY1 = 200.0, 392.0 // front (street side) and back
-	shopH          = 128.0        // ceiling; the roof slab is shopH..shopH+16, the facade rises to shopFacade
-	shopFacade     = 184.0
-	shopDoorX0     = -2380.0
-	shopDoorX1     = -2316.0
+	shopX0, shopX1         = -2560.0, -2144.0
+	shopY0, shopY1         = 200.0, 552.0 // front (street side) and back: 336 deep inside, room to walk round the racks and tables
+	shopSideY0, shopSideY1 = 330.0, 394.0 // the side door in the west wall, 64 wide
+	shopH                  = 128.0        // ceiling; the roof slab is shopH..shopH+16, the facade rises to shopFacade
+	shopFacade             = 184.0
+	shopDoorX0             = -2380.0
+	shopDoorX1             = -2316.0
 )
 
 // eliteComics builds the shop.
@@ -34,23 +35,29 @@ func (g *gen) eliteComics() {
 func (g *gen) shopShell() {
 	const t = 16.0 // wall thickness
 	in := mapkit.Sides{}
-	brick := func(x0, y0, z0, x1, y1, z1 float64, inner string) string {
-		return g.box(x0, y0, z0, x1, y1, z1, "BRICK", mapkit.SetSide(in, inner, mapkit.T(texShopwall)))
-	}
 	g.w = append(g.w,
 		// the back wall carries the NEW RELEASES header; the east wall, behind the counter, is slatwall of figures
 		g.box(shopX0, shopY1-t, 0, shopX1, shopY1, shopH, "BRICK", mapkit.Sides{S: g.FitBox(texComicsBack, "s", shopX0, shopY1-t, shopX1, shopY1, 0, shopH)}),
-		brick(shopX0, shopY0+t, 0, shopX0+t, shopY1-t, shopH, "e"), // west
+		// the west wall, with a side door (so players can come and go without turning round at the counter)
 		g.box(shopX1-t, shopY0+t, 0, shopX1, shopY1-t, shopH, "BRICK", mapkit.Sides{W: g.FitBox(texSlatwall, "w", shopX1-t, shopY0+t, shopX1, shopY1-t, 0, shopH)}),
 		g.box(shopX0+t, shopY0+t, 0, shopX1-t, shopY1-t, 2, texVCT), // floor: 12-unit vinyl tiles
 		g.box(shopX0, shopY0, shopH, shopX1, shopY1, shopH+16, texTrim,
 			mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}), // roof
 		g.box(shopX0, shopY0, shopH+16, shopX1, shopY0+t, shopFacade, "BRICK"), // facade over the storefront
 	)
-	// fluorescent panels and their light
-	for _, x := range []float64{-2480, -2352, -2224} {
-		g.decor = append(g.decor, g.box(x-40, 270, shopH-3, x+40, 322, shopH, texLamp))
-		g.light(x, 296, shopH-24, [3]int{235, 245, 255}, 150)
+	g.w = append(g.w, g.wallY(shopY0+t, shopY1-t, shopX0, shopX0+t, 0, shopH, "BRICK", [][4]float64{{shopSideY0, shopSideY1, 0, 96}},
+		mapkit.SetSide(in, "e", mapkit.T(texShopwall)))...)
+	// the side door's frame outside
+	g.decor = append(g.decor,
+		g.box(shopX0-4, shopSideY0-4, 0, shopX0, shopSideY0, 100, texTrim),
+		g.box(shopX0-4, shopSideY1, 0, shopX0, shopSideY1+4, 100, texTrim),
+		g.box(shopX0-4, shopSideY0-4, 96, shopX0, shopSideY1+4, 100, texTrim))
+	// fluorescent panels and their light, two rows
+	for _, y := range []float64{296, 456} {
+		for _, x := range []float64{-2480, -2352, -2224} {
+			g.decor = append(g.decor, g.box(x-40, y-26, shopH-3, x+40, y+26, shopH, texLamp))
+			g.light(x, y, shopH-24, [3]int{235, 245, 255}, 150)
+		}
 	}
 }
 
@@ -106,14 +113,16 @@ func (g *gen) shopInside() {
 	for _, r := range [][2]float64{{x0 + 8, -2368}, {-2352, x1 - 8}} {
 		g.w = append(g.w, g.box(r[0], y1-16, 0, r[1], y1, 100, texStep, mapkit.Sides{S: mapkit.T(texComicWall)}))
 	}
-	g.w = append(g.w, g.box(x0, y0+64, 0, x0+16, y1-24, 100, texStep, mapkit.Sides{E: mapkit.T(texTradeShelf)}))
+	for _, r := range [][2]float64{{y0 + 64, shopSideY0 - 8}, {shopSideY1 + 8, y1 - 24}} { // (the side door's gap is left clear)
+		g.w = append(g.w, g.box(x0, r[0], 0, x0+16, r[1], 100, texStep, mapkit.Sides{E: mapkit.T(texTradeShelf)}))
+	}
 	// two spinner racks
-	for _, c := range [][2]float64{{-2500, 255}, {-2200, 335}} {
+	for _, c := range [][2]float64{{-2450, 256}, {-2210, 480}} {
 		g.w = append(g.w, g.cyl(c[0], c[1], 14, 0, 74, texComicSpin))
 		g.decor = append(g.decor, g.cyl(c[0], c[1], 15, 74, 78, texMetal))
 	}
 	// back-issue bins: two tables of long white boxes
-	for _, t := range [][2]float64{{-2420, 300}, {-2290, 300}} {
+	for _, t := range [][2]float64{{-2440, 430}, {-2260, 430}} { // 100+ units from the racks, the side door and each other
 		g.w = append(g.w, g.box(t[0]-36, t[1]-20, 0, t[0]+36, t[1]+20, 30, texStep))
 		for _, dy := range []float64{-14, 0, 14} {
 			g.decor = append(g.decor, g.box(t[0]-32, t[1]+dy-6, 30, t[0]+32, t[1]+dy+6, 42, texLongbox, mapkit.Sides{Top: mapkit.T(texLongboxTop)}))
@@ -128,7 +137,7 @@ func (g *gen) shopInside() {
 	g.decor = append(g.decor, g.sign(texStandee, -2420, y0+40, 0, -2380, y0+42, 78, "s"))
 	// a spawn and some ammo by the bins
 	g.spawn(-2350, 250, 2)
-	g.ammo(-2300, 340, 2)
+	g.ammo(-2300, 350, 2)
 }
 
 // ---- textures

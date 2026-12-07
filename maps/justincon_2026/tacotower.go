@@ -16,12 +16,14 @@ import (
 
 // The building's walls (outer faces), the tower and the lane.
 const (
-	ttX0, ttX1 = -2560.0, -2240.0
-	ttY0, ttY1 = -620.0, -380.0 // back and front (street side)
-	ttH        = 120.0
-	ttDoorX0   = -2420.0
-	ttDoorX1   = -2356.0
-	ttLane     = 72.0 // drive-thru lane width
+	ttX0, ttX1         = -2560.0, -2240.0
+	ttY0, ttY1         = -780.0, -380.0 // back and front (street side): 368 deep, the counter and kitchen at the back
+	ttWinY0, ttWinY1   = -700.0, -640.0 // the drive-thru window in the east wall, at the counter
+	ttSideY0, ttSideY1 = -600.0, -536.0 // the side door in the west wall, 64 wide
+	ttH                = 120.0
+	ttDoorX0           = -2420.0
+	ttDoorX1           = -2356.0
+	ttLane             = 72.0 // drive-thru lane width
 )
 
 // tacoTower builds the restaurant, the lane and the car at the window.
@@ -61,15 +63,21 @@ func (g *gen) ttShell() {
 		front = append(front, [4]float64{w[0], w[1], sill, head})
 	}
 	front = append(front, [4]float64{ttDoorX0, ttDoorX1, 0, 104})
+	// west wall, with a side door onto the lane's edge
+	g.w = append(g.w, g.wallY(ttY0+t, ttY1-t, ttX0, ttX0+t, 0, ttH, texStucco, [][4]float64{{ttSideY0, ttSideY1, 0, 96}},
+		mapkit.SetSide(mapkit.Sides{}, "e", mapkit.T(texTTWall)))...)
+	g.decor = append(g.decor,
+		g.box(ttX0-4, ttSideY0-4, 0, ttX0, ttSideY0, 100, texClaytile),
+		g.box(ttX0-4, ttSideY1, 0, ttX0, ttSideY1+4, 100, texClaytile),
+		g.box(ttX0-4, ttSideY0-4, 96, ttX0, ttSideY1+4, 100, texClaytile))
 	wall(ttY1-t, ttY1, front, "s")
 	wall(ttY0, ttY0+t, nil, "n")
 	g.w = append(g.w,
-		stucco(ttX0, ttY0+t, 0, ttX0+t, ttY1-t, ttH, "e"),
 		// east wall with the drive-thru window
-		stucco(ttX1-t, ttY0+t, 0, ttX1, -540, ttH, "w"),
-		stucco(ttX1-t, -540, 0, ttX1, -480, 44, "w"),
-		stucco(ttX1-t, -540, 92, ttX1, -480, ttH, "w"),
-		stucco(ttX1-t, -480, 0, ttX1, ttY1-t, ttH, "w"),
+		stucco(ttX1-t, ttY0+t, 0, ttX1, ttWinY0, ttH, "w"),
+		stucco(ttX1-t, ttWinY0, 0, ttX1, ttWinY1, 44, "w"),
+		stucco(ttX1-t, ttWinY0, 92, ttX1, ttWinY1, ttH, "w"),
+		stucco(ttX1-t, ttWinY1, 0, ttX1, ttY1-t, ttH, "w"),
 		g.box(ttX0+t, ttY0+t, 0, ttX1-t, ttY1-t, 2, texTerracotta),
 		g.box(ttX0, ttY0, ttH, ttX1, ttY1, ttH+14, texStucco, mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}),
 	)
@@ -83,8 +91,10 @@ func (g *gen) ttShell() {
 	}
 	g.decor = append(g.decor, g.box(ttX0-2, ttY1, ttH-12, ttX1+2, ttY1+2, ttH-6, texPurple))
 	// lights inside and out
-	for _, x := range []float64{-2480, -2320} {
-		g.light(x, -500, ttH-20, [3]int{255, 220, 170}, 160)
+	for _, y := range []float64{-450, -560, -690} {
+		for _, x := range []float64{-2480, -2320} {
+			g.light(x, y, ttH-20, [3]int{255, 220, 170}, 160)
+		}
 	}
 	g.light(-2400, ttY1+60, 110, [3]int{255, 200, 120}, 140)
 }
@@ -121,8 +131,9 @@ func (g *gen) ttTower() {
 func (g *gen) ttInside() {
 	const x0, x1, y0, y1 = ttX0 + 16, ttX1 - 16, ttY0 + 16, ttY1 - 16
 	// the counter runs across the back third; the kitchen behind it reaches the drive-thru window
-	g.w = append(g.w, g.box(x0+40, -520, 0, x1-90, -496, 40, texPurple, mapkit.Sides{N: mapkit.T(texTTCounter), Top: mapkit.T("COUNTER")}))
-	g.decor = append(g.decor, g.box(-2340, -516, 40, -2316, -500, 54, texCrt),
+	const cy = -676.0 // the counter's front edge; the dining room is 280 deep in front of it
+	g.w = append(g.w, g.box(x0+40, cy-24, 0, x1-90, cy, 40, texPurple, mapkit.Sides{N: mapkit.T(texTTCounter), Top: mapkit.T("COUNTER")}))
+	g.decor = append(g.decor, g.box(-2340, cy-20, 40, -2316, cy-4, 54, texCrt),
 		g.sign(texMenuBoard, -2500, y0, 64, -2300, y0+2, 112, "n"))
 	g.w = append(g.w, g.box(x0+8, y0, 0, x0+60, y0+24, 60, texMetal, mapkit.Sides{N: g.FitBox(texSoda, "n", x0+8, y0, x0+60, y0+24, 0, 60)})) // soda fountain
 	g.decor = append(g.decor, g.Sign(texTrashBin, x0+8, y1-60, 0, x0+24, y1-40, 40, "e", texPurple))                                          // the bin by the door
@@ -163,11 +174,11 @@ func (g *gen) ttDriveThru() {
 	g.w = append(g.w, g.box(east+l+10, back+20, 0, east+l+16, back+26, 60, texMetal))
 	g.decor = append(g.decor, g.sign(texMenuBoard, east+l+16, back+4, 50, east+l+18, back+64, 96, "w"),
 		g.box(east+l+6, back+70, 36, east+l+14, back+80, 50, texMetal),
-		g.box(ttX1, -548, 96, ttX1+20, -472, 100, texClaytile, mapkit.Sides{Top: mapkit.T(texRoofsnow)}),
-		g.sign(texPickup, ttX1, -536, 100, ttX1+2, -484, 112, "e"))
-	g.shopWindow("taco", g.box(ttX1-12, -540, 44, ttX1-8, -480, 92, "GLASS"))
+		g.box(ttX1, ttWinY0-8, 96, ttX1+20, ttWinY1+8, 100, texClaytile, mapkit.Sides{Top: mapkit.T(texRoofsnow)}),
+		g.sign(texPickup, ttX1, ttWinY0+4, 100, ttX1+2, ttWinY1-4, 112, "e"))
+	g.shopWindow("taco", g.box(ttX1-12, ttWinY0, 44, ttX1-8, ttWinY1, 92, "GLASS"))
 	// the car at the window, waiting for its order
-	g.car(east+l/2, -510, texCarred, false)
+	g.car(east+l/2, (ttWinY0+ttWinY1)/2, texCarred, false)
 }
 
 // ---- textures
