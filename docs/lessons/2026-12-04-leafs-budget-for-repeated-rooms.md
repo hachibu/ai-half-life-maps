@@ -23,3 +23,6 @@ the same brushes in 2048-unit chunks.
 - Prefer one brush with a detailed texture (a table side showing a shelf of magazines) over several small brushes.
 - Keep decoration in 2048-unit chunks. Distant scenery (the hills) can be coarser to free room.
 - Leave a few hundred leafs of headroom for the next change.
+- To make room, trade scenery for it: the hills' cell size (coarser terrain), hill pines as studio models, and fewer
+  street pines, Christmas trees and snowmen freed about 960 leafs for the shops (#173) without touching anything
+  players use. Free leafs from scenery nobody walks on before cutting rooms.
