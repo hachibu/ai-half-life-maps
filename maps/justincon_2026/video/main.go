@@ -58,7 +58,8 @@ var segA = []key{
 	{4.5, mapkit.V3{-2860, 150, 80}, mapkit.V3{-2944, 200, 70}},
 	{6.5, mapkit.V3{-2700, 60, 100}, mapkit.V3{-1500, 100, 100}},
 	{10.0, mapkit.V3{-1700, 0, 110}, mapkit.V3{-900, 300, 80}},
-	{13.0, mapkit.V3{-1100, 320, 120}, mapkit.V3{-835, 410, 40}},
+	{11.6, mapkit.V3{-1300, 20, 110}, mapkit.V3{-900, 300, 80}}, // stays on the street, in front of Old Ember Bar-B-Q
+	{13.0, mapkit.V3{-1100, 250, 120}, mapkit.V3{-835, 410, 40}},
 	{15.5, mapkit.V3{-700, 600, 110}, mapkit.V3{0, 640, 90}},
 	{18.0, mapkit.V3{250, 650, 80}, mapkit.V3{384, 900, 75}},
 	{20.0, mapkit.V3{384, 760, 64}, mapkit.V3{384, 1000, 64}},
@@ -219,7 +220,17 @@ var (
 		{166.3, mapkit.V3{1236, 892, 74}, mapkit.V3{1352, 1000, 24}},
 		{168.0, mapkit.V3{1250, 904, 72}, mapkit.V3{1356, 1010, 26}},
 	}
-	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen}
+	// segBBQ: Old Ember Bar-B-Q on the west street: the front and its sign, in at the door, down the order line to the
+	// counter and its red neon sign, then across the dining room.
+	segBBQ = []key{
+		{168.0, mapkit.V3{-1420, -60, 130}, mapkit.V3{-1500, 232, 160}},
+		{169.6, mapkit.V3{-1440, 120, 80}, mapkit.V3{-1500, 260, 90}},
+		{171.0, mapkit.V3{-1472, 262, 100}, mapkit.V3{-1500, 640, 70}},
+		{173.2, mapkit.V3{-1472, 400, 100}, mapkit.V3{-1472, 700, 100}},
+		{175.0, mapkit.V3{-1250, 300, 90}, mapkit.V3{-1760, 360, 40}},
+		{176.5, mapkit.V3{-1300, 330, 90}, mapkit.V3{-1760, 400, 40}},
+	}
+	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ}
 )
 
 // The tour's parts were written from 0; they play after the opening drop.
@@ -236,7 +247,7 @@ var segs = append([][]key{segPlane, segA, segB, segC, segD}, funSegs...)
 
 // dur is the full-length film (the last segment's last key plus the opening drop: package vars are set before init
 // shifts the keys).
-var dur = func() float64 { return segKitchen[len(segKitchen)-1].t + intro }()
+var dur = func() float64 { return segBBQ[len(segBBQ)-1].t + intro }()
 
 // The plane flies its loop once you've jumped (as in the game: a func_tracktrain on an oval of 24 path_tracks,
 // plane.go): it waits at the start while the camera's in the cabin, then sets off at its start speed. Its yaw
@@ -609,14 +620,14 @@ func audio(p paths) error {
 // secret level. Times are the film's.
 var reel = []video.Clip{
 	{From: 0, To: 9, Speed: 2},           // out of the nose-first plane and the float down
-	{From: 171.3, To: 177.3, Speed: 1.5}, // the street's Tudor and Colonial houses
+	{From: 171.3, To: 177.3, Speed: 2},   // the street's Tudor and Colonial houses
 	{From: 13, To: 17.5, Speed: 1.5},     // the west street and the breaker
 	{From: 55, To: 59, Speed: 2},         // POWER RESTORED
 	{From: 59.5, To: 63.5, Speed: 2},     // the server room and its exit button
 	{From: 95.5, To: 99.5, Speed: 2},     // the rink and its Christmas trees
-	{From: 177.5, To: 181, Speed: 1.5},   // a house kitchen: stove, sink and counter
-	{From: 152.2, To: 156.8, Speed: 1.5}, // the zip line
-	{From: 156.8, To: 159.3, Speed: 1.5}, // Christmas lights and snowmen
+	{From: 177.5, To: 180.5, Speed: 1.5}, // a house kitchen: stove, sink and counter
+	{From: 181.3, To: 188.23, Speed: 2},   // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
+	{From: 152.8, To: 156.8, Speed: 1.5}, // the zip line
 	{From: 162.2, To: 167.3, Speed: 1.5}, // the arcade cabinet and the secret level
 	{From: 167.3, To: 171.3, Speed: 2},   // up the water tower
 }
