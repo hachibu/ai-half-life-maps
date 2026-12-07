@@ -5,7 +5,7 @@
 #   make test  MAP=justincon_2026     structure/limits, placements, wiring, walk routes, preview cameras
 #   make unit                      Go unit tests (go test): the helpers that must match the old generator's output
 #   make views MAP=justincon_2026     preview images  -> build/justincon_2026/previews/
-#   make video MAP=justincon_2026     the walkthrough: exactly 30 s of highlights, Discord size (maps with video/main.go)
+#   make video MAP=justincon_2026     the walkthrough: 30 to 40 s of highlights, Discord size (maps with video/main.go)
 #   make quick MAP=x               the fast loop (about a minute): vet, gofmt, unit tests, a draft build (fast VIS and lighting,
 #                                  same limits as the real one) and every check. Run it after each change; CI does the full build.
 #   make setup                     check the toolchain (go, ffmpeg, cmake, golangci-lint), build the tools and SDHLT
@@ -14,7 +14,7 @@
 #   make lint-changed              lint only what differs from origin/main (seconds, not minutes)
 #   make baseline MAP=x            save the current previews as the "before" (run before you edit)
 #   make compare MAP=x [VIEWS="a b"]   one before/after sheet -> build/compare_x.png (default: the 6 most changed views)
-#   make video-check MAP=x         the walkthrough is 30.0 s, one video + one audio stream, Discord size, not dark
+#   make video-check MAP=x         the walkthrough is a whole 30 to 40 s, one video + one audio stream, Discord size, not dark
 #   make all                       build + test every map
 #   make buildkey MAP=x            a fingerprint of what `make build` compiles (CI reuses a compiled map when it matches)
 #   make readme [V=<commit>]       regenerate README screenshot sections (V: a previews commit, so browsers refetch

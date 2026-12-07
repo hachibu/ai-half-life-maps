@@ -53,7 +53,7 @@ or gates to satisfy, only the checks in CI.
   it looks.
 - `make lint-changed` lints only what differs from `origin/main`. `make lint` is the full run CI does.
 - `make baseline MAP=<map>` before editing, `make compare MAP=<map>` after `make views`: one before/after image.
-- `make video-check MAP=<map>`: the walkthrough is 30.0 s, two streams, Discord size, not dark.
+- `make video-check MAP=<map>`: the walkthrough is a whole 30 to 40 s, two streams, Discord size, not dark.
 - `make test` also runs `mapcheck assets`: no Go format leaks in entity values, lights are numbers, the map's own
   models exist; a texture registered twice fails the build with its name.
 - JustinCon features are one file each (`go run ./tools/cmd/ci new feature justincon_2026 <name>`; recipe in
@@ -126,7 +126,7 @@ build/                      everything generated (git-ignored); build/bin/ holds
 make build MAP=<name>                  # generate, compile (SDHLT), package -> build/<name>/<name>.zip
 make test  MAP=<name>                  # structure + limits, placements, wiring, routes, view cameras
 make views MAP=<name>                  # preview PNGs in build/<name>/previews/
-make video MAP=<name>                  # walkthrough mp4: ~30 s of highlights, Discord size (if the map has a video/ program)
+make video MAP=<name>                  # walkthrough mp4: 30 to 40 s of highlights, Discord size (if the map has a video/ program)
 make unit                              # Go unit tests (seconds): helpers that must match the old generator's output
 make lint                              # golangci-lint (gofumpt, go vet, staticcheck, errcheck, unused, ...); `golangci-lint fmt -c tools/.golangci.yml` fixes formatting
 make all                               # build + test every map
@@ -160,7 +160,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Run `make readme` after adding, renaming or removing a view or a map, or CI's plan job fails ([details](docs/lessons/2026-11-29-make-readme-after-views.md))
 - Renaming a map renames every asset with the map's name in it; replace whole words and grep for leftovers (justincon_2026; [details](docs/lessons/2026-11-29-renaming-a-map.md))
 - Iterate with make quick (about a minute); run the full build once, before pushing ([details](docs/lessons/2026-12-05-iterate-with-make-quick.md))
-- The walkthrough video is a 30-second, Discord-size reel of the coolest moments, cut from a full film ([details](docs/lessons/2026-12-05-walkthrough-is-a-discord-reel.md))
+- The walkthrough video is a 30 to 40 second, Discord-size reel of the coolest moments, cut from a full film ([details](docs/lessons/2026-12-05-walkthrough-is-a-discord-reel.md))
 
 **Geometry**
 
