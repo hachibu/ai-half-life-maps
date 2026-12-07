@@ -156,8 +156,23 @@ branches in this repo, not draft, without the labels hold or stuck):
 When the time is up, leave what remains: the next run's loop or a human continues. Report how many landed and how many are
 still open.
 
+## Reporting problems with the automation itself
+
+When something stops YOU from doing the job (not a single issue's difficulty: that is what the labels stuck and
+agent-skip and the comment on the issue are for), tell the owner with an issue, so it does not go unnoticed. Cases: you
+cannot read these instructions, `ci agent` fails or prints nothing useful, a tool you need is blocked or will not
+install (the lint install, `gh`, the network allowlist, SDHLT), main stays red (see Main health) or a release keeps
+failing, pushes or merges are refused, automerge does not merge a green PR for no reason you can see.
+
+Run `bash .github/scripts/report-problem.sh KEY "Automation problem: <what>" "<what you ran, the exact error, what
+you tried, what the owner could change>"` from a clone of main (KEY: a short stable name such as `lint-blocked`,
+`ci-agent-failed`, `main-red`). It opens ONE issue per KEY (labelled automation and agent-skip, so no agent works
+on it) or comments on the open one at most every 12 hours. File at most 3 per run, only for real blockers, and include
+only facts: command, error text, what you did about it, no guesses presented as findings. Never put tokens or secrets in
+it. Then carry on with whatever you still can do.
+
 ## Final message
 
-List whether main was healthy, the stuck-PR sweep results (PRs fixed, marked stuck, closed), the PRs landed or still open,
+List whether main was healthy, the stuck-PR sweep results (PRs fixed, marked stuck, closed), the PRs landed or still open, the automation problems you reported (issue numbers),
 the leaf headroom per map, the plan (the issues chosen with their points and the budget used), then the outcome per issue (PR link, or gave
 up and why with the relabel done), and any problem you hit. Keep it short.

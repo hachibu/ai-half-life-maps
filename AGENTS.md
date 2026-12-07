@@ -31,7 +31,7 @@ or gates to satisfy, only the checks in CI.
    (`.github/`, `tools/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`): the owner reviews and merges those. A human stops
    the merge with the `hold` label (or by making the PR a draft). `main` requires branches to be
    up to date, so when `main` has moved on the PR waits: automerge never updates a branch, the fixer agent merges `main` into its own PRs (you do the same for yours). While `main` is red (the last release run failed) nothing merges: PRs wait with the
-   `waiting-main` label and resume by themselves after a release succeeds, so fix `main` first. If a check fails, fix it and push.
+   `waiting-main` label and resume by themselves after a release succeeds, so fix `main` first. If a check fails, fix it and push. When a release or automerge run fails, `automation-alert.yml` opens an issue labelled `automation` (and `agent-skip`); the scheduled agents file one the same way for blockers of their own (`.github/scripts/report-problem.sh`, one open issue per problem). Never work an `automation` issue unless the owner asks.
 7. **Learn.** Add a lesson in the same PR (format: `docs/lessons/README.md`) when a check went red, when the
    human corrected you, or when something took much longer than it should have. Update or replace an existing
    lesson rather than adding a near-duplicate, and delete lessons that no longer apply. Run `make readme` so the
