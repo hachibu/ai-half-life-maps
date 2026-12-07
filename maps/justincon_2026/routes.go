@@ -82,7 +82,7 @@ func routes() []mapkit.Route {
 		r("Old Ember dining: aisle between the tables and the booths", 2, p(-1472, 300, -1670, 300, -1670, 440, -1540, 440, -1472, 440, -1340, 440, -1340, 300, -1472, 300)),
 		r("jump plane: aft spawn -> along the cabin -> to the door", 820, p(240, 0, -200, 0, 0, 0, 80, 0, 80, 40)),
 		r("west street -> Rewind Video -> round the aisle", 0, p(-1968, 60, -1968, 232, -2035, 300, -2035, 440, -2035, 500)),
-		r("Rewind Video: door -> back door -> the yard", 0, p(-1968, 60, -1968, 232, -2035, 300, -2035, 440, -2008, 480, -2008, 600)),
+		r("Rewind Video: door -> curtain -> back room -> yard door -> the yard", 0, p(-1968, 60, -1968, 232, -2035, 300, -2035, 440, -2008, 480, -2008, 540, -2008, 620, -2008, 740)),
 		r("Rewind Video: the east side, past the candy stand and the aisle", 0, p(-1968, 60, -1968, 300, -1940, 360, -1940, 500)),
 		r("west street -> breaker 3", 0, p(-2500, 60, -2900, 60, -2915, 200)),
 		r("back yard -> steam vent", 0, p(384, -1400, 384, -1316)),

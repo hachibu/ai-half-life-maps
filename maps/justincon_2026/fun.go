@@ -221,12 +221,12 @@ func (g *gen) jukebox() {
 		"health", 7, "spawnflags", 4+16, "pitch", 100, "pitchstart", 100)
 }
 
-// The back room: behind a curtain in Rewind Video's east wall, a little room east of the store.
+// The back room: behind a curtain in Rewind Video's back wall, a little room north of the store (it used to be east of
+// it, where Old Ember Bar-B-Q's wall now stands). A door in its north wall leads out to the yard, so the store, the back
+// room and the yard make a way through.
 const (
-	brX0, brX1 = rvX1, -1752.0
-	brY0, brY1 = 248.0, 392.0
-	brDoorY0   = 266.0
-	brDoorY1   = 310.0
+	brX0, brX1 = rvX0, rvX1
+	brY0, brY1 = rvY1, rvY1 + 144
 	brDoorH    = 76.0
 )
 
@@ -235,14 +235,19 @@ func (g *gen) backRoom() {
 	const t = 16.0
 	in := mapkit.T(texRewindWall)
 	g.w = append(g.w,
-		g.box(brX0, brY0, 0, brX1, brY0+t, rvH, texBlock, mapkit.Sides{N: in}),
-		g.box(brX0, brY1-t, 0, brX1, brY1, rvH, texBlock, mapkit.Sides{S: in}),
-		g.box(brX1-t, brY0+t, 0, brX1, brY1-t, rvH, texBlock, mapkit.Sides{W: g.FitBox(texLegends, "w", brX1-t, brY0+t, brX1, brY1-t, 0, rvH)}),
-		g.box(brX0, brY0+t, 0, brX1-t, brY1-t, 2, texVideoCarpet),
+		// the walls: Rewind's back wall is its south wall; the north wall has a door out to the yard
+		g.box(brX0, brY0, 0, brX0+t, brY1, rvH, texBlock, mapkit.Sides{E: in}),
+		g.box(brX1-t, brY0, 0, brX1, brY1, rvH, texBlock, mapkit.Sides{W: g.FitBox(texLegends, "w", brX1-t, brY0, brX1, brY1, 0, rvH)}),
+		g.box(brX0+t, brY0, 0, brX1-t, brY1-t, 2, texVideoCarpet),
 		g.box(brX0, brY0, rvH, brX1, brY1, rvH+14, texTrim, mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}),
-		g.box(brX0+10, brY1-t-36, 0, brX0+70, brY1-t, 18, texCouch), // the sofa
+		g.box(brX0+t, brY0+48, 0, brX0+t+36, brY0+108, 18, texCouch), // the sofa, against the west wall
 	)
-	g.bent("func_illusionary", []string{g.Sign(texCurtain, rvX1-10, brDoorY0, 0, rvX1-8, brDoorY1, brDoorH, "w", texCurtain)})
+	g.w = append(g.w, g.wallX(brX0+t, brX1-t, brY1-t, brY1, 0, rvH, texBlock, [][4]float64{{rvBackX0, rvBackX1, 0, 96}}, mapkit.Sides{S: in})...)
+	g.decor = append(g.decor, // the yard door's frame, outside
+		g.box(rvBackX0-4, brY1, 0, rvBackX0, brY1+4, 100, texBlock),
+		g.box(rvBackX1, brY1, 0, rvBackX1+4, brY1+4, 100, texBlock),
+		g.box(rvBackX0-4, brY1, 96, rvBackX1+4, brY1+4, 100, texBlock))
+	g.bent("func_illusionary", []string{g.Sign(texCurtain, rvBackX0, rvY1-10, 0, rvBackX1, rvY1-8, brDoorH, "s", texCurtain)})
 	g.light((brX0+brX1)/2, (brY0+brY1)/2, rvH-20, [3]int{255, 90, 110}, 90)
 }
 

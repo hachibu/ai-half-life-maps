@@ -19,7 +19,7 @@ func views() []mapkit.View {
 		v("flakGun", -690, 90, 95, -800, 0, 55), v("sledHill", -2440, 70, 130, -2900, -70, 140),
 		v("zipLine", 150, 200, 110, 384, 846, 200),
 		v("tvRoom", -1302, 946, 60, -1117, 946, 56),
-		v("jukebox", -2420, -440, 70, -2533, -476, 40), v("backRoom", -1862, 290, 62, -1760, 330, 60),
+		v("jukebox", -2420, -440, 70, -2533, -476, 40), v("backRoom", -2090, 580, 70, -1890, 650, 50),
 		v("arcade", 664, 240, -404, 814, 241, -404), v("secretLevel", 1380, 1080, -1240, 1650, 1260, -1266),
 		v("icyCorner", 770, 390, 90, 1024, 576, 0), v("lanNames", -590, 10, -404, -490, -100, -432),
 		v("livingRoom", 1152, 920, 66, 922, 966, 24), v("kitchen", 1222, 880, 76, 1350, 990, 22),
@@ -44,7 +44,7 @@ func views() []mapkit.View {
 		v("longStreet", 1800, 0, 300, -3000, 0, 100),
 		// the three shops, deeper now: from the door to the back, and the side or back doors
 		v("comicsDeep", -2348, 236, 80, -2350, 540, 60), v("comicsSideDoor", -2300, 362, 70, -2570, 362, 60),
-		v("rewindDeep", -1968, 236, 80, -2000, 540, 60), v("rewindBackDoor", -2040, 470, 70, -2008, 560, 50),
+		v("rewindDeep", -1968, 236, 80, -2000, 540, 60), v("rewindBackDoor", -2008, 480, 70, -2008, 580, 50), v("backRoomYard", -2008, 640, 70, -2008, 740, 50),
 		v("tacoDining", -2400, -410, 80, -2400, -690, 60), v("tacoSideDoor", -2380, -568, 70, -2570, -568, 60),
 	}, featureViews()...)
 }

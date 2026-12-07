@@ -15,7 +15,7 @@ import (
 const (
 	rvX0, rvX1         = -2112.0, -1872.0
 	rvY0, rvY1         = 200.0, 552.0     // front (street side) and back
-	rvBackX0, rvBackX1 = -2040.0, -1976.0 // the back door, 64 wide, in the back wall
+	rvBackX0, rvBackX1 = -2040.0, -1976.0 // the doorway to the back room, 64 wide, in the back wall (and the back room's yard door)
 	rvH                = 120.0
 	rvFacade           = 172.0
 	rvDoorX0           = -2000.0
@@ -31,12 +31,9 @@ func (g *gen) rewindVideo() {
 	g.w = append(g.w,
 		wall(rvX0, rvY1-t, rvBackX0, rvY1, 0, "s"), // the back wall, with a back door out to the yard
 		wall(rvBackX1, rvY1-t, rvX1, rvY1, 0, "s"),
-		wall(rvBackX0, rvY1-t, rvBackX1, rvY1, 96, "s"),
+		wall(rvBackX0, rvY1-t, rvBackX1, rvY1, brDoorH, "s"), // over the curtained doorway to the back room (backRoom, fun.go)
 		wall(rvX0, rvY0+t, rvX0+t, rvY1-t, 0, "e"),
-		// the east wall, with the curtained doorway to the back room (backRoom, fun.go)
-		wall(rvX1-t, rvY0+t, rvX1, brDoorY0, 0, "w"),
-		wall(rvX1-t, brDoorY1, rvX1, rvY1-t, 0, "w"),
-		wall(rvX1-t, brDoorY0, rvX1, brDoorY1, brDoorH, "w"),
+		wall(rvX1-t, rvY0+t, rvX1, rvY1-t, 0, "w"),
 		g.box(rvX0+t, rvY0+t, 0, rvX1-t, rvY1-t, 2, texVideoCarpet),
 		g.box(rvX0, rvY0, rvH, rvX1, rvY1, rvH+14, texTrim, mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}),
 		g.box(rvX0, rvY0, rvH+14, rvX1, rvY0+t, rvFacade, texBlock),
@@ -88,12 +85,6 @@ func (g *gen) rewindVideo() {
 			g.light(x, y, rvH-24, [3]int{235, 240, 255}, 140)
 		}
 	}
-	// the back door's frame, outside
-	g.decor = append(g.decor,
-		g.box(rvBackX0-4, rvY1, 0, rvBackX0, rvY1+4, 100, texBlock),
-		g.box(rvBackX1, rvY1, 0, rvBackX1+4, rvY1+4, 100, texBlock),
-		g.box(rvBackX0-4, rvY1, 96, rvBackX1+4, rvY1+4, 100, texBlock))
-	g.ammo(-2002, 300, 2)
 }
 
 // ---- textures
