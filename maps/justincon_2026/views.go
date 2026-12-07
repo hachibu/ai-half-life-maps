@@ -42,5 +42,9 @@ func views() []mapkit.View {
 		v("parkedCar", -330, 560, 64, -480, 650, 40), v("houseCorner", -720, 690, 64, -600, 860, 120),
 		// the whole street from the east end: about 4900 units, past the game's default 4096 draw distance
 		v("longStreet", 1800, 0, 300, -3000, 0, 100),
+		// the three shops, deeper now: from the door to the back, and the side or back doors
+		v("comicsDeep", -2348, 236, 80, -2350, 540, 60), v("comicsSideDoor", -2300, 362, 70, -2570, 362, 60),
+		v("rewindDeep", -1968, 236, 80, -2000, 540, 60), v("rewindBackDoor", -2040, 470, 70, -2008, 560, 50),
+		v("tacoDining", -2400, -410, 80, -2400, -690, 60), v("tacoSideDoor", -2380, -568, 70, -2570, -568, 60),
 	}, featureViews()...)
 }

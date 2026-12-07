@@ -56,7 +56,7 @@ func shelters() []shelter {
 	out = append(out, // Taco Tower: the bell tower, the building and its tile edge, the pickup awning
 		shelter{[4]float64{-2306, -442, -2238, -374}, 230},
 		shelter{[4]float64{ttX0 - 12, ttY0 - 12, ttX1 + 12, ttY1 + 12}, ttH + 16},
-		shelter{[4]float64{ttX1, -548, ttX1 + 20, -472}, 100})
+		shelter{[4]float64{ttX1, ttWinY0 - 8, ttX1 + 20, ttWinY1 + 8}, 100})
 	for _, r := range append(append([][4]float64{}, layout.Garages...), bridges()...) {
 		out = append(out, shelter{r, roof})
 	}

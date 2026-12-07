@@ -13,12 +13,13 @@ import (
 // limit.
 
 const (
-	rvX0, rvX1 = -2112.0, -1872.0
-	rvY0, rvY1 = 200.0, 392.0 // front (street side) and back
-	rvH        = 120.0
-	rvFacade   = 172.0
-	rvDoorX0   = -2000.0
-	rvDoorX1   = -1936.0
+	rvX0, rvX1         = -2112.0, -1872.0
+	rvY0, rvY1         = 200.0, 552.0     // front (street side) and back
+	rvBackX0, rvBackX1 = -2040.0, -1976.0 // the back door, 64 wide, in the back wall
+	rvH                = 120.0
+	rvFacade           = 172.0
+	rvDoorX0           = -2000.0
+	rvDoorX1           = -1936.0
 )
 
 func (g *gen) rewindVideo() {
@@ -28,7 +29,9 @@ func (g *gen) rewindVideo() {
 	}
 	// shell: back and side walls, floor, roof, facade over the front
 	g.w = append(g.w,
-		wall(rvX0, rvY1-t, rvX1, rvY1, 0, "s"),
+		wall(rvX0, rvY1-t, rvBackX0, rvY1, 0, "s"), // the back wall, with a back door out to the yard
+		wall(rvBackX1, rvY1-t, rvX1, rvY1, 0, "s"),
+		wall(rvBackX0, rvY1-t, rvBackX1, rvY1, 96, "s"),
 		wall(rvX0, rvY0+t, rvX0+t, rvY1-t, 0, "e"),
 		// the east wall, with the curtained doorway to the back room (backRoom, fun.go)
 		wall(rvX1-t, rvY0+t, rvX1, brDoorY0, 0, "w"),
@@ -60,16 +63,16 @@ func (g *gen) rewindVideo() {
 	// inside: shelving walls of boxes face out under category headers (each fitted to its face), NEW RELEASES
 	// down the west wall, two aisles, the candy stand, the blue counter, security gates and a standee
 	const x0, x1, y0, y1 = rvX0 + t, rvX1 - t, rvY0 + t, rvY1 - t
-	aisle := func(ax float64, e, w string) string {
-		return g.box(ax-6, 262, 0, ax+6, 336, 72, texRewindBlue, mapkit.Sides{
-			E: g.FitBox(e, "e", ax-6, 262, ax+6, 336, 0, 72), W: g.FitBox(w, "w", ax-6, 262, ax+6, 336, 0, 72),
+	aisle := func(ax float64, e, w string) string { // one double-sided shelf in the middle: 90+ units of walkway each side
+		return g.box(ax-4, 380, 0, ax+4, 500, 72, texRewindBlue, mapkit.Sides{
+			E: g.FitBox(e, "e", ax-4, 380, ax+4, 500, 0, 72), W: g.FitBox(w, "w", ax-4, 380, ax+4, 500, 0, 72),
 		})
 	}
 	g.w = append(g.w,
-		g.box(x0, y1-14, 0, x1, y1, 96, texStep, mapkit.Sides{S: g.FitBox(texVHSBack, "s", x0, y1-14, x1, y1, 0, 96)}),
+		g.box(x0, y1-14, 0, rvBackX0, y1, 96, texStep, mapkit.Sides{S: g.FitBox(texVHSBack, "s", x0, y1-14, rvBackX0, y1, 0, 96)}),
+		g.box(rvBackX1, y1-14, 0, x1, y1, 96, texStep, mapkit.Sides{S: g.FitBox(texVHSBack, "s", rvBackX1, y1-14, x1, y1, 0, 96)}),
 		g.box(x0, y0+40, 0, x0+14, y1-14, 96, texStep, mapkit.Sides{E: g.FitBox(texVHSNewWall, "e", x0, y0+40, x0+14, y1-14, 0, 96)}),
-		aisle(-2034, aisleTex[0], aisleTex[1]),
-		aisle(-1970, aisleTex[2], aisleTex[3]),
+		aisle(-1984, aisleTex[0], aisleTex[1]),
 		g.box(x1-56, y0+20, 0, x1, y0+46, 40, texRewindBlue, mapkit.Sides{N: g.FitBox(texRewindCounter, "n", x1-56, y0+20, x1, y0+46, 0, 40), Top: mapkit.T("COUNTER")}),
 		g.box(x1-14, y0+98, 0, x1, y0+144, 64, texMetal, mapkit.Sides{W: g.FitBox(texCandy, "w", x1-14, y0+98, x1, y0+144, 0, 64)}),
 	)
@@ -79,10 +82,17 @@ func (g *gen) rewindVideo() {
 		g.Sign(texGate, rvDoorX1+2, y0+8, 0, rvDoorX1+6, y0+20, 56, "w", texGate),
 		g.sign(texMovieStandee, x0+20, y0+6, 0, x0+22, y0+34, 64, "e"),
 	)
-	for _, x := range []float64{-2050, -1930} {
-		g.decor = append(g.decor, g.box(x-30, 280, rvH-3, x+30, 320, rvH, texLamp))
-		g.light(x, 300, rvH-24, [3]int{235, 240, 255}, 140)
+	for _, y := range []float64{300, 460} {
+		for _, x := range []float64{-2050, -1930} {
+			g.decor = append(g.decor, g.box(x-30, y-20, rvH-3, x+30, y+20, rvH, texLamp))
+			g.light(x, y, rvH-24, [3]int{235, 240, 255}, 140)
+		}
 	}
+	// the back door's frame, outside
+	g.decor = append(g.decor,
+		g.box(rvBackX0-4, rvY1, 0, rvBackX0, rvY1+4, 100, texBlock),
+		g.box(rvBackX1, rvY1, 0, rvBackX1+4, rvY1+4, 100, texBlock),
+		g.box(rvBackX0-4, rvY1, 96, rvBackX1+4, rvY1+4, 100, texBlock))
 	g.ammo(-2002, 300, 2)
 }
 
