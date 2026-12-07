@@ -338,7 +338,7 @@ func init() {
 		views: []mapkit.View{
 			view("suburbRow", -1152, 520, 150, -1152, 900, 125),
 			view("brickGable", -1152, 640, 110, -1152, 840, 120),
-			view("bayWindow", -1250, 700, 70, -1350, 840, 70),
+			view("bayWindow", -1560, 800, 80, -1350, 840, 70),
 			view("mailbox", -1060, 690, 60, -1034, 716, 40),
 			view("driveway", 1100, 380, 100, 1266, 470, 90),
 		},

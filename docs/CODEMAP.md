@@ -47,6 +47,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `cars.go` | car is a parked car centred at (x, y), its length along x (alongX) or y. |
 | `comics.go` | The shop's walls (outer faces) and height. |
 | `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
+| `emberbbq.go` | The building's outer faces: x and y span, wall thickness and ceiling. |
 | `feature.go` | A feature is one self-contained addition to the map (snowmen, street furniture, ...): it lives in its own file and registers what it needs from ini... |
 | `fun.go` | Animated and toggling textures (+0.. |
 | `funsound.go` | jukeboxTune is 16 bars of a 50s-style shuffle at 120 bpm (8 s a loop... |
