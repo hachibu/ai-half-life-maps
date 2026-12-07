@@ -680,5 +680,6 @@ func emissive() []mapkit.Glow {
 	}
 	return append(g, mapkit.Glow{Name: texMarquee0, Glow: 240}, mapkit.Glow{Name: texTelepad, Glow: 230},
 		mapkit.Glow{Name: texChargerH, Glow: 120}, mapkit.Glow{Name: texChargerA, Glow: 120},
-		mapkit.Glow{Name: texArmory, Glow: 150}, mapkit.Glow{Name: texBreaker, Glow: 60})
+		mapkit.Glow{Name: texArmory, Glow: 150}, mapkit.Glow{Name: texBreaker, Glow: 60},
+		mapkit.Glow{Name: texEmberSign, Glow: 200}, mapkit.Glow{Name: texEmberNeon, Glow: 255})
 }

@@ -128,7 +128,7 @@ func (g *gen) outdoors() {
 		{-1600, 150},
 		{-2200, -150},
 		{-2800, 150},
-		{-1168, 500},
+		{-1146, 430}, // beside the Old Ember side door (emberbbq.go)
 	} {
 		x, y := p[0], p[1]
 		g.w = append(g.w, g.box(x-4, y-4, 0, x+4, y+4, 196, texMetal))
