@@ -1,6 +1,7 @@
 name = "justincon_2026"
 title = "JustinCon 2026"
 owner = "claude"
+order = "1"
 skyname = "justincon_2026"
 description = "Snowstorm on a prairie loop street; nine basements and tunnels lead to a neon LAN hall where BattleAxe faces Crescent. Includes the Restore the Power event."
 hero = "street"
