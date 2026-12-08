@@ -14,4 +14,4 @@ GitHub blocks GITHUB_TOKEN events from triggering workflows, to prevent loops (w
 
 ## Rule
 
-A merge made with the Actions token starts no push workflows (the old automerge workflow had to dispatch main-release.yml itself; GitHub's own auto-merge merges as the owner, so the push trigger runs). Any workflow that pushes, merges or opens PRs with GITHUB_TOKEN must dispatch what should run next (workflow_dispatch is the exception GitHub allows), or use a personal access token.
+A merge made with the Actions token starts no push workflows (the old automerge workflow had to dispatch main-publish-release.yml itself; GitHub's own auto-merge merges as the owner, so the push trigger runs). Any workflow that pushes, merges or opens PRs with GITHUB_TOKEN must dispatch what should run next (workflow_dispatch is the exception GitHub allows), or use a personal access token.
