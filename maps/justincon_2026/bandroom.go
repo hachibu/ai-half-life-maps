@@ -53,14 +53,7 @@ func init() {
 }
 
 // eHouse is the east house.
-func eHouse() layout.House {
-	for _, h := range layout.Houses {
-		if h.Name == "E" {
-			return h
-		}
-	}
-	panic("no east house")
-}
+func eHouse() layout.House { return houseNamed("E") }
 
 // eView is a preview shot given in the east house's local coordinates (z is height above the basement floor).
 func eView(name string, ex, ey, ez, tx, ty, tz float64) mapkit.View {
