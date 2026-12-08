@@ -1,7 +1,8 @@
 // Command video renders JustinCon's walkthrough: it opens with a jump from the plane and the slow low-gravity
 // float down, then the 'Restore the Power' event in motion (fans, door, messages, alarm, teleport), then, after a
 // flash each, the west street's shops (Rewind Video, Elite Comics, Taco Tower and its drive-thru) and a two-story
-// house up to its bedroom and out across the roofs.
+// house up to its bedroom and out across the roofs; then the fun pack and, last, the basements: the arcade room, the ring
+// tunnel and the band room.
 //
 //	go run ./maps/justincon_2026/video check     # camera never inside solid
 //	go run ./maps/justincon_2026/video render    # build/justincon_2026/video/chunk_*.mp4 (2 workers)
@@ -158,7 +159,8 @@ var segPlane = []key{
 
 // The fun pack, each shot its own segment (a flash between): ride the sled hill, man the flak gun, ride the zip
 // line, past the Christmas lights and snowmen, through the curtain into Rewind's back room, Taco Tower's jukebox,
-// the arcade cabinet into the secret level, and a climb up the water tower.
+// the arcade cabinet into the secret level, and a climb up the water tower; last the basements (the arcade room, a run
+// along the ring tunnel and the band room, where Boy Meets Moog plays).
 var (
 	segSled = []key{
 		{131.5, mapkit.V3{-2962, -70, 322}, mapkit.V3{-2600, -70, 120}},
@@ -230,8 +232,46 @@ var (
 		{175.0, mapkit.V3{-1250, 300, 90}, mapkit.V3{-1760, 360, 40}},
 		{176.5, mapkit.V3{-1300, 330, 90}, mapkit.V3{-1760, 400, 40}},
 	}
-	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ}
+	// The basements (cameras taken from the previews that were checked, in house-local coordinates, the floor at z -176).
+	// segArcadeRoom: the north-west house's arcade: the cabinets under the ARCADE sign, the pinball row, air hockey, the prizes.
+	segArcadeRoom = []key{
+		{176.5, hv("N0", 0, -250, 70), hv("N0", -90, 20, 40)},
+		{178.0, hv("N0", 20, -160, 66), hv("N0", -226, 10, 44)},
+		{179.5, hv("N0", 40, -120, 64), hv("N0", -226, 10, 44)},
+		{181.5, hv("N0", 100, 20, 60), hv("N0", 215, -130, 36)},
+		{183.0, hv("N0", 0, 100, 70), hv("N0", 85, 0, 20)},
+		{184.5, hv("N0", 90, 10, 60), hv("N0", 228, 90, 30)},
+	}
+	// segTunnelRun: along the north ring tunnel under its pipes, past the murals, arrows and house signs.
+	segTunnelRun = []key{
+		{184.5, mapkit.V3{-1000, 576, -104}, mapkit.V3{-300, 576, -120}},
+		{187.0, mapkit.V3{-520, 548, -128}, mapkit.V3{120, 600, -66}},
+		{189.0, mapkit.V3{160, 600, -112}, mapkit.V3{304, 512, -112}},
+		{191.0, mapkit.V3{600, 576, -104}, mapkit.V3{1100, 576, -120}},
+	}
+	// segBandRoom: the east house's band room: the door, the stage, the kit, the synth wall, the banner. Boy Meets Moog plays.
+	segBandRoom = []key{
+		{191.0, hv("E", 0, -250, 70), hv("E", -100, 0, 40)},
+		{192.5, hv("E", 80, -170, 70), hv("E", -190, -20, 40)},
+		{194.0, hv("E", 140, -150, 70), hv("E", -190, -20, 40)},
+		{195.5, hv("E", -70, -20, 66), hv("E", -205, -8, 40)},
+		{197.0, hv("E", -80, 20, 70), hv("E", -215, 80, 55)},
+		{198.5, hv("E", 60, -40, 72), hv("E", -240, -35, 90)},
+	}
+	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ,
+		segArcadeRoom, segTunnelRun, segBandRoom}
 )
+
+// hv is a point in a house's local coordinates (z above the basement floor, -176) in the world.
+func hv(house string, x, y, z float64) mapkit.V3 {
+	for _, h := range layout.Houses {
+		if h.Name == house {
+			wx, wy := layout.L2W(h, x, y)
+			return mapkit.V3{wx, wy, -176 + z}
+		}
+	}
+	panic("no house " + house)
+}
 
 // The tour's parts were written from 0; they play after the opening drop.
 func init() {
@@ -247,7 +287,7 @@ var segs = append([][]key{segPlane, segA, segB, segC, segD}, funSegs...)
 
 // dur is the full-length film (the last segment's last key plus the opening drop: package vars are set before init
 // shifts the keys).
-var dur = func() float64 { return segBBQ[len(segBBQ)-1].t + intro }()
+var dur = func() float64 { return segBandRoom[len(segBandRoom)-1].t + intro }()
 
 // The plane flies its loop once you've jumped (as in the game: a func_tracktrain on an oval of 24 path_tracks,
 // plane.go): it waits at the start while the camera's in the cabin, then sets off at its start speed. Its yaw
@@ -541,8 +581,8 @@ func audio(p paths) error {
 	const sr = 22050
 	n := int(dur * sr)
 	snd := filepath.Join(p.valve, "sound", "justincon_2026")
-	var loops [4][]float64
-	for i, f := range []string{"wind_loop.wav", "fans_loop.wav", "alarm.wav", "jukebox.wav"} {
+	var loops [6][]float64
+	for i, f := range []string{"wind_loop.wav", "fans_loop.wav", "alarm.wav", "jukebox.wav", "bandtune.wav", "arcade.wav"} {
 		x, err := readWAV(filepath.Join(snd, f))
 		if err != nil {
 			return err
@@ -592,7 +632,8 @@ func audio(p paths) error {
 		t := float64(i) / sr
 		mix[i] = loops[0][i%len(loops[0])]*interp(t, ts, gw)*0.8 + loops[1][i%len(loops[1])]*interp(t, ts, gf)*0.9 +
 			loops[2][i%len(loops[2])]*interp(t, ts, ga) +
-			loops[3][i%len(loops[3])]*jukeGain(t)*0.8
+			loops[3][i%len(loops[3])]*jukeGain(t)*0.8 +
+			loops[4][i%len(loops[4])]*segGain(t, segBandRoom)*0.7 + loops[5][i%len(loops[5])]*segGain(t, segArcadeRoom)*0.5
 	}
 	// distant transformer explosion: a low thump
 	k0, l := int((tPower+0.2)*sr), int(1.2*sr)
@@ -615,30 +656,31 @@ func audio(p paths) error {
 	return mapkit.WriteWAV(filepath.Join(p.vid, "audio.wav"), mix, sr)
 }
 
-// reel is the walkthrough (40 s, Discord size): the coolest moments of the full-length film, and, so the fixes people
-// asked for show, the street's restyled houses, a house kitchen, the breaker, the server room exit button and the
-// secret level, and the new shops. Times are the film's.
+// reel is the walkthrough (40 s, Discord size): the coolest moments of the full-length film: the jump, the street's
+// restyled houses, the breaker and the blackout, the server room, Old Ember Bar-B-Q, Rewind Video and Taco Tower, the secret
+// arcade level, and the basements (the arcade room, the ring tunnel and the band room, with Boy Meets Moog playing).
+// Times are the film's.
 var reel = []video.Clip{
-	{From: 0, To: 9, Speed: 2},           // out of the nose-first plane and the float down
-	{From: 171.3, To: 177.3, Speed: 2},   // the street's Tudor and Colonial houses
-	{From: 13, To: 17.5, Speed: 1.5},     // the west street and the breaker
-	{From: 55, To: 59, Speed: 2},         // POWER RESTORED
-	{From: 59.5, To: 63.5, Speed: 2},     // the server room and its exit button
-	{From: 95.5, To: 99.5, Speed: 2},     // the rink and its Christmas trees
-	{From: 177.5, To: 180.5, Speed: 1.5}, // a house kitchen: stove, sink and counter
-	{From: 181.3, To: 188.23, Speed: 2},  // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
-	{From: 103.5, To: 107.4, Speed: 1.5}, // Rewind Video: the aisles and the new releases
-	{From: 159.3, To: 161.8, Speed: 1},   // through the curtain into Rewind's back room
-	{From: 112.8, To: 115.8, Speed: 1.5}, // Elite Comics
-	{From: 124.5, To: 128.8, Speed: 1.5}, // inside Taco Tower: the menu board and the counter
-	{From: 152.8, To: 156.8, Speed: 1.5}, // the zip line
-	{From: 162.2, To: 167.3, Speed: 1.5}, // the arcade cabinet and the secret level
-	{From: 167.3, To: 171.3, Speed: 2},   // up the water tower
+	{From: 0, To: 9, Speed: 2},            // out of the nose-first plane and the float down
+	{From: 171.3, To: 177.3, Speed: 2},    // the street's Tudor and Colonial houses
+	{From: 13, To: 17.5, Speed: 1.5},      // the west street and the breaker
+	{From: 55, To: 59, Speed: 2},          // POWER RESTORED
+	{From: 59.5, To: 63.5, Speed: 2},      // the server room and its exit button
+	{From: 181.3, To: 188.23, Speed: 2},   // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
+	{From: 103.5, To: 107.4, Speed: 1.5},  // Rewind Video: the aisles and the new releases
+	{From: 124.5, To: 128.8, Speed: 1.5},  // inside Taco Tower: the menu board and the counter
+	{From: 162.2, To: 167.3, Speed: 1.5},  // the arcade cabinet and the secret level
+	{From: 190, To: 196.8, Speed: 1.5},    // the arcade room: cabinets, pinball, neon carpet
+	{From: 197.8, To: 203.25, Speed: 1.5}, // the ring tunnel: murals, neon arrows, house signs, pipes
+	{From: 204, To: 211.5, Speed: 1.5},    // the band room: Boy Meets Moog on stage
 }
 
 // jukeGain is the jukebox music's level: up while the camera's at Taco Tower's jukebox (segJuke).
-func jukeGain(t float64) float64 {
-	t0, t1 := segJuke[0].t, segJuke[len(segJuke)-1].t
+func jukeGain(t float64) float64 { return segGain(t, segJuke) }
+
+// segGain is 1 while the camera is in the segment, fading over 0.3 s at both ends (the band's song, the arcade's bleeps).
+func segGain(t float64, sg []key) float64 {
+	t0, t1 := sg[0].t, sg[len(sg)-1].t
 	return min(max(min(t-t0, t1-t)/0.3, 0), 1)
 }
 
