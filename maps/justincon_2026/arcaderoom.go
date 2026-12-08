@@ -33,7 +33,7 @@ func init() {
 			n0View("arcadeCabinets", 40, -120, 64, -226, 10, 44),
 			n0View("arcadePinball", 100, 20, 60, 215, -130, 36),
 			n0View("arcadeHockey", 0, 100, 70, 85, 0, 20),
-			n0View("arcRoomPrizes", 90, 10, 60, 228, 90, 30),
+			n0View("arcadePrizes", 90, 10, 60, 228, 90, 30),
 		},
 	})
 }
