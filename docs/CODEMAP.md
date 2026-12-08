@@ -43,10 +43,13 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 
 | File | What it holds |
 |---|---|
+| `ambientsound.go` | arcadeLoop is 8 s: a low hum of cabinets under random square-wave bleeps (a pentatonic scale), a few coins and soft thumps. |
+| `arcaderoom.go` | houseNamed is the house with that name. |
 | `assets.go` | stormSky is the night sky's colour in direction d: a low, heavy deck of storm clouds with clear shapes (billows, darker gaps, edges lit from below ... |
 | `bandmodel.go` | Bands of the texture (8 shades each, dark to bright; band 0 is unused: palette index 0 is the model's transparent colour). |
 | `bandroom.go` | Textures. |
 | `bandsound.go` | bandTune is 8 bars at 124 bpm in A minor (Am F C G, two bars each, about 15.5 s a loop): a kick on every beat, a snare on 2 and 4, offbeat hats, a ... |
+| `basementlights.go` | roomLight is one of the room's switchable lights (z is absolute). |
 | `cars.go` | car is a parked car centred at (x, y), its length along x (alongX) or y. |
 | `comics.go` | The shop's walls (outer faces) and height. |
 | `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
@@ -71,6 +74,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `suburb.go` | Brick textures of the house fronts. |
 | `tacotower.go` | The building's walls (outer faces), the tower and the lane. |
 | `textures.go` | drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across the tile, so it repeats without se... |
+| `tunnel.go` | tunnelArrow is a neon arrow (pointing left when left is set) on a dark panel. |
 | `upstairs.go` | backWindow is the x span of the ground floor's back window: two-story houses move it off the stairs. |
 | `views.go` | views are the preview shots (name, eye, target); make views MAP=justincon_2026 renders them. |
 | `watertower.go` | ringHull is a convex solid: an n-sided ring of radius r0 at z0 and (for r1 > 0) r1 at z1; with r1 = 0 a point at z1. |

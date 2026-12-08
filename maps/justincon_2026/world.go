@@ -272,6 +272,9 @@ func (k houseKit) s(tex string, x0, y0, z0, x1, y1, z1 float64, facing string, d
 	*dest = append(*dest, k.g.Sign(tex, ax, ay, z0, bx, by, z1, fmap[k.h.Rot][facing], back))
 }
 
+// world is a house-local point in world coordinates.
+func (k houseKit) world(x, y float64) (float64, float64) { return layout.L2W(k.h, x, y) }
+
 func (k houseKit) light(x, y, z float64, rgb [3]int, i int) {
 	px, py := layout.L2W(k.h, x, y)
 	k.g.light(px, py, z, rgb, i)
@@ -419,15 +422,13 @@ func (g *gen) houseInterior(k houseKit) {
 		}
 		k.s("POSTER98", -80, 204, bf+40, -16, 208, bf+136, "s", &g.decor, texMetal)
 		k.s(texTsJc, px0-h.CX, -208, bc+4, px1-h.CX, -204, bc+28, "n", &g.decor, texMetal)
-		k.light(-120, -60, -60, [3]int{120, 170, 255}, 140)
-		k.light(120, -150, -60, [3]int{255, 110, 210}, 90)
 		px, py := layout.L2W(h, -120, -60)
 		g.point("ambient_generic", px, py, -100, "message", "justincon_2026/fans_loop.wav", "health", 6, "spawnflags", 2, "pitch", 100, "pitchstart", 100)
-	} else if h.Name != "E" { // the east house's basement is the band room (bandroom.go)
+	} else if h.Name != "E" && h.Name != "N0" { // E is the band room (bandroom.go), N0 the arcade (arcaderoom.go)
 		k.b(-232, -150, bf, -196, -30, bf+36, texCouch, nil)
 		k.b(-60, -60, bf, 60, 20, bf+30, texDesk, nil)
-		k.light(0, -60, -60, [3]int{255, 220, 180}, 120)
 	}
+	g.basementMood(k)
 	if h.Name == "S1" || h.Name == "N3" {
 		emb := texEmbMoon
 		if h.CX < 0 {

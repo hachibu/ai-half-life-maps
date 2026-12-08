@@ -179,6 +179,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Faces steeper than about 45 degrees make players slide; use them for slides and sled runs (justincon_2026; [details](docs/lessons/2026-12-05-steep-faces-slide.md))
 - Check the footprints of neighbouring buildings before adding one, and look at the seam in a view (justincon_2026; [details](docs/lessons/2026-12-06-new-buildings-can-overlap-old-ones.md))
 - Put every func_friction (or other trigger) zone of one kind in a single entity; each separate entity costs leafs (justincon_2026; [details](docs/lessons/2026-12-06-one-friction-entity-per-modifier.md))
+- Build furniture and props as one studio model with a few invisible clip boxes, not as brushes (justincon_2026; [details](docs/lessons/2026-12-08-decor-costs-clipnodes-models-are-free.md))
 
 **Lighting**
 

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"halflifemaps/maps/justincon_2026/layout"
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
 	tx "halflifemaps/tools/mapkit/textures"
@@ -678,8 +679,15 @@ func emissive() []mapkit.Glow {
 	for _, h := range handles {
 		g = append(g, mapkit.Glow{Name: handleTex(h), Glow: 230})
 	}
+	for _, h := range layout.Houses {
+		g = append(g, mapkit.Glow{Name: texTunSign + h.Name, Glow: 220})
+	}
 	return append(g, mapkit.Glow{Name: texMarquee0, Glow: 240}, mapkit.Glow{Name: texTelepad, Glow: 230},
 		mapkit.Glow{Name: texChargerH, Glow: 120}, mapkit.Glow{Name: texChargerA, Glow: 120},
 		mapkit.Glow{Name: texArmory, Glow: 150}, mapkit.Glow{Name: texBreaker, Glow: 60},
-		mapkit.Glow{Name: texEmberSign, Glow: 200}, mapkit.Glow{Name: texEmberNeon, Glow: 255})
+		mapkit.Glow{Name: texEmberSign, Glow: 200}, mapkit.Glow{Name: texEmberNeon, Glow: 255},
+		mapkit.Glow{Name: texArcNeon, Glow: 255}, mapkit.Glow{Name: texArcScores, Glow: 200}, mapkit.Glow{Name: texArcPrizes, Glow: 220},
+		mapkit.Glow{Name: texTunArrow + "PL", Glow: 255}, mapkit.Glow{Name: texTunArrow + "PR", Glow: 255},
+		mapkit.Glow{Name: texTunArrow + "CL", Glow: 255}, mapkit.Glow{Name: texTunArrow + "CR", Glow: 255},
+		mapkit.Glow{Name: texBandBanner, Glow: 200}, mapkit.Glow{Name: texBandPlay, Glow: 220})
 }
