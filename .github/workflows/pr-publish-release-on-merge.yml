@@ -29,7 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "the release starts when #${{ github.event.pull_request.number }} merges (job follow-merge)"
+      - name: Say what happens next
+        run: echo "the release starts when PR ${{ github.event.pull_request.number }} merges (job follow-merge)"
 
   follow-merge:
     if: >-
