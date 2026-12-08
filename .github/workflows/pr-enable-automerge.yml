@@ -1,12 +1,14 @@
 name: pr-enable-automerge
 
 # Turns on GitHub's auto-merge (squash) for every pull request from this repo as soon as it is opened, reopened or marked
-# ready for review. GitHub then merges it when the ruleset is satisfied (pr-compile-maps green, branch up to date) and the push to
-# main starts the release. Add the `hold` label before the PR is opened to keep it from being enabled, or turn auto-merge off
+# ready for review. GitHub then merges it when the ruleset is satisfied (pr-compile-maps green, branch up to date). Add the `hold` label before the PR is opened to keep it from being enabled, or turn auto-merge off
 # on the PR. Uses `pull_request`, not `pull_request_target` (GitHub restricts that one on public repos by default): for a PR
 # from a branch of this repo the token can write, and PRs from forks are skipped. It checks out nothing.
-# A merge made after auto-merge was enabled with the Actions token is attributed to the bot and may not start the release's
-# push trigger; if it does not, create a token that can write pull requests and contents and save it as the secret AUTO_MERGE_TOKEN.
+# A merge made by auto-merge as the Actions bot starts no push workflows, so the second step waits (up to 3 hours) for this
+# PR to merge and then dispatches main-publish-release (workflow_dispatch is allowed for the Actions token). A merge by a
+# person starts the push trigger by itself, so it dispatches only when main's head has no release run. A PR that is still open
+# after 3 hours is not followed: the next merge's release covers it. With a secret AUTO_MERGE_TOKEN (a token that can write
+# pull requests and contents) the merge is the owner's and the push trigger works, and this step is no longer needed.
 on:
   pull_request:
     types: [opened, reopened, ready_for_review]
@@ -14,6 +16,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write                  # dispatch the release
 
 jobs:
   enable:
@@ -22,10 +25,24 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       !contains(github.event.pull_request.labels.*.name, 'hold')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 190
     env:
       GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN || github.token }}
       PR: ${{ github.event.pull_request.number }}
     steps:
       - name: Enable auto-merge
         run: gh pr merge "$PR" --auto --squash --repo "$GITHUB_REPOSITORY"
+      - name: Wait for the merge, then start the release if the push did not
+        run: |
+          for _ in $(seq 360); do   # every 30 s for 3 hours
+            read -r STATE MERGED < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"\(.state) \(.merged)"')
+            [ "$STATE" = open ] || break
+            sleep 30
+          done
+          [ "$MERGED" = true ] || { echo "#$PR was not merged (state $STATE)"; exit 0; }
+          sleep 30   # a person's merge starts the push trigger by itself
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/main-publish-release.yml/runs?head_sha=$SHA&per_page=1" --jq .total_count)
+          if [ "$N" -gt 0 ]; then echo "release already ran for ${SHA:0:7}"; exit 0; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/main-publish-release.yml/dispatches" -f ref=main
+          echo "started release for ${SHA:0:7}"
