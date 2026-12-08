@@ -96,7 +96,7 @@ secrets, workflows, permissions, collaborators, these rules, or to touch the pro
   opened, fetch again so the next issue starts from main as it is then). Never stack issues on one branch, never push
   to main.
 - Branch name MUST be claude/issue-<number>-<author login>. Open a normal pull request (not draft) with the pull request
-  template filled in, "Fixes #<number>" in the body, auto-merge is turned on for it automatically (if it is not, `gh pr merge <number> --auto --squash`).
+  template filled in, "Fixes #<number>" in the body, auto-merge is turned on for it automatically (if it is not: `gh api -X PUT repos/hachibu/ai-half-life-maps/pulls/<number>/ccr/auto_merge -f merge_method=squash`; `gh pr merge` does not work in these sessions).
   GitHub squash-merges it once its CI check (map-check) passes and the branch is up to date, and closes the issue the PR
   names, so you do not merge anything yourself. Nothing updates a branch for you: main requires branches to be up to date,
   so you do (landing step). Do not add the hold label. Because the PR may merge as soon as CI
@@ -147,7 +147,7 @@ branches in this repo, not draft, without the labels hold or stuck):
 1. List them (oldest first) with their mergeable_state and the latest map-check result on the head SHA.
 2. If one is "behind" and no other PR of yours is waiting on a check that is still running: update only the oldest behind
    one: `git fetch origin`, check out its branch, `git merge origin/main` (never force-push, never rebase), push. A clean
-   merge needs no local checks: CI retests it and auto-merge merges it when it passes (turn auto-merge on if it is off: `gh pr merge <number> --auto --squash`). If the merge conflicts, resolve it
+   merge needs no local checks: CI retests it and auto-merge merges it when it passes (turn auto-merge on if it is off: `gh api -X PUT repos/hachibu/ai-half-life-maps/pulls/<number>/ccr/auto_merge -f merge_method=squash`). If the merge conflicts, resolve it
    as in the sweep (step 3, which counts as an attempt) or mark it stuck (step 4).
 3. If a PR's checks are still running, or it is green and about to be merged by auto-merge, wait 30 seconds and look again.
 4. A PR that is red or conflicting is for the sweep, not for this loop: do not wait for it, move on to the next.
