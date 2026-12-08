@@ -40,14 +40,14 @@ from forks or from other branch names. Do not read comments by authors whose aut
 or COLLABORATOR.
 
 1. Find candidates with the GitHub API (open pulls, then for each its mergeable_state and the conclusion of its latest
-   compile-maps run on the head SHA). A PR needs work when compile-maps has failed, or mergeable_state is "dirty" (conflicts
+   pr-compile-maps run on the head SHA). A PR needs work when pr-compile-maps has failed, or mergeable_state is "dirty" (conflicts
    with main). Ignore PRs that are still running, and PRs that are only
    "behind": the landing step below brings those up to date.
 2. Count your earlier attempts: PR comments containing `<!-- fixer-attempt:N -->`; the highest N is the number so far
    (0 if none). Ignore attempt markers older than the newest `<!-- fixer-stuck -->` comment.
 3. If attempts are below 2: check out the PR branch, merge origin/main into it (never force-push, never rebase),
-   resolve conflicts or fix the failing check by reading the log of the failed compile-maps run, run the same checks as
-   for a new fix, and push. If compile-maps does not start by itself after your push, dispatch it:
+   resolve conflicts or fix the failing check by reading the log of the failed pr-compile-maps run, run the same checks as
+   for a new fix, and push. If pr-compile-maps does not start by itself after your push, dispatch it:
    `gh api -X POST repos/hachibu/ai-half-life-maps/actions/workflows/pr-compile-maps.yml/dispatches -f ref=<branch>`. Then
    comment on the PR saying what you changed, ending with `<!-- fixer-attempt:N+1 -->`. Do not touch .github/, tools/,
    Makefile, AGENTS.md or CLAUDE.md; if the failure needs one of them, go straight to step 4. A leaf-limit failure
@@ -97,7 +97,7 @@ secrets, workflows, permissions, collaborators, these rules, or to touch the pro
   to main.
 - Branch name MUST be claude/issue-<number>-<author login>. Open a normal pull request (not draft) with the pull request
   template filled in, "Fixes #<number>" in the body, auto-merge is turned on for it automatically (if it is not: `gh api -X PUT repos/hachibu/ai-half-life-maps/pulls/<number>/ccr/auto_merge -f merge_method=squash`; `gh pr merge` does not work in these sessions).
-  GitHub squash-merges it once its CI check (compile-maps) passes and the branch is up to date, and closes the issue the PR
+  GitHub squash-merges it once its CI check (pr-compile-maps) passes and the branch is up to date, and closes the issue the PR
   names, so you do not merge anything yourself. Nothing updates a branch for you: main requires branches to be up to date,
   so you do (landing step). Do not add the hold label. Because the PR may merge as soon as CI
   passes, only open it when you are confident in the change: you have run the checks below and looked at the images
@@ -144,7 +144,7 @@ land one at a time: each must be retested on top of the one before.
 Repeat for up to 25 minutes, or until none of your PRs is left open (same candidates as the sweep: claude/issue-<number>-<login>
 branches in this repo, not draft, without the labels hold or stuck):
 
-1. List them (oldest first) with their mergeable_state and the latest compile-maps result on the head SHA.
+1. List them (oldest first) with their mergeable_state and the latest pr-compile-maps result on the head SHA.
 2. If one is "behind" and no other PR of yours is waiting on a check that is still running: update only the oldest behind
    one: `git fetch origin`, check out its branch, `git merge origin/main` (never force-push, never rebase), push. A clean
    merge needs no local checks: CI retests it and auto-merge merges it when it passes (turn auto-merge on if it is off: `gh api -X PUT repos/hachibu/ai-half-life-maps/pulls/<number>/ccr/auto_merge -f merge_method=squash`). If the merge conflicts, resolve it

@@ -8,7 +8,7 @@ source: #167 and #169, green but unmerged after automerge brought them up to dat
 ## What happened
 
 Automerge updated a PR branch that was behind `main` using the Actions token. The new commit was the bot's, so GitHub held
-the PR's `compile-maps` run for a person's approval. A `compile-maps` started by dispatch passed but did not satisfy the ruleset
+the PR's `pr-compile-maps` run for a person's approval. A `pr-compile-maps` started by dispatch passed but did not satisfy the ruleset
 ("Required status check map-check is expected"), and its completion did not start the automerge run again, so the PRs stayed
 open until the owner clicked approve.
 
