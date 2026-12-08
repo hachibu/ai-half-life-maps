@@ -28,6 +28,11 @@ type House struct {
 	TwoStory bool
 }
 
+// HasBasement reports whether the house leads downstairs to the LAN hall.
+func (h House) HasBasement() bool {
+	return h.Blue || h.Name == "N0" || h.Name == "E"
+}
+
 // twoStory are the houses with an upper floor: ones with bridges on both sides and no other way onto the roof.
 var twoStory = map[string]bool{"N1": true, "S1": true}
 
