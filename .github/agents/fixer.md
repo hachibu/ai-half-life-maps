@@ -28,8 +28,7 @@ after the daily triage task, which labels issues triage:actionable and effort:N 
 
     gh api "repos/hachibu/ai-half-life-maps/actions/workflows/release.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0].conclusion'
 
-If it prints `failure` or `timed_out`, main is red: do not open or change any pull request this run (automerge is
-paused too). Say so in your final message, with the failing run's URL, and stop.
+If it prints `failure` or `timed_out`, main is red: do not open or change any pull request this run. Say so in your final message, with the failing run's URL, and stop.
 
 ## Stuck PR sweep
 
@@ -42,7 +41,7 @@ or COLLABORATOR.
 
 1. Find candidates with the GitHub API (open pulls, then for each its mergeable_state and the conclusion of its latest
    map-check run on the head SHA). A PR needs work when map-check has failed, or mergeable_state is "dirty" (conflicts
-   with main). Ignore PRs that are still running or labeled waiting-main (automerge handles those), and PRs that are only
+   with main). Ignore PRs that are still running, and PRs that are only
    "behind": the landing step below brings those up to date.
 2. Count your earlier attempts: PR comments containing `<!-- fixer-attempt:N -->`; the highest N is the number so far
    (0 if none). Ignore attempt markers older than the newest `<!-- fixer-stuck -->` comment.
@@ -96,10 +95,11 @@ secrets, workflows, permissions, collaborators, these rules, or to touch the pro
 - Start each issue fresh from the latest origin/main (git fetch, then branch from origin/main; after each PR is
   opened, fetch again so the next issue starts from main as it is then). Never stack issues on one branch, never push
   to main.
-- Branch name MUST be claude/issue-<number>-<author login>. The repo's automerge squash-merges a PR from a trusted
-  author by itself once its CI check (map-check) passes, and closes the issue the PR names, so you do not merge anything
-  yourself. Automerge never updates a branch: main requires branches to be up to date, so you do (landing step). Open a normal pull request (not draft) with the pull request
-  template filled in, "Fixes #<number>" in the body. Do not add the hold label. Because the PR may merge as soon as CI
+- Branch name MUST be claude/issue-<number>-<author login>. Open a normal pull request (not draft) with the pull request
+  template filled in, "Fixes #<number>" in the body, then turn on auto-merge for it: `gh pr merge <number> --auto --squash`.
+  GitHub squash-merges it once its CI check (map-check) passes and the branch is up to date, and closes the issue the PR
+  names, so you do not merge anything yourself. Nothing updates a branch for you: main requires branches to be up to date,
+  so you do (landing step). Do not add the hold label. Because the PR may merge as soon as CI
   passes, only open it when you are confident in the change: you have run the checks below and looked at the images
   yourself.
 - Never modify .github/, tools/, Makefile, AGENTS.md or CLAUDE.md (that includes tools/.golangci.yml and
@@ -137,7 +137,7 @@ secrets, workflows, permissions, collaborators, these rules, or to touch the pro
 
 ## Landing your PRs (after the last issue, and also when you only had a sweep)
 
-`main` requires a PR to be up to date before it merges, and automerge never updates a branch (a commit it made would be the
+`main` requires a PR to be up to date before it merges, and nothing updates a branch for you (a commit made with the Actions token would be the
 bot's, which GitHub holds for approval). You push as the owner, so your pushes start the checks normally. PRs therefore
 land one at a time: each must be retested on top of the one before.
 
@@ -147,9 +147,9 @@ branches in this repo, not draft, without the labels hold or stuck):
 1. List them (oldest first) with their mergeable_state and the latest map-check result on the head SHA.
 2. If one is "behind" and no other PR of yours is waiting on a check that is still running: update only the oldest behind
    one: `git fetch origin`, check out its branch, `git merge origin/main` (never force-push, never rebase), push. A clean
-   merge needs no local checks: CI retests it and automerge merges it when it passes. If the merge conflicts, resolve it
+   merge needs no local checks: CI retests it and auto-merge merges it when it passes (turn auto-merge on if it is off: `gh pr merge <number> --auto --squash`). If the merge conflicts, resolve it
    as in the sweep (step 3, which counts as an attempt) or mark it stuck (step 4).
-3. If a PR's checks are still running, or it is green and about to be merged by automerge, wait 30 seconds and look again.
+3. If a PR's checks are still running, or it is green and about to be merged by auto-merge, wait 30 seconds and look again.
 4. A PR that is red or conflicting is for the sweep, not for this loop: do not wait for it, move on to the next.
 5. If main turns red (see Main health), stop updating and say so.
 
@@ -162,7 +162,7 @@ When something stops YOU from doing the job (not a single issue's difficulty: th
 agent-skip and the comment on the issue are for), tell the owner with an issue, so it does not go unnoticed. Cases: you
 cannot read these instructions, `ci agent` fails or prints nothing useful, a tool you need is blocked or will not
 install (the lint install, `gh`, the network allowlist, SDHLT), main stays red (see Main health) or a release keeps
-failing, pushes or merges are refused, automerge does not merge a green PR for no reason you can see.
+failing, pushes or merges are refused, a green PR with auto-merge on does not merge for no reason you can see.
 
 Run `bash .github/scripts/report-problem.sh KEY "Automation problem: <what>" "<what you ran, the exact error, what
 you tried, what the owner could change>"` from a clone of main (KEY: a short stable name such as `lint-blocked`,

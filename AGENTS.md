@@ -26,12 +26,14 @@ or gates to satisfy, only the checks in CI.
 5. **Fill every section of the PR template.** Iterate with `make quick MAP=<map>` (about a minute; see below),
    then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change. PR CI posts no screenshots (main renders them after merge), so
    put your own `make compare` image in the PR.
-6. **CI merges agent PRs.** `map-check` compiles a draft of each changed map and runs every check; when it passes on a PR from this repo by the owner, a member
-   or a collaborator (any branch name), `automerge.yml` squash-merges it, closes the issues it names ("Fixes #N") and starts the release. It never merges a PR that touches shared infrastructure
-   (`.github/`, `tools/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`): the owner reviews and merges those. A human stops
-   the merge with the `hold` label (or by making the PR a draft). `main` requires branches to be
-   up to date, so when `main` has moved on the PR waits: automerge never updates a branch, the fixer agent merges `main` into its own PRs (you do the same for yours). While `main` is red (the last release run failed) nothing merges: PRs wait with the
-   `waiting-main` label and resume by themselves after a release succeeds, so fix `main` first. If a check fails, fix it and push. When a release or automerge run fails, `automation-alert.yml` opens an issue labelled `automation` (and `agent-skip`); the scheduled agents file one the same way for blockers of their own (`.github/scripts/report-problem.sh`, one open issue per problem). Never work an `automation` issue unless the owner asks.
+6. **GitHub merges PRs once `map-check` passes.** `map-check` compiles a draft of each changed map and runs every check. After opening
+   a PR, turn on auto-merge for it: `gh pr merge <number> --auto --squash`. GitHub then squash-merges it when the ruleset is
+   satisfied (`map-check` green, branch up to date), closes the issues it names ("Fixes #N"), deletes the branch, and the
+   push to `main` starts the release. A human stops it with the `hold` label (agents do not enable auto-merge on a PR with that
+   label) or by turning auto-merge off. `main` requires branches to be up to date, so when `main` has moved on the PR waits:
+   nothing updates a branch for you, so the fixer agent merges `main` into its own PRs (you do the same for yours). If `main`
+   is red (the last release run failed) do not open or change PRs until it is fixed. If a check fails, fix it and push. When a
+   release run fails, `automation-alert.yml` opens an issue labelled `automation` (and `agent-skip`); the scheduled agents file one the same way for blockers of their own (`.github/scripts/report-problem.sh`, one open issue per problem). Never work an `automation` issue unless the owner asks.
 
    **The scheduled agents.** A daily Haiku triage task labels new issues (`triage:actionable` or `triage:needs-info`,
    and `effort:N` in points); a daily Sonnet fixer task then fixes the actionable ones from trusted authors (the

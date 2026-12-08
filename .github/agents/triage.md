@@ -85,8 +85,8 @@ You only flag; you never fix, close, merge, push or touch issues here. Never dec
    its last commit, and the time of its last comment by a trusted author. A PR is STALLED when map-check has failed,
    or mergeable_state is "dirty" (conflicts with main), AND both the last commit and the last trusted comment are more
    than 2 days old (or there is no comment). A PR that is only "behind" main also counts as STALLED when it has been
-   behind with no commit and no trusted comment for more than 2 days (nobody has brought it up to date; automerge does
-   not). A PR waiting for main (label waiting-main) or with a run in progress is not stalled.
+   behind with no commit and no trusted comment for more than 2 days (nobody has brought it up to date; nothing does it
+   for you). A PR with a run in progress is not stalled.
 3. For a STALLED PR without the label stalled: add the label stalled (gh label create stalled if missing) and post
    exactly one comment: "**Stalled PR**: <the failing check name, the files that conflict, or "behind main">. Nobody has worked on
    this for over 2 days; it needs a human or the next fixer run." then a blank line and, as the last line,

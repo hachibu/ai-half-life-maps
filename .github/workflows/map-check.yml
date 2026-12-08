@@ -4,7 +4,7 @@ name: map-check
 # as a quick draft (fast VIS, quick lighting) and run every map check. This only proves the map compiles within the
 # engine limits and passes its checks: the draft's lighting and VIS are not what players get. Screenshots, videos and
 # the full-quality build happen on main (release.yml). The final `map-check` job is the check branch rules require;
-# automerge.yml merges agent PRs when this workflow succeeds.
+# GitHub's auto-merge merges a PR when this workflow succeeds.
 on:
   pull_request:
   workflow_dispatch:
@@ -126,7 +126,7 @@ jobs:
 
   map-check:
     # The one check branch rules require: every job above passed or was skipped (map builds skip when no map
-    # changed). automerge.yml merges agent PRs when this workflow succeeds.
+    # changed). GitHub's auto-merge merges a PR when this workflow succeeds.
     name: map-check
     needs: [plan, build]
     if: always()
