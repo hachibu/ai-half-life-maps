@@ -425,7 +425,41 @@ func getPaths() (paths, error) {
 	return p, os.MkdirAll(p.vid, 0o750)
 }
 
+// inReel is whether frame fr is inside one of the reel's clips (a few frames either side). Only those frames are rendered: the
+// walkthrough is cut from the film, and the rest of the film is never seen (black frames stand in, so the timeline is intact).
+func inReel(fr int) bool {
+	t := float64(fr) / fps
+	for _, c := range reel {
+		if c.From-0.15 <= t && t <= c.To+0.15 {
+			return true
+		}
+	}
+	return false
+}
+
+// blankChunk is a chunk of black frames, encoded the same way as a rendered one (so the chunks still join with -c copy).
+func blankChunk(n int, out string) error {
+	tmp := out[:len(out)-4] + ".part.mp4"
+	cmd := exec.CommandContext(context.Background(), "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", //nolint:gosec // a fixed program with this program's own arguments
+		"-i", fmt.Sprintf("color=c=black:s=%dx%d:r=%d", width, height, fps), "-frames:v", strconv.Itoa(n),
+		"-c:v", "libx264", "-crf", "19", "-preset", "veryfast", "-pix_fmt", "yuv420p", tmp)
+	cmd.Stderr = os.Stderr
+	if err := cmd.Run(); err != nil {
+		return err
+	}
+	return os.Rename(tmp, out)
+}
+
 func renderChunk(p paths, ci, f0, f1 int, out string) error {
+	needed := 0
+	for fr := f0; fr < f1; fr++ {
+		if inReel(fr) {
+			needed++
+		}
+	}
+	if needed == 0 {
+		return blankChunk(f1-f0, out)
+	}
 	r, err := renderer.New(p.bsp, p.valve)
 	if err != nil {
 		return err
@@ -468,7 +502,14 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 	if err := cmd.Start(); err != nil {
 		return err
 	}
+	black := make([]byte, width*height*3)
 	for fr := f0; fr < f1; fr++ {
+		if !inReel(fr) {
+			if _, err := in.Write(black); err != nil {
+				return err
+			}
+			continue
+		}
 		t := float64(fr) / fps
 		eye, tgt := cam(t)
 		dyn := map[int]renderer.Transform{door: {R: renderer.Identity, T: [3]float64{0, 0, doorH(t)}}}
