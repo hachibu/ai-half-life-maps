@@ -1,18 +1,14 @@
 package main
 
-import "halflifemaps/tools/mapkit"
+import (
+	"slices"
+
+	"halflifemaps/maps/justincon_2026/layout"
+	"halflifemaps/tools/mapkit"
+)
 
 // routes are the walks that must stay passable (make test MAP=justincon_2026 walks them).
 func routes() []mapkit.Route {
-	n := func(cx, x, y float64) mapkit.V2 { return mapkit.V2{cx + x, 1056 + y} }  // north-row house: local -> world
-	s := func(cx, x, y float64) mapkit.V2 { return mapkit.V2{cx - x, -1056 - y} } // south-row house: local -> world
-	type conv func(cx, x, y float64) mapkit.V2
-	houseDown := func(c conv, cx float64) []mapkit.V2 {
-		return []mapkit.V2{c(cx, -20, -170), c(cx, -20, 40), c(cx, 120, 60), c(cx, 222, 90), c(cx, 222, 168)} // round the railing, past the fridge
-	}
-	basementOut := func(c conv, cx float64) []mapkit.V2 {
-		return []mapkit.V2{c(cx, -100, 168), c(cx, -100, -100), c(cx, 0, -150), c(cx, 0, -260)}
-	}
 	cat := func(parts ...[]mapkit.V2) []mapkit.V2 {
 		var out []mapkit.V2
 		for _, p := range parts {
@@ -20,8 +16,6 @@ func routes() []mapkit.Route {
 		}
 		return out
 	}
-	const cxN, cxS = -384.0, -384.0
-	const cb = 384.0 // the blue house
 	r := func(name string, z float64, pts ...[]mapkit.V2) mapkit.Route {
 		return mapkit.Route{Name: name, FloorZ: z, Points: cat(pts...)}
 	}
@@ -32,22 +26,39 @@ func routes() []mapkit.Route {
 		}
 		return out
 	}
-	return []mapkit.Route{
-		// in through one house, under the street, up through another
-		r("street -> N1 house -> stairs down", 0, p(-300, 760), []mapkit.V2{n(cxN, 0, -240)}, houseDown(n, cxN)),
-		r("N1 basement -> ring tunnel -> S1 basement", -176, basementOut(n, cxN), p(cxN, 576, -1024, 576, -1024, -576, cxS, -576),
-			[]mapkit.V2{s(cxS, 0, -260), s(cxS, 0, -150), s(cxS, -100, -100), s(cxS, -100, 168)}),
-		r("S1 basement -> stairs up -> street", -176, []mapkit.V2{
-			s(cxS, -80, 168), s(cxS, 222, 168), s(cxS, 222, 90), s(cxS, 120, 60), s(cxS, -20, 40),
-			s(cxS, -20, -170), s(cxS, 0, -240),
-		}, p(-300, -760)),
-		// two-story houses: up the inside stairs, through the bedroom and out by the bridge door
-		r("N1 ground floor -> stairs up -> bedroom -> east bridge", 0, []mapkit.V2{
-			n(cxN, -20, 40), n(cxN, -218, 100), n(cxN, -218, 168), n(cxN, -30, 168), n(cxN, 0, 100), n(cxN, 0, 0), n(cxN, 300, 0),
-		}),
-		r("S1 bedroom -> west bridge door -> S0 roof", 144, []mapkit.V2{s(cxS, 0, 0), s(cxS, 300, 0), s(cxS, 420, 0)}),
-		r("corner house N0 -> ring tunnel", -176, basementOut(n, -1152), p(-1152, 576, -1024, 576)),
-		r("corner house S3 -> ring tunnel", -176, basementOut(s, 1152), p(1152, -576, 1024, -576)),
+	housePath := func(name string, xy ...float64) []mapkit.V2 {
+		h := houseNamed(name)
+		pts := p(xy...)
+		for i, pt := range pts {
+			pts[i][0], pts[i][1] = layout.L2W(h, pt[0], pt[1])
+		}
+		return pts
+	}
+	downstairs := func(name string) []mapkit.V2 {
+		// Front porch, round the kitchen rail, then down the full flight.
+		return housePath(name, 0, -240, -20, -170, -20, 40, 120, 60, 222, 90, 222, 168, -80, 168)
+	}
+	// Each path starts on the street and meets the others in the centre aisle of the LAN hall.
+	arcade := cat(p(-1120, 688), downstairs("N0"), housePath("N0", -100, 168, -100, -100, 0, -150, 0, -260),
+		p(-1152, 0, -792, 0, -792, 345, -700, 345, -700, 20, 0, 20))
+	blue := cat(p(300, 688, 300, 740), downstairs("N2"), housePath("N2", -100, 168, -100, 0, 128, -150),
+		p(512, 840, 512, 330, 420, 336, 250, 336, 200, 300, 0, 200, 0, 20))
+	band := cat(p(1120, 0), downstairs("E"), housePath("E", -70, 168, -60, 100, 0, -100, 0, -260),
+		p(792, 0, 792, -345, 700, -345, 700, -20, 0, 20))
+	toStreet := func(path []mapkit.V2) []mapkit.V2 {
+		// The previous path already ends on the shared aisle.
+		out := slices.Clone(path[:len(path)-1])
+		slices.Reverse(out)
+		return out
+	}
+	rs := []mapkit.Route{
+		r("street -> arcade -> BattleAxe stairs -> LAN hall -> Crescent stairs -> band room -> street", 0, arcade, toStreet(band)),
+		r("street -> band room -> Crescent stairs -> LAN hall -> reveal stairs -> blue house -> street", 0, band, toStreet(blue)),
+		r("street -> blue house -> reveal stairs -> LAN hall -> BattleAxe stairs -> arcade -> street", 0, blue, toStreet(arcade)),
+		// Two-story houses: up the inside stairs, through the bedroom and out by the bridge door.
+		r("N1 ground floor -> stairs up -> bedroom -> east bridge", 0,
+			housePath("N1", -20, 40, -218, 100, -218, 168, -30, 168, 0, 100, 0, 0, 300, 0)),
+		r("S1 bedroom -> west bridge door -> S0 roof", 144, housePath("S1", 0, 0, 300, 0, 420, 0)),
 		// back over the roofs
 		r("snowbank -> S0 roof", 0, p(-1800, -1176, -1700, -1176, -1420, -1176, -1300, -1100)),
 		r("roof loop: S row -> garages -> east -> N row", 144, p(-1300, -1056, -1152, -1056, 1152, -1056, 1344, -1056, 1344, -900,
@@ -55,15 +66,6 @@ func routes() []mapkit.Route {
 			1440, 576, 1344, 576, 1344, 760, 1344, 900, 1344, 1056, -1152, 1056, -1300, 1056)),
 		r("N0 roof -> exterior stairs -> ground", 144, p(-1350, 1180, -1440, 1210, -1440, 1100, -1440, 980, -1440, 900)),
 		r("east house exterior stairs up", 0, p(1720, -288, 1690, -288, 1490, -288, 1490, -220)),
-		// the blue house reveal and the hall
-		r("street -> blue house -> computer room", 0, p(300, 740), []mapkit.V2{n(cb, 0, -240)}, houseDown(n, cb),
-			[]mapkit.V2{n(cb, -100, 168), n(cb, -100, 0)}),
-		r("computer room -> reveal stairs -> balcony", -176, []mapkit.V2{n(cb, -100, 0), n(cb, 128, -150)},
-			p(512, 840, 512, 700, 512, 500, 512, 330)),
-		r("balcony -> stairs -> hall floor", -320, p(512, 330, 420, 336, 250, 336, 200, 300, 0, 200)),
-		r("hall -> BattleAxe stairs -> ring tunnel", -464, p(0, 20, -700, 20, -700, 345, -792, 345, -792, 60, -792, 0, -900, 0, -1024, 0)),
-		r("hall -> Crescent stairs -> ring tunnel", -464, p(0, 20, 700, -20, 700, -345, 792, -345, 792, -60, 792, 0, 900, 0, 1024, 0)),
-		r("ring tunnel -> east house basement", -176, p(1024, 0, 1150, 0, 1270, 0, 1340, 0)),
 		// the band room (east house basement: local x -> world -y, local y -> world x - 1504)
 		r("east house door -> the stage front and the PLAY button", -176, p(1288, 0, 1404, 0, 1404, 100, 1494, 100)),
 		r("east house door -> the PLAY button on the PA", -176, p(1288, 0, 1324, 0, 1324, 70)),
@@ -72,7 +74,7 @@ func routes() []mapkit.Route {
 		// interactive spots (doors/breakables are entities: the space behind them must be open)
 		r("hall -> server room", -464, p(-560, -200, -560, -360, -560, -420, -560, -500)),
 		r("road -> north garage -> breaker 1", 0, p(1200, 576, 1270, 576, 1330, 576, 1540, 580)),
-		r("south tunnel -> breaker 2", -176, p(-300, -576, 0, -576, 0, -610)),
+		r("arcade passage -> breaker 2", bf, p(-1152, 120, -1152, -10)),
 		r("west street -> Elite Comics -> round the bins -> west rack", 0, p(-2348, 60, -2348, 180, -2348, 240, -2348, 342, -2500, 342)),
 		r("west street -> Elite Comics door -> counter", 0, p(-2348, 60, -2348, 252, -2275, 252)),
 		r("Elite Comics: between the back-issue tables to the new releases", 0, p(-2348, 60, -2348, 230, -2348, 330, -2350, 400, -2350, 485)),
@@ -91,9 +93,17 @@ func routes() []mapkit.Route {
 		r("Rewind Video: the east side, past the candy stand and the aisle", 0, p(-1968, 60, -1968, 300, -1940, 360, -1940, 500)),
 		r("west street -> breaker 3", 0, p(-2500, 60, -2900, 60, -2915, 200)),
 		r("back yard -> steam vent", 0, p(384, -1400, 384, -1316)),
-		r("tunnel -> health charger", -176, p(-1024, -200, -1040, -396)),
-		r("tunnel -> armor charger", -176, p(1024, -200, 1040, -396)),
+		r("arcade passage -> health charger", bf, p(-1152, 600, -1152, 448, -1184, 448)),
+		r("band room passage -> armor charger", bf, p(1200, 0, 1056, 0, 1056, 18)),
 		r("hall -> stage -> teleport pad", -464, p(250, -200, 250, -268, 255, -330)),
 		r("hall -> centre stage", -464, p(0, -200, 0, -268, 0, -320)),
 	}
+	// Cross each former stair opening and its railing line, from the kitchen and back.
+	for _, h := range layout.Houses {
+		if !h.HasBasement() {
+			rs = append(rs, r(h.Name+" ground floor -> across former stairwell -> kitchen", 0,
+				housePath(h.Name, 0, 95, 0, 168, 176, 168, 176, 95)))
+		}
+	}
+	return rs
 }

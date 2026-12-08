@@ -5,42 +5,37 @@ import (
 	"math"
 	"path/filepath"
 
-	"halflifemaps/maps/justincon_2026/layout"
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
 	tx "halflifemaps/tools/mapkit/textures"
 )
 
-// The ring tunnel was a bare corridor. Now it has painted murals (six pictures, our own), glowing neon arrows that point
-// the way to the hall (pink on BattleAxe's half, cyan on Crescent's), a lit sign opposite every house's doorway that names
-// the house, and pipes along the ceiling (studio models, so they cost no leafs or clipnodes). Signs hang above head height
-// where they can; nothing narrows the 128-wide corridor, and the doorways stay open.
+// The two side entrances to the LAN hall have their own colour, signs, murals and overhead services.
+// Pink follows the arcade dogleg. Cyan follows the straight link to the band room.
 
 const (
-	texTunMural   = "TUNMURAL" // + 0..5
-	texTunArrow   = "TUNARROW" // + P (pink) or C (cyan), + L or R
-	texTunSign    = "TUNSIGN_" // + house name
-	tunSignZ0     = bf + 50.0  // name signs: z -126..-102
-	tunSignZ1     = bf + 74.0
-	tunMuralZ0    = bf + 6.0 // murals: z -170..-98
-	tunMuralZ1    = bf + 78.0
-	tunArrowZ0    = bf + 26.0
-	tunArrowZ1    = bf + 46.0
-	tunMuralCount = 6
+	texTunMural = "TUNMURAL" // + 0..5
+	texTunArrow = "TUNARROW" // + P (pink) or C (cyan), + L or R
+	texTunSign  = "TUNSIGN_" // + house name
+	texTunTurn  = "TUNHALLTURN"
+	tunSignZ0   = bf + 50.0 // name signs: z -126..-102
+	tunSignZ1   = bf + 74.0
+	tunMuralZ0  = bf + 6.0 // murals: z -170..-98
+	tunMuralZ1  = bf + 78.0
+	tunArrowZ0  = bf + 26.0
+	tunArrowZ1  = bf + 46.0
 )
 
 func init() {
 	register(feature{
-		name:     "ring tunnel",
+		name:     "hall approaches",
 		textures: tunnelTextures,
 		models:   writeTunnelModels,
-		build:    (*gen).ringTunnel,
+		build:    (*gen).hallApproaches,
 		views: []mapkit.View{
-			view("tunnelNorth", -700, 576, -104, -100, 576, -120),
-			view("tunnelSigns", 160, 600, -112, 304, 512, -112),
-			view("tunnelWest", -1024, 380, -116, -1024, -300, -124),
-			view("tunnelPipes", -520, 548, -128, 120, 600, -66),
-			view("tunnelSouth", 700, -576, -104, 100, -576, -120),
+			view("arcadeLink", -1152, 704, -122, -1152, 260, -120),
+			view("arcadeTurn", -1152, 180, -122, -1125, 0, -118),
+			view("bandLink", 910, 0, -120, 1200, 0, -120),
 		},
 	})
 }
@@ -57,31 +52,9 @@ func tunnelTextures(add func(string, tx.Draw)) {
 			add(texTunArrow+c.tag+dir, tunnelArrow(c.col, dir == "L"))
 		}
 	}
-	for _, h := range layout.Houses {
-		add(texTunSign+h.Name, tunnelSign(h))
-	}
-}
-
-func tunnelSign(h layout.House) tx.Draw {
-	return func() *paint.Canvas {
-		im := paint.NewCanvas(64, 16, col{14, 10, 30})
-		c := col{255, 70, 190}
-		if h.CX > 0 {
-			c = col{60, 225, 255}
-		}
-		im.RectOutline(0, 0, 63, 15, c, 1)
-		label := "HOUSE " + h.Name
-		switch {
-		case h.Blue:
-			label = "N2 BLUE HOUSE"
-		case h.Name == "E":
-			label = "E  BAND ROOM"
-		case h.Name == "N0":
-			label = "N0  ARCADE"
-		}
-		im.Text(32, 8, label, col{255, 255, 255}, tx.Bold(8), "mm")
-		return im
-	}
+	add(texTunSign+"N0", plate("N0  ARCADE", col{255, 125, 200}, col{25, 8, 22}, 13))
+	add(texTunSign+"E", plate("E  BAND ROOM", col{90, 235, 255}, col{8, 14, 34}, 13))
+	add(texTunTurn, plate("<<  LAN HALL", col{255, 125, 200}, col{25, 8, 22}, 13))
 }
 
 // tunnelArrow is a neon arrow (pointing left when left is set) on a dark panel.
@@ -250,10 +223,10 @@ func tunnelTexture() mapkit.MDLTexture {
 	return t
 }
 
-// pipeRun is 512 units of ceiling pipes along x (origin at the segment's centre, on the ceiling): a steel and a blue pipe
+// pipeRun is 384 units of ceiling pipes along x (origin at the segment's centre, on the ceiling): a steel and a blue pipe
 // with brackets every 64, a yellow gas pipe with a red valve wheel, and a conduit.
 func pipeRun(m *smMesh) {
-	const half = 256.0
+	const half = 192.0
 	pipe := func(y, z, r float64, base int) {
 		const n = 8
 		p := func(j int, x float64) mapkit.V3 {
@@ -307,7 +280,7 @@ func writeTunnelModels(valve string) error {
 
 // ------------------------------------------------------------------ placement
 
-func (g *gen) ringTunnel() {
+func (g *gen) hallApproaches() {
 	sign := func(tex string, x0, y0, z0, x1, y1, z1 float64, facing string) {
 		g.decor = append(g.decor, g.Sign(tex, x0, y0, z0, x1, y1, z1, facing, texTunnelwall))
 	}
@@ -326,59 +299,33 @@ func (g *gen) ringTunnel() {
 		}
 		sign(tex, x0, y0, z0, x1, y1, z1, facing)
 	}
-	mural := func(i int) string { return fmt.Sprintf("%s%d", texTunMural, i%tunMuralCount) }
+	mural := func(i int) string { return fmt.Sprintf("%s%d", texTunMural, i) }
 
-	// house names, opposite each doorway
-	for _, h := range layout.Houses {
-		cx := h.CX
-		switch {
-		case h.Rot == 1: // the east house: its spur leaves the east run's east wall; the sign hangs beside the doorway
-			onY(texTunSign+h.Name, 56, 136, 1088, "w", tunSignZ0, tunSignZ1)
-			continue
-		case h.Blue:
-			cx -= 80
-		}
-		if h.Rot == 0 {
-			onX(texTunSign+h.Name, cx-40, cx+40, 512, "n", tunSignZ0, tunSignZ1)
-		} else {
-			onX(texTunSign+h.Name, cx-40, cx+40, -512, "s", tunSignZ0, tunSignZ1)
-		}
-	}
+	// Arcade players pass the cabinet and joystick murals before seeing the hall turn above breaker 2.
+	// Players coming back up the passage see the arcade name and its doorway at the north end.
+	onY(texTunSign+"N0", 686, 766, -1088, "w", tunSignZ0, tunSignZ1)
+	onY(texTunArrow+"PL", 774, 810, -1088, "w", tunSignZ0, tunSignZ1)
+	onY(mural(1), 580, 710, -1216, "e", tunMuralZ0, tunMuralZ1)
+	onY(mural(3), 374, 504, -1088, "w", tunMuralZ0, tunMuralZ1)
+	onY(texTunArrow+"PR", 290, 326, -1088, "w", tunArrowZ0, tunArrowZ1)
+	onY(mural(0), 72, 202, -1216, "e", tunMuralZ0, tunMuralZ1)
+	onX(texTunTurn, -1204, -1100, -48, "n", bf+76, bf+102)
+	onX(texTsAxe, -1024, -880, 48, "s", tunSignZ0, tunSignZ1)
+	onX(mural(2), -1016, -872, -48, "n", tunMuralZ0, tunMuralZ1)
 
-	// murals: between the doorways on the runs, and along the long walls of the two side runs
-	for i, x := range []float64{-720, -150, 560} {
-		onX(mural(i), x, x+144, 512, "n", tunMuralZ0, tunMuralZ1)
-		onX(mural(i+3), x, x+144, -512, "s", tunMuralZ0, tunMuralZ1)
-	}
-	for i, x := range []float64{-760, -110, 600} {
-		onX(mural(i+1), x, x+144, 640, "s", tunMuralZ0, tunMuralZ1)
-		onX(mural(i+4), x, x+144, -640, "n", tunMuralZ0, tunMuralZ1)
-	}
-	for i, y := range []float64{-440, 200} {
-		onY(mural(i+2), y, y+144, -1088, "e", tunMuralZ0, tunMuralZ1)
-		onY(mural(i+5), y, y+144, 960, "e", tunMuralZ0, tunMuralZ1)
-		onY(mural(i+3), y, y+144, -960, "w", tunMuralZ0, tunMuralZ1)
-		onY(mural(i), y, y+144, 1088, "w", tunMuralZ0, tunMuralZ1)
-	}
+	// On the east approach the Crescent sign points west into the hall. The cyan band sign points east.
+	onX(texTsMoon, 852, 960, 48, "s", tunSignZ0, tunSignZ1)
+	onX(texTunArrow+"CL", 974, 1010, 48, "s", tunArrowZ0, tunArrowZ1)
+	onX(mural(4), 880, 1018, -48, "n", tunMuralZ0, tunMuralZ1)
+	onX(mural(5), 1100, 1240, -48, "n", tunMuralZ0, tunMuralZ1)
+	onX(texTunSign+"E", 1110, 1210, 48, "s", tunSignZ0, tunSignZ1)
+	onX(texTunArrow+"CR", 1222, 1258, 48, "s", tunSignZ0, tunSignZ1)
 
-	// neon arrows to the hall: pink arrows point west on BattleAxe's half, cyan ones east on Crescent's
-	for _, x := range []float64{-860, -560} {
-		onX(texTunArrow+"PL", x, x+48, 512, "n", tunArrowZ0, tunArrowZ1)
-		onX(texTunArrow+"PL", x, x+48, -512, "s", tunArrowZ0, tunArrowZ1)
-		onX(texTunArrow+"CR", -x-48, -x, 512, "n", tunArrowZ0, tunArrowZ1)
-		onX(texTunArrow+"CR", -x-48, -x, -512, "s", tunArrowZ0, tunArrowZ1)
-	}
-
-	// pipes along the north and south runs' outer walls and the side runs
 	pipes := func(file string, x, y float64) {
 		g.point("env_sprite", x, y, bc, "model", "models/justincon_2026/"+file, "spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
 	}
-	for _, x := range []float64{-1024, -512, 0, 512, 1024} {
-		pipes("pipes_x.mdl", x, 600)
-		pipes("pipes_x.mdl", x, -600)
-	}
-	for _, y := range []float64{-256, 256} {
-		pipes("pipes_y.mdl", -1024, y)
-		pipes("pipes_y.mdl", 1024, y)
-	}
+	pipes("pipes_y.mdl", -1176, 224)
+	pipes("pipes_y.mdl", -1176, 608)
+	pipes("pipes_x.mdl", -1024, -15)
+	pipes("pipes_x.mdl", 1056, -15)
 }

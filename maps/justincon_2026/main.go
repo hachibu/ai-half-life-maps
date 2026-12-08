@@ -1,8 +1,7 @@
-// Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Prairie Loop, then JustinCon): a snowed-in
-// prairie loop street; nine basements joined by a ring tunnel; the blue house's second staircase reveals
-// JustinCon, a 32-PC neon LAN hall where BattleAxe faces Crescent.
+// Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life deathmatch.
+// The northwest arcade, east band room and blue house lead to a 32-PC underground LAN hall.
 //
-//	go run ./maps/justincon    (or: make build MAP=justincon_2026)
+//	go run ./maps/justincon_2026    (or: make build MAP=justincon_2026)
 package main
 
 import (

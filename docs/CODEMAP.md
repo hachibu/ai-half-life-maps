@@ -39,7 +39,7 @@ Command video renders BattleAxe's walkthrough: fight night from the red corner's
 
 ## maps/justincon_2026
 
-Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Prairie Loop, then JustinCon): a snowed-in prairie loop street; nine ...
+Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life deathmatch.
 
 | File | What it holds |
 |---|---|
@@ -58,7 +58,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `feature.go` | A feature is one self-contained addition to the map (snowmen, street furniture, ...): it lives in its own file and registers what it needs from ini... |
 | `fun.go` | Animated and toggling textures (+0.. |
 | `funsound.go` | jukeboxTune is 16 bars of a 50s-style shuffle at 120 bpm (8 s a loop... |
-| `hall.go` | tunnelLamps are the ring tunnel's ceiling lamps. |
+| `hall.go` | pods are the LAN hall's eight four-seat pods. |
 | `hillpines.go` | hillPineScales are the sizes the models come in; a pine takes the nearest. |
 | `hills.go` | hillHeight is the terrain height at (x, y): 0 at the edge of the playable area, rising into rolling hills that reach 450 to 750 units at the outer ... |
 | `houses.go` | roofAccess are the ways up to the roofs that run past a house wall (x0, y0, x1, y1, world): the exterior stairs and the snowbank (roofs()) and the ... |

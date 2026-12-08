@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"os"
 	"path/filepath"
 
 	"halflifemaps/tools/mapkit"
@@ -22,9 +23,6 @@ func makeFunSounds(dir string) error {
 		{"bandtune.wav", bandTune(), false},
 		{"bandhum.wav", bandHum(), false},
 		{"arcade.wav", arcadeLoop(), false},
-		{"boiler.wav", boilerLoop(), false},
-		{"cooler.wav", coolerLoop(), false},
-		{"fluoro.wav", fluoroLoop(), false},
 		{"dog.wav", dogBarks(), false},
 		{"bells.wav", churchBells(), false},
 		{"drivethru.wav", driveThruSpeaker(), false},
@@ -35,6 +33,12 @@ func makeFunSounds(dir string) error {
 			write = mapkit.WriteWAVOnce
 		}
 		if err := write(filepath.Join(dir, s.name), s.x, fsr); err != nil {
+			return err
+		}
+	}
+	// The packager includes every sound in this folder, including files from older builds.
+	for _, obsolete := range []string{"boiler.wav", "cooler.wav", "fluoro.wav"} {
+		if err := os.Remove(filepath.Join(dir, obsolete)); err != nil && !os.IsNotExist(err) {
 			return err
 		}
 	}

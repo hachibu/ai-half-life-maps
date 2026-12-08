@@ -1,8 +1,8 @@
 // Command video renders JustinCon's walkthrough: it opens with a jump from the plane and the slow low-gravity
 // float down, then the 'Restore the Power' event in motion (fans, door, messages, alarm, teleport), then, after a
 // flash each, the west street's shops (Rewind Video, Elite Comics, Taco Tower and its drive-thru) and a two-story
-// house up to its bedroom and out across the roofs; then the fun pack and, last, the basements: the arcade room, the ring
-// tunnel and the band room.
+// house up to its bedroom and out across the roofs. The last shots cross a restored kitchen floor and follow the
+// two short passages from the LAN hall to the north-west arcade and east band room.
 //
 //	go run ./maps/justincon_2026/video check     # camera never inside solid
 //	go run ./maps/justincon_2026/video render    # build/justincon_2026/video/chunk_*.mp4 (2 workers)
@@ -159,8 +159,7 @@ var segPlane = []key{
 
 // The fun pack, each shot its own segment (a flash between): ride the sled hill, man the flak gun, ride the zip
 // line, past the Christmas lights and snowmen, through the curtain into Rewind's back room, Taco Tower's jukebox,
-// the arcade cabinet into the secret level, and a climb up the water tower; last the basements (the arcade room, a run
-// along the ring tunnel and the band room, where Boy Meets Moog plays).
+// the arcade cabinet into the secret level, and a climb up the water tower, followed by the houses and LAN entrances.
 var (
 	segSled = []key{
 		{131.5, mapkit.V3{-2962, -70, 322}, mapkit.V3{-2600, -70, 120}},
@@ -232,35 +231,43 @@ var (
 		{175.0, mapkit.V3{-1250, 300, 90}, mapkit.V3{-1760, 360, 40}},
 		{176.5, mapkit.V3{-1300, 330, 90}, mapkit.V3{-1760, 400, 40}},
 	}
-	// The basements (cameras taken from the previews that were checked, in house-local coordinates, the floor at z -176).
-	// segArcadeRoom: the north-west house's arcade: the cabinets under the ARCADE sign, the pinball row, air hockey, the prizes.
+	// The back of N3's kitchen, looking across the restored floor where the basement stairs used to be.
+	segRestoredFloor = []key{
+		{176.5, mapkit.V3{1000, 1250, 82}, mapkit.V3{1240, 1115, 24}},
+		{177.7, mapkit.V3{1044, 1254, 68}, mapkit.V3{1260, 1122, 22}},
+		{179.0, mapkit.V3{1090, 1246, 74}, mapkit.V3{1262, 1076, 24}},
+	}
+	// Leave the hall's west landing, turn north at the breaker and follow the straight passage to the arcade.
+	segWestPassage = []key{
+		{179.0, mapkit.V3{-814, 0, -110}, mapkit.V3{-1146, 0, -122}},
+		{180.0, mapkit.V3{-1000, 0, -112}, mapkit.V3{-1148, -37, -123}},
+		{181.0, mapkit.V3{-1120, 0, -112}, mapkit.V3{-1152, 110, -118}},
+		{181.6, mapkit.V3{-1152, 42, -114}, mapkit.V3{-1152, 385, -120}},
+		{182.5, mapkit.V3{-1152, 205, -114}, mapkit.V3{-1152, 655, -120}},
+		{184.5, mapkit.V3{-1152, 760, -108}, hv("N0", 0, -110, 52)},
+	}
 	segArcadeRoom = []key{
-		{176.5, hv("N0", 0, -250, 70), hv("N0", -90, 20, 40)},
-		{178.0, hv("N0", 20, -160, 66), hv("N0", -226, 10, 44)},
-		{179.5, hv("N0", 40, -120, 64), hv("N0", -226, 10, 44)},
-		{181.5, hv("N0", 100, 20, 60), hv("N0", 215, -130, 36)},
-		{183.0, hv("N0", 0, 100, 70), hv("N0", 85, 0, 20)},
-		{184.5, hv("N0", 90, 10, 60), hv("N0", 228, 90, 30)},
+		{184.5, hv("N0", 0, -250, 70), hv("N0", -90, 20, 40)},
+		{186.1, hv("N0", 20, -160, 66), hv("N0", -226, 10, 44)},
+		{187.4, hv("N0", 40, -120, 64), hv("N0", -226, 10, 44)},
+		{188.7, hv("N0", 100, 20, 60), hv("N0", 215, -130, 36)},
+		{189.9, hv("N0", 0, 100, 70), hv("N0", 85, 0, 20)},
+		{191.0, hv("N0", 90, 10, 60), hv("N0", 228, 90, 30)},
 	}
-	// segTunnelRun: along the north ring tunnel under its pipes, past the murals, arrows and house signs.
-	segTunnelRun = []key{
-		{184.5, mapkit.V3{-1000, 576, -104}, mapkit.V3{-300, 576, -120}},
-		{187.0, mapkit.V3{-520, 548, -128}, mapkit.V3{120, 600, -66}},
-		{189.0, mapkit.V3{160, 600, -112}, mapkit.V3{304, 512, -112}},
-		{191.0, mapkit.V3{600, 576, -104}, mapkit.V3{1100, 576, -120}},
-	}
-	// segBandRoom: the east house's band room: the door, the stage, the kit, the synth wall, the banner. Boy Meets Moog plays.
+	// Travel east from the opposite hall landing, through the band-room doorway and up to the stage.
 	segBandRoom = []key{
-		{191.0, hv("E", 0, -250, 70), hv("E", -100, 0, 40)},
-		{192.5, hv("E", 80, -170, 70), hv("E", -190, -20, 40)},
-		{194.0, hv("E", 140, -150, 70), hv("E", -190, -20, 40)},
-		{195.5, hv("E", -70, -20, 66), hv("E", -205, -8, 40)},
-		{197.0, hv("E", -80, 20, 70), hv("E", -215, 80, 55)},
+		{191.0, mapkit.V3{866, 0, -110}, mapkit.V3{1280, 0, -116}},
+		{192.3, mapkit.V3{1070, 0, -110}, mapkit.V3{1340, 0, -116}},
+		{193.4, hv("E", 0, -250, 70), hv("E", -100, 0, 40)},
+		{194.5, hv("E", 80, -170, 70), hv("E", -190, -20, 40)},
+		{195.5, hv("E", 140, -150, 70), hv("E", -190, -20, 40)},
+		{196.5, hv("E", -70, -20, 66), hv("E", -205, -8, 40)},
+		{197.5, hv("E", -80, 20, 70), hv("E", -215, 80, 55)},
 		{198.5, hv("E", 60, -40, 72), hv("E", -240, -35, 90)},
 	}
 	funSegs = [][]key{
 		segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ,
-		segArcadeRoom, segTunnelRun, segBandRoom,
+		segRestoredFloor, segWestPassage, segArcadeRoom, segBandRoom,
 	}
 )
 
@@ -701,21 +708,23 @@ func audio(p paths) error {
 
 // reel is the walkthrough (40 s, Discord size): the coolest moments of the full-length film: the jump, the street's
 // restyled houses, the breaker and the blackout, the server room, Old Ember Bar-B-Q, Rewind Video and Taco Tower, the secret
-// arcade level, and the basements (the arcade room, the ring tunnel and the band room, with Boy Meets Moog playing).
+// arcade level, and the three routes into the LAN hall through the blue house, arcade and band room.
 // Times are the film's.
 var reel = []video.Clip{
-	{From: 0, To: 9, Speed: 2},            // out of the nose-first plane and the float down
-	{From: 171.3, To: 177.3, Speed: 2},    // the street's Tudor and Colonial houses
-	{From: 13, To: 17.5, Speed: 1.5},      // the west street and the breaker
-	{From: 55, To: 59, Speed: 2},          // POWER RESTORED
-	{From: 59.5, To: 63.5, Speed: 2},      // the server room and its exit button
-	{From: 181.3, To: 188.23, Speed: 2},   // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
-	{From: 103.5, To: 107.4, Speed: 1.5},  // Rewind Video: the aisles and the new releases
-	{From: 124.5, To: 128.8, Speed: 1.5},  // inside Taco Tower: the menu board and the counter
-	{From: 162.2, To: 167.3, Speed: 1.5},  // the arcade cabinet and the secret level
-	{From: 190, To: 196.8, Speed: 1.5},    // the arcade room: cabinets, pinball, neon carpet
-	{From: 197.8, To: 203.25, Speed: 1.5}, // the ring tunnel: murals, neon arrows, house signs, pipes
-	{From: 204, To: 211.5, Speed: 1.5},    // the band room: Boy Meets Moog on stage
+	{From: 0, To: 9, Speed: 2},           // out of the nose-first plane and the float down
+	{From: 171.3, To: 177.3, Speed: 2},   // the street's Tudor and Colonial houses
+	{From: 13, To: 17.5, Speed: 1.5},     // the west street and the breaker
+	{From: 44.5, To: 48.5, Speed: 2},     // the blue basement opens onto the neon LAN mezzanine
+	{From: 55, To: 59, Speed: 2},         // POWER RESTORED
+	{From: 59.5, To: 63.5, Speed: 2},     // the server room and its exit button
+	{From: 181.3, To: 188.23, Speed: 2},  // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
+	{From: 103.5, To: 107.4, Speed: 1.5}, // Rewind Video: the aisles and the new releases
+	{From: 124.5, To: 128.8, Speed: 1.5}, // inside Taco Tower: the menu board and the counter
+	{From: 162.2, To: 167.3, Speed: 1.5}, // the arcade cabinet and the secret level
+	{From: 189.5, To: 192, Speed: 1.5},   // the restored kitchen floor in N3
+	{From: 192, To: 197.5, Speed: 2},     // west landing to the north-west arcade
+	{From: 197.5, To: 204, Speed: 2},     // cabinets, pinball and neon carpet
+	{From: 204, To: 211, Speed: 2},       // east landing to Boy Meets Moog on stage
 }
 
 // jukeGain is the jukebox music's level: up while the camera's at Taco Tower's jukebox (segJuke).

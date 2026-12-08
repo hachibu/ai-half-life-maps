@@ -7,26 +7,6 @@ import (
 	"halflifemaps/tools/mapkit"
 )
 
-// tunnelLamps are the ring tunnel's ceiling lamps.
-var tunnelLamps = [][2]float64{
-	{-1024, 576},
-	{-600, 576},
-	{0, 576},
-	{600, 576},
-	{1024, 576},
-	{-1024, -576},
-	{-600, -576},
-	{0, -576},
-	{600, -576},
-	{1024, -576},
-	{-1024, -300},
-	{-1024, 300},
-	{1024, -300},
-	{1024, 300},
-	{-1024, 0},
-	{1024, 0},
-}
-
 // pods are the LAN hall's eight four-seat pods.
 var pods = [][2]float64{{-480, 144}, {-160, 144}, {160, 144}, {480, 144}, {-480, -112}, {-160, -112}, {160, -112}, {480, -112}}
 
@@ -160,57 +140,27 @@ func (g *gen) outdoors() {
 		g.box(-1180, 160, 0, -1174, 166, 110, texMetal), g.sign("STREETSIGN", -1220, 166, 110, -1100, 170, 140, "n"))
 }
 
-// ------------------------------------------------------------------ ring tunnel dressing: faction colours
-
-type factionColours struct {
-	s1, s2 string
-	c1     [3]int
-}
-
-func tunnelColour(x float64) factionColours {
-	switch {
-	case x < -500:
-		return factionColours{texStripPink, texStripCoral, [3]int{255, 80, 170}}
-	case x > 500:
-		return factionColours{texStripCyan, texStripViolet, [3]int{60, 220, 255}}
-	}
-	return factionColours{texStripWhite, texStripWhite, [3]int{220, 225, 255}}
-}
-
+// tunnelDressing lights the approaches to the arcade and band room. The blue house has its own reveal stair.
 func (g *gen) tunnelDressing() {
-	for xa := -1216.0; xa < 1216; xa += 152 {
-		xb := xa + 152
-		tc := tunnelColour((xa + xb) / 2)
-		for _, yy := range [][2]float64{{512, 640}, {-640, -512}} {
-			y0, y1 := yy[0], yy[1]
-			g.decor = append(g.decor, g.box(xa, y0, bf+6, xb, y0+2, bf+10, tc.s1), g.box(xa, y1-2, bf+6, xb, y1, bf+10, tc.s2),
-				g.box(xa, y0, bc-10, xb, y0+2, bc-6, tc.s2), g.box(xa, y1-2, bc-10, xb, y1, bc-6, tc.s1))
-		}
-	}
-	for ya := -512.0; ya < 512; ya += 128 {
-		for _, s := range []struct {
-			x0, x1 float64
-			c0, c1 string
-		}{{-1088, -960, texStripPink, texStripCoral}, {960, 1088, texStripCyan, texStripViolet}} {
-			g.decor = append(g.decor, g.box(s.x0, ya, bf+6, s.x0+2, ya+128, bf+10, s.c0), g.box(s.x1-2, ya, bf+6, s.x1, ya+128, bf+10, s.c1),
-				g.box(s.x0, ya, bc-10, s.x0+2, ya+128, bc-6, s.c1), g.box(s.x1-2, ya, bc-10, s.x1, ya+128, bc-6, s.c0))
-		}
-	}
-	for _, p := range tunnelLamps {
+	for _, p := range [][2]float64{
+		{-1120, 724},
+		{-1120, 472},
+		{-1120, 214},
+		{-1152, 0},
+		{-920, 28},
+		{920, 28},
+		{1112, 28},
+		{1232, 28},
+	} {
 		x, y := p[0], p[1]
+		c := [3]int{255, 110, 175}
+		if x > 0 {
+			c = [3]int{100, 210, 255}
+		}
 		g.decor = append(g.decor, g.box(x-6, y-6, bc-4, x+6, y+6, bc, texMetal, mapkit.Sides{Bottom: mapkit.T(texLamp)}))
-		g.light(x, y, bc-24, tunnelColour(x).c1, 110)
+		g.light(x, y, bc-24, c, 130)
 	}
-	g.decor = append(g.decor, g.sign(texEmbAxe, -1088, 120, bf+30, -1086, 184, bf+94, "e"),
-		g.sign(texEmbAxe, -1088, -184, bf+30, -1086, -120, bf+94, "e"),
-		g.sign(texEmbMoon, 1086, 120, bf+30, 1088, 184, bf+94, "w"),
-		g.sign(texEmbMoon, 1086, -184, bf+30, 1088, -120, bf+94, "w"),
-		g.sign(texTsAxe, -700, 638, bf+70, -580, 640, bf+100, "s"),
-		g.sign(texTsMoon, 580, 638, bf+70, 700, 640, bf+100, "s"),
-		g.sign(texTsAxe, -700, -640, bf+70, -580, -638, bf+100, "n"),
-		g.sign(texTsMoon, 580, -640, bf+70, 700, -638, bf+100, "n"))
-	g.light(-896, 0, bc-24, [3]int{255, 80, 170}, 120)
-	g.light(896, 0, bc-24, [3]int{60, 220, 255}, 120)
+
 	g.light(512, 740, -100, [3]int{180, 150, 255}, 70)
 	g.light(512, 500, -230, [3]int{255, 90, 200}, 80)
 }
@@ -342,24 +292,24 @@ func (g *gen) pod(pi int, px, py float64) {
 // ------------------------------------------------------------------ interactive: "Restore the Power"
 
 func (g *gen) restoreThePower() {
-	// breaker switches (3): north garage, south loop tunnel, far west end of the street
+	// breaker switches (3): north garage, arcade passage bend, far west end of the street
 	breakers := []string{
 		g.box(gx1-32, 560, 40, gx1-16, 600, 90, texMetal, mapkit.Sides{W: g.FitBox(texBreaker, "w", gx1-32, 560, gx1-16, 600, 40, 90)}),
-		g.box(-20, -640, -150, 20, -630, -110, texMetal, mapkit.Sides{N: g.FitBox(texBreaker, "n", -20, -640, 20, -630, -150, -110)}),
+		g.box(-1172, -48, -150, -1132, -38, -110, texMetal, mapkit.Sides{N: g.FitBox(texBreaker, "n", -1172, -48, -1132, -38, -150, -110)}),
 		g.box(-2956, 184, 50, -2944, 216, 90, texMetal, mapkit.Sides{E: g.FitBox(texBreaker, "e", -2956, 184, -2944, 216, 50, 90)}),
 	}
 	g.w = append(g.w, g.box(-2964, 196, 0, -2956, 204, 200, texMetal)) // utility pole for breaker 3
 	for _, b := range breakers {
 		g.bent("func_button", []string{b}, "target", "breaker_mm", "wait", 45, "spawnflags", 1, "sounds", 21, "delay", 0)
 	}
-	g.point("multi_manager", -100, -560, -120, "targetname", "breaker_mm", "breaker_count", 0, "breaker_msg", 0)
-	g.point("game_counter", -100, -560, -110, "targetname", "breaker_count", "target", "power_mm", "health", 3, "frags", 0, "spawnflags", 2)
-	g.point("game_text", -100, -560, -100, "targetname", "breaker_msg", "message", "A breaker was switched on.  Flip all 3 (north garage, south tunnel, west street pole) to restore power.",
+	g.point("multi_manager", -1152, 0, -120, "targetname", "breaker_mm", "breaker_count", 0, "breaker_msg", 0)
+	g.point("game_counter", -1152, 0, -110, "targetname", "breaker_count", "target", "power_mm", "health", 3, "frags", 0, "spawnflags", 2)
+	g.point("game_text", -1152, 0, -100, "targetname", "breaker_msg", "message", "A breaker was switched on.  Flip all 3 (north garage, arcade passage bend, west street pole) to restore power.",
 		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 3,
 		"channel", 2, "spawnflags", 1)
-	g.point("multi_manager", -100, -560, -90, "targetname", "power_mm", "msg_power", 0, "boom", 0.2, "shake", 0.2, "alarm_snd", 0.6,
+	g.point("multi_manager", -1152, 0, -90, "targetname", "power_mm", "msg_power", 0, "boom", 0.2, "shake", 0.2, "alarm_snd", 0.6,
 		"server_door", 1.5, "alarm_snd#2", 16)
-	g.point("game_text", -100, -560, -80, "targetname", "msg_power", "message", "POWER RESTORED!  The JustinCon server room is open.",
+	g.point("game_text", -1152, 0, -80, "targetname", "msg_power", "message", "POWER RESTORED!  The JustinCon server room is open.",
 		"x", -1, "y", 0.25, "effect", 0, "color", "255 90 200", "color2", "60 230 255", "fadein", 0.05, "fadeout", 0.6, "holdtime", 5,
 		"channel", 1, "spawnflags", 1)
 	// the transformer in the park blows when power comes back
@@ -374,7 +324,7 @@ func (g *gen) restoreThePower() {
 	g.decor = append(g.decor, g.sign(texPowerHint, sdoorX1+12, hallY0+8, hf+20, sdoorX1+100, hallY0+12, hf+108, "n"))
 	g.bent("trigger_multiple", []string{g.box(sdoorX0, hallY0+8, hf, sdoorX1, hallY0+72, hf+72, "AAATRIGGER")}, "target", "door_hint", "wait", 8)
 	g.point("game_text", sdoorX0, hallY0+40, hf+80, "targetname", "door_hint", "message",
-		"SERVER ROOM: no power.  Flip the 3 breakers: north garage (smash the door), south side of the loop tunnel, pole at the far west of the street.",
+		"SERVER ROOM: no power.  Flip the 3 breakers: north garage (smash the door), bend in the arcade passage, pole at the far west of the street.",
 		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 5,
 		"channel", 3)
 	g.serverRoom()
@@ -409,9 +359,9 @@ func (g *gen) restoreThePower() {
 		}
 		g.bent("func_rotating", blades, "speed", speed, "spawnflags", 1|64, "fanfriction", 20)
 	}
-	// chargers: health in the BattleAxe tunnel, armour in the Crescent tunnel
-	g.bent("func_healthcharger", []string{g.box(-1088, -420, -150, -1084, -372, -100, texMetal, mapkit.Sides{E: g.FitBox(texChargerH, "e", -1088, -420, -1084, -372, -150, -100)})})
-	g.bent("func_recharge", []string{g.box(1084, -420, -150, 1088, -372, -100, texMetal, mapkit.Sides{W: g.FitBox(texChargerA, "w", 1084, -420, 1088, -372, -150, -100)})})
+	// chargers: health on the arcade approach, armour on the band room approach
+	g.bent("func_healthcharger", []string{g.box(-1216, 424, -150, -1212, 472, -100, texMetal, mapkit.Sides{E: g.FitBox(texChargerH, "e", -1216, 424, -1212, 472, -150, -100)})})
+	g.bent("func_recharge", []string{g.box(1032, 44, -150, 1080, 48, -100, texMetal, mapkit.Sides{S: g.FitBox(texChargerA, "s", 1032, 44, 1080, 48, -150, -100)})})
 }
 
 // serverRoom is the room behind a sliding door in the hall's south wall that opens when the power is back.
@@ -446,11 +396,11 @@ func (g *gen) serverRoom() {
 	// game_player_equip at all, and the armory's counts, so it is spelled out here.
 	g.point("game_player_equip", -560, -520, -440, "weapon_crowbar", 1, "weapon_9mmhandgun", 1, "ammo_9mmclip", 2)
 	g.point("game_player_equip", -560, -500, -440, "targetname", "armory", "spawnflags", 1,
-		"weapon_crowbar", 1, "weapon_9mmhandgun", 1, "weapon_357", 1, "weapon_9mmAR", 1, "weapon_shotgun", 1, "weapon_crossbow", 1,
-		"weapon_rpg", 1, "weapon_gauss", 1, "weapon_egon", 1, "weapon_hornetgun", 1, "weapon_handgrenade", 1, "weapon_satchel", 1,
-		"weapon_tripmine", 1, "weapon_snark", 1, "ammo_buckshot", 2, "ammo_9mmAR", 2, "ammo_357", 2, "ammo_rpgclip", 2, "ammo_gaussclip", 2)
-	g.item("weapon_gauss", -600, -460, hf+10)
-	g.item("weapon_egon", -520, -460, hf+10)
+		"weapon_crowbar", 1, "weapon_9mmhandgun", 1, weaponRevolver, 1, weaponMP5, 1, weaponShotgun, 1, weaponCrossbow, 1,
+		weaponRPG, 1, weaponGauss, 1, weaponEgon, 1, weaponHornetGun, 1, weaponGrenade, 1, weaponSatchel, 1,
+		weaponTripmine, 1, weaponSnark, 1, "ammo_buckshot", 2, "ammo_9mmAR", 2, "ammo_357", 2, "ammo_rpgclip", 2, "ammo_gaussclip", 2)
+	g.item(weaponGauss, -600, -460, hf+10)
+	g.item(weaponEgon, -520, -460, hf+10)
 	g.item("item_battery", -560, -420, hf+10)
 	g.light(-560, -470, -360, [3]int{255, 70, 70}, 120)
 	g.light(-560, -420, -380, [3]int{200, 200, 255}, 60)
@@ -488,13 +438,29 @@ func (g *gen) weather() error {
 
 // ------------------------------------------------------------------ weapons + spawns
 
+const (
+	weaponShotgun   = "weapon_shotgun"
+	weaponRevolver  = "weapon_357"
+	weaponRPG       = "weapon_rpg"
+	weaponGauss     = "weapon_gauss"
+	weaponEgon      = "weapon_egon"
+	weaponGrenade   = "weapon_handgrenade"
+	weaponSatchel   = "weapon_satchel"
+	weaponSnark     = "weapon_snark"
+	weaponTripmine  = "weapon_tripmine"
+	weaponMP5       = "weapon_9mmAR"
+	weaponCrossbow  = "weapon_crossbow"
+	weaponHornetGun = "weapon_hornetgun"
+	crossbowAmmo    = "ammo_crossbow"
+)
+
 var (
 	weapons = []string{
-		"weapon_shotgun", "weapon_9mmAR", "weapon_357", "weapon_crossbow", "weapon_rpg", "weapon_gauss", "weapon_egon",
-		"weapon_hornetgun", "weapon_handgrenade", "weapon_satchel", "weapon_snark", "weapon_tripmine",
+		weaponShotgun, weaponMP5, weaponRevolver, weaponCrossbow, weaponRPG, weaponGauss, weaponEgon,
+		weaponHornetGun, weaponGrenade, weaponSatchel, weaponSnark, weaponTripmine,
 	}
 	ammo = []string{
-		"ammo_buckshot", "ammo_9mmAR", "ammo_357", "ammo_crossbow", "ammo_rpgclip", "ammo_gaussclip", "ammo_ARgrenades",
+		"ammo_buckshot", "ammo_9mmAR", "ammo_357", crossbowAmmo, "ammo_rpgclip", "ammo_gaussclip", "ammo_ARgrenades",
 		"item_battery", "item_healthkit",
 	}
 )
@@ -520,26 +486,42 @@ func (g *gen) weaponsAndSpawns() {
 	for _, p := range [][2]float64{{-650, 0}, {650, 0}, {0, 10}, {-320, 10}, {320, 10}, {0, -220}} {
 		g.ammo(p[0], p[1], hf+10)
 	}
-	g.item("weapon_gauss", 0, -330, hf+42)
-	g.item("weapon_egon", 0, 330, hf+10)
-	for i := 0; i < len(tunnelLamps); i += 2 {
-		g.weapon(tunnelLamps[i][0], tunnelLamps[i][1], bf+10)
+	g.item(weaponGauss, 0, -330, hf+42)
+	g.item(weaponEgon, 0, 330, hf+10)
+	for _, p := range [][2]float64{{-1140, 616}, {-1164, 168}, {1176, 12}} {
+		g.weapon(p[0], p[1], bf+10)
 	}
-	for _, h := range layout.Houses {
+	// Give each address its usual upstairs weapon regardless of how many pickups the passages contain.
+	for _, loadout := range []struct{ house, weapon, basementAmmo string }{
+		{"N0", weaponTripmine, crossbowAmmo},
+		{"N1", weaponMP5, ""},
+		{"N2", weaponCrossbow, "item_battery"},
+		{"N3", weaponGauss, ""},
+		{"S0", weaponHornetGun, ""},
+		{"S1", weaponSatchel, ""},
+		{"S2", weaponTripmine, ""},
+		{"S3", weaponMP5, ""},
+		{"E", weaponCrossbow, "ammo_9mmAR"},
+	} {
+		h := houseNamed(loadout.house)
 		x, y := layout.L2W(h, -120, -160)
-		g.weapon(x, y, 10)
-		x, y = layout.L2W(h, 100, -100)
-		g.ammo(x, y, bf+10)
+		g.item(loadout.weapon, x, y, 10)
+		if loadout.basementAmmo != "" {
+			x, y = layout.L2W(h, 100, -100)
+			g.item(loadout.basementAmmo, x, y, bf+10)
+		}
 	}
-	for _, p := range [][2]float64{{-2000, 0}, {-1400, -300}, {0, 620}, {0, -620}, {-1100, 0}, {500, 0}, {-500, 0}, {1150, 0}} {
-		g.weapon(p[0], p[1], 10)
-	}
-	// roof weapons out on the bridges and open roofs, away from the roof spawns (strong weapons in risky spots)
-	for _, p := range [][2]float64{{-768, 1056}, {-384, 1150}, {768, -1056}, {-1152, -1150}, {1440, 352}, {1440, 576}} {
-		g.weapon(p[0], p[1], roof+10)
-	}
-	g.item("weapon_crossbow", 384, 1200, roof+10)
-	g.item("weapon_rpg", -384, -1200, roof+10)
+	g.items = append(g.items,
+		item{weaponGauss, -2000, 0, 10}, item{weaponEgon, -1400, -300, 10},
+		item{weaponHornetGun, 0, 620, 10}, item{weaponGrenade, 0, -620, 10},
+		item{weaponSatchel, -1100, 0, 10}, item{weaponSnark, 500, 0, 10},
+		item{weaponTripmine, -500, 0, 10}, item{weaponShotgun, 1150, 0, 10},
+		// Bridges and open roofs, away from the spawns.
+		item{weaponMP5, -768, 1056, roof + 10}, item{weaponRevolver, -384, 1150, roof + 10},
+		item{weaponCrossbow, 768, -1056, roof + 10}, item{weaponRPG, -1152, -1150, roof + 10},
+		item{weaponGauss, 1440, 352, roof + 10}, item{weaponEgon, 1440, 576, roof + 10})
+	g.item(weaponCrossbow, 384, 1200, roof+10)
+	g.item(weaponRPG, -384, -1200, roof+10)
 	for _, h := range layout.Houses {
 		x, y := layout.L2W(h, 140, 30) // kitchen side (past the dining table), across the room from the house's weapon
 		g.spawn(x, y, 0)
@@ -548,7 +530,7 @@ func (g *gen) weaponsAndSpawns() {
 		z   float64
 		pts [][2]float64
 	}{
-		{bf, [][2]float64{{-700, 576}, {300, 576}, {-1024, -200}, {1024, 200}, {-300, -576}, {250, -576}}},
+		{bf, [][2]float64{{-1152, 744}, {-1152, 284}, {-976, 0}, {944, 0}}},
 		{hf, [][2]float64{{-300, -240}, {650, 200}, {-720, -160}, {720, 160}, {-560, 330}, {-650, 300}}},
 		{0, [][2]float64{{-1700, 60}, {-2400, 60}, {-760, -120}, {600, -300}, {1600, -100}}},
 		{roof, [][2]float64{{-1152, 1150}, {1152, -1150}, {1504, -100}}},

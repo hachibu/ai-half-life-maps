@@ -330,5 +330,5 @@ func (g *gen) arcadeRoom() {
 	}
 	fx, fy := layout.L2W(k.h, -200, -20)
 	g.point("light", mapkit.Round(fx), mapkit.Round(fy), z(100), "_light", "255 60 190 200", "style", 10) // the neon sign flickers
-	g.roomSound(k, 0, 0, "arcade", 5)
+	g.roomSound(k, 0, 0, z(50), "arcade", 5)
 }

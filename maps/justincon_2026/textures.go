@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 
-	"halflifemaps/maps/justincon_2026/layout"
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
 	tx "halflifemaps/tools/mapkit/textures"
@@ -454,7 +453,7 @@ func powerHint() *paint.Canvas {
 	im.Text(64, 18, "NO POWER", col{255, 70, 70}, tx.Bold(15), "mm")
 	im.Text(64, 36, "door opens when you", col{230, 230, 230}, tx.Mono(8), "mm")
 	im.Text(64, 48, "flip all 3 BREAKERS:", col{255, 220, 90}, tx.Bold(8), "mm")
-	for i, l := range []string{"1  north garage", "   (smash the door)", "2  south loop tunnel", "3  west street pole"} {
+	for i, l := range []string{"1  north garage", "   (smash the door)", "2  arcade passage bend", "3  west street pole"} {
 		im.Text(10, 66+float64(i)*14, l, col{200, 230, 255}, tx.Mono(8), "lm")
 	}
 	return im
@@ -679,8 +678,8 @@ func emissive() []mapkit.Glow {
 	for _, h := range handles {
 		g = append(g, mapkit.Glow{Name: handleTex(h), Glow: 230})
 	}
-	for _, h := range layout.Houses {
-		g = append(g, mapkit.Glow{Name: texTunSign + h.Name, Glow: 220})
+	for _, name := range []string{texTunSign + "N0", texTunSign + "E", texTunTurn} {
+		g = append(g, mapkit.Glow{Name: name, Glow: 220})
 	}
 	return append(g, mapkit.Glow{Name: texMarquee0, Glow: 240}, mapkit.Glow{Name: texTelepad, Glow: 230},
 		mapkit.Glow{Name: texChargerH, Glow: 120}, mapkit.Glow{Name: texChargerA, Glow: 120},

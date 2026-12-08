@@ -20,32 +20,23 @@ type hole struct {
 	floor, ceil            string // texture of the solid's top below the hole and bottom above it ("" = default)
 }
 
+const foundationBottom = -16.0
+
 func holes() []hole {
 	var hs []hole
 	for _, h := range layout.Houses {
 		f := layout.Footprint(h)
-		hs = append(hs, hole{f[0], f[1], f[2], f[3], -192, 0, "", ""})
-	}
-	tun := func(x0, y0, x1, y1 float64) hole { return hole{x0, y0, x1, y1, bf, bc, texTunnelfloor, texTunnelwall} }
-	for _, r := range [][4]float64{{-1216, 512, 1216, 640}, {-1216, -640, 1216, -512}, {-1088, -512, -960, 512}, {960, -512, 1088, 512}} {
-		hs = append(hs, tun(r[0], r[1], r[2], r[3]))
-	}
-	for _, h := range layout.Houses {
-		if h.Rot == 1 {
-			hs = append(hs, tun(1088, -48, 1280, 48))
-			continue
+		bottom := foundationBottom
+		if h.HasBasement() {
+			bottom = bf - 16 // leave room for the basement floor slab
 		}
-		cx := h.CX
-		if h.Blue {
-			cx -= 80
-		}
-		y0, y1 := 640.0, 832.0
-		if h.Rot != 0 {
-			y0, y1 = -832, -640
-		}
-		hs = append(hs, tun(cx-48, y0, cx+48, y1))
+		hs = append(hs, hole{f[0], f[1], f[2], f[3], bottom, 0, "", ""})
 	}
-	hs = append(hs, tun(-960, -48, -832, 48), tun(832, -48, 960, 48)) // BattleAxe and Crescent connectors
+	// The arcade approach turns east at the park. The band room has a straight approach from the east.
+	hs = append(hs,
+		hole{-1216, -48, -1088, 832, bf, bc, texTunnelfloor, texTunnelwall},
+		hole{-1088, -48, hallX0, 48, bf, bc, texTunnelfloor, texTunnelwall},
+		hole{hallX1, -48, 1280, 48, bf, bc, texTunnelfloor, texTunnelwall})
 	hs = append(hs, hole{hallX0, hallY0, hallX1, hallY1, hf, hc, texArcadecarpet, texHallceil})
 	hs = append(hs, hole{srvX0, srvY0, srvX1, srvY1, srvZ0, srvZ1, texTunnelfloor, texTunnelwall})
 	for j := 1; j <= 18; j++ { // the blue house's reveal stairs: 8-unit risers, 12-unit treads
@@ -288,35 +279,33 @@ func (k houseKit) lightNamed(x, y, z float64, rgb [3]int, i int) {
 
 func (g *gen) house(h layout.House) {
 	k := houseKit{g, h}
+	if h.HasBasement() {
+		g.houseBasement(k)
+	} else {
+		// Fill the foundation recess with a single floor, including the front door threshold.
+		k.b(-256, -224, foundationBottom, 256, 224, 0, texWoodfloor, nil)
+	}
+	g.houseWalls(k)
+	g.houseInterior(k)
+	g.exterior(k)
+	g.xmasLights(k)
+	g.houseFun(k, houseIndex(h))
+	if h.TwoStory {
+		g.upstairs(k)
+	}
+}
+
+func (g *gen) houseBasement(k houseKit) {
 	top := texCarpet
-	if h.Blue {
+	doorX0, doorX1 := -48.0, 48.0
+	if k.h.Blue {
 		top = texArcadecarpet
+		doorX0, doorX1 = px0-k.h.CX, px1-k.h.CX
 	}
-	k.b(-256, -224, -192, 256, 224, bf, texTunnelwall, faces{sideTop: top}) // basement shell
-	var doors [][4]float64
-	switch {
-	case h.Rot == 1:
-		doors = [][4]float64{{-48, 48, bf, bc}}
-	case h.Rot == 2:
-		doors = [][4]float64{{-48, 48, bf, bc}}
-	case h.Blue:
-		doors = [][4]float64{{-128, -32, bf, bc}}
-	default:
-		doors = [][4]float64{{-48, 48, bf, bc}}
-	}
-	if h.Blue {
-		doors = append(doors, [4]float64{px0 - h.CX, px1 - h.CX, bf, bc})
-	}
-	// front basement wall (local y -224..-208) with doors, back wall, sides
-	cur := -256.0
-	for _, d := range sortedOpenings(doors) {
-		if d[0] > cur {
-			k.b(cur, -224, bf, d[0], -208, 0, texTunnelwall, faces{"n": texBasewall})
-		}
-		k.b(d[0], -224, d[3], d[1], -208, 0, texTunnelwall, faces{"n": texBasewall})
-		cur = d[1]
-	}
-	k.b(cur, -224, bf, 256, -208, 0, texTunnelwall, faces{"n": texBasewall})
+	k.b(-256, -224, bf-16, 256, 224, bf, texTunnelwall, faces{sideTop: top})
+	k.b(-256, -224, bf, doorX0, -208, 0, texTunnelwall, faces{"n": texBasewall})
+	k.b(doorX0, -224, bc, doorX1, -208, 0, texTunnelwall, faces{"n": texBasewall})
+	k.b(doorX1, -224, bf, 256, -208, 0, texTunnelwall, faces{"n": texBasewall})
 	k.b(-256, 208, bf, 256, 224, 0, texTunnelwall, faces{"s": texBasewall})
 	k.b(-256, -208, bf, -240, 208, 0, texTunnelwall, faces{"e": texBasewall})
 	k.b(240, -208, bf, 256, 208, 0, texTunnelwall, faces{"w": texBasewall})
@@ -330,14 +319,6 @@ func (g *gen) house(h layout.House) {
 	// railing along the stairwell; it stops short of the landing so the way onto the stairs (past the fridge) stays
 	// wide. Solid, so routes check the way around it.
 	k.b(-40, 124, 0, 176, 128, 36, texTrim, nil)
-	g.houseWalls(k)
-	g.houseInterior(k)
-	g.exterior(k)
-	g.xmasLights(k)
-	g.houseFun(k, houseIndex(h))
-	if h.TwoStory {
-		g.upstairs(k)
-	}
 }
 
 func (g *gen) houseWalls(k houseKit) {
@@ -399,7 +380,6 @@ func (g *gen) houseWalls(k houseKit) {
 
 func (g *gen) houseInterior(k houseKit) {
 	const gh = 128.0
-	h := k.h
 	// partition, living room, kitchen
 	k.b(40, -208, 0, 56, -20, gh, texWallpaper, nil)
 	k.b(200, -200, 0, 240, 4, 36, texTrim, faces{sideTop: "COUNTER"})
@@ -412,30 +392,26 @@ func (g *gen) houseInterior(k houseKit) {
 	k.light(62, -250, 98, [3]int{255, 190, 120}, 150)
 	k.lightNamed(-100, -60, 100, [3]int{255, 225, 180}, 120) // the light switch by the front door turns these off
 	k.lightNamed(130, 40, 100, [3]int{255, 235, 200}, 100)
-	// basement dressing
-	if h.Blue { // the small computer room
-		for i, y0 := range []float64{-170, -90, -10} {
-			k.b(-240, y0, bf, -200, y0+70, bf+30, texDesk, nil)
-			screen := lanScreens[i] // each PC logged in as one of the LAN's players
-			k.s(screen, -236, y0+20, bf+34, -232, y0+50, bf+58, "e", &g.decor, texCrt)
-			k.b(-240, y0+18, bf+30, -236, y0+52, bf+60, texCrt, nil)
-		}
-		k.s("POSTER98", -80, 204, bf+40, -16, 208, bf+136, "s", &g.decor, texMetal)
-		k.s(texTsJc, px0-h.CX, -208, bc+4, px1-h.CX, -204, bc+28, "n", &g.decor, texMetal)
-		px, py := layout.L2W(h, -120, -60)
-		g.point("ambient_generic", px, py, -100, "message", "justincon_2026/fans_loop.wav", "health", 6, "spawnflags", 2, "pitch", 100, "pitchstart", 100)
-	} else if h.Name != "E" && h.Name != "N0" { // E is the band room (bandroom.go), N0 the arcade (arcaderoom.go)
-		k.b(-232, -150, bf, -196, -30, bf+36, texCouch, nil)
-		k.b(-60, -60, bf, 60, 20, bf+30, texDesk, nil)
+	if k.h.Blue {
+		g.computerRoom(k)
 	}
-	g.basementMood(k)
-	if h.Name == "S1" || h.Name == "N3" {
-		emb := texEmbMoon
-		if h.CX < 0 {
-			emb = texEmbAxe
-		}
-		k.s(emb, -32, -208, bc+8, 32, -204, bc+56, "n", &g.decor, texMetal)
+}
+
+// computerRoom places the PCs, their fan noise and the sign above the reveal stairs.
+func (g *gen) computerRoom(k houseKit) {
+	for i, y0 := range []float64{-170, -90, -10} {
+		k.b(-240, y0, bf, -200, y0+70, bf+30, texDesk, nil)
+		screen := lanScreens[i] // each PC logged in as one of the LAN's players
+		k.s(screen, -236, y0+20, bf+34, -232, y0+50, bf+58, "e", &g.decor, texCrt)
+		k.b(-240, y0+18, bf+30, -236, y0+52, bf+60, texCrt, nil)
 	}
+	k.s("POSTER98", -80, 204, bf+40, -16, 208, bf+136, "s", &g.decor, texMetal)
+	k.s(texTsJc, px0-k.h.CX, -208, bc+4, px1-k.h.CX, -204, bc+28, "n", &g.decor, texMetal)
+	g.roomSound(k, -120, -60, -100, "fans_loop", 6)
+	g.roomLight(k, -120, -60, bf+116, [3]int{120, 170, 255}, 170)
+	g.roomLight(k, 120, -120, bf+116, [3]int{255, 110, 210}, 130)
+	g.roomLight(k, 0, 60, bf+116, [3]int{120, 170, 255}, 90)
+	g.roomSwitch(k, 0)
 }
 
 // ------------------------------------------------------------------ garages
