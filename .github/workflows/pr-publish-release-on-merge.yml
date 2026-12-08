@@ -1,0 +1,43 @@
+name: pr-publish-release-on-merge
+
+# Starts main-publish-release after a pull request merges. A merge made by GitHub's auto-merge as the Actions bot starts no
+# push workflows (events made with the Actions token start none), but workflow_dispatch is allowed, so this job waits (up to
+# 3 hours) for the PR it was started for to merge and then dispatches the release. A merge by a person starts the push trigger
+# by itself, so it dispatches only when main's head has no release run. A PR that is still open after 3 hours is not followed:
+# the next merge's release covers it. Same conditions as pr-enable-automerge (not a draft, from a branch of this repo, no `hold`
+# label). With a secret AUTO_MERGE_TOKEN (a token that can write pull requests and contents) pr-enable-automerge's merge is the
+# owner's and the push trigger works, and this workflow is no longer needed.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  actions: write                  # dispatch the release
+  contents: read
+
+jobs:
+  release:
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(github.event.pull_request.labels.*.name, 'hold')
+    runs-on: ubuntu-latest
+    timeout-minutes: 190
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Wait for the merge, then start the release if the push did not
+        run: |
+          for _ in $(seq 360); do   # every 30 s for 3 hours
+            read -r STATE MERGED < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"\(.state) \(.merged)"')
+            [ "$STATE" = open ] || break
+            sleep 30
+          done
+          [ "$MERGED" = true ] || { echo "#$PR was not merged (state $STATE)"; exit 0; }
+          sleep 30   # a person's merge starts the push trigger by itself
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/main-publish-release.yml/runs?head_sha=$SHA&per_page=1" --jq .total_count)
+          if [ "$N" -gt 0 ]; then echo "release already ran for ${SHA:0:7}"; exit 0; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/main-publish-release.yml/dispatches" -f ref=main
+          echo "started release for ${SHA:0:7}"
