@@ -1,7 +1,7 @@
 name: pr-enable-automerge
 
 # Turns on GitHub's auto-merge (squash) for every pull request from this repo as soon as it is opened, reopened or marked
-# ready for review. GitHub then merges it when the ruleset is satisfied (map-check green, branch up to date) and the push to
+# ready for review. GitHub then merges it when the ruleset is satisfied (compile-maps green, branch up to date) and the push to
 # main starts the release. Add the `hold` label before the PR is opened to keep it from being enabled, or turn auto-merge off
 # on the PR. Uses `pull_request`, not `pull_request_target` (GitHub restricts that one on public repos by default): for a PR
 # from a branch of this repo the token can write, and PRs from forks are skipped. It checks out nothing.

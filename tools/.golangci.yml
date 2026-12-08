@@ -1,5 +1,5 @@
 # golangci-lint v2 config for all Go code in the repo (one go.mod at the root); `make lint` passes it with -c
-# from the repo root. CI pins the same golangci-lint version in .github/workflows/pr-map-check.yml.
+# from the repo root. CI pins the same golangci-lint version in .github/workflows/pr-compile-maps.yml.
 version: "2"
 
 linters:

@@ -26,9 +26,9 @@ or gates to satisfy, only the checks in CI.
 5. **Fill every section of the PR template.** Iterate with `make quick MAP=<map>` (about a minute; see below),
    then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change. PR CI posts no screenshots (main renders them after merge), so
    put your own `make compare` image in the PR.
-6. **GitHub merges PRs once `map-check` passes.** (Workflows are named by when they run: `pr-*` while a PR is open, `main-*` after a merge to `main`.) `map-check` compiles a draft of each changed map and runs every check. `pr-enable-automerge.yml` turns on auto-merge (squash) for every PR from this repo when it is opened or marked ready (it skips drafts and PRs with the `hold` label; if it did not, turn it on yourself: in a Claude session `gh pr merge` is blocked, so use `gh api -X PUT repos/hachibu/ai-half-life-maps/pulls/<number>/ccr/auto_merge -f merge_method=squash`). GitHub then squash-merges it when the ruleset is
-   satisfied (`map-check` green, branch up to date), closes the issues it names ("Fixes #N"), deletes the branch, and the
-   push to `main` starts the release (`main-release-nudge.yml` starts it when the merge was made by the Actions bot, which starts no push workflows). A human stops it with the `hold` label (label it before opening the PR) or by turning auto-merge off. `main` requires branches to be up to date, so when `main` has moved on the PR waits:
+6. **GitHub merges PRs once `compile-maps` passes.** (Workflows are named `<when>-<verb>-<what>`: `pr-*` while a PR is open, `main-*` after a merge to `main`.) `compile-maps` compiles a draft of each changed map and runs every check. `pr-enable-automerge.yml` turns on auto-merge (squash) for every PR from this repo when it is opened or marked ready (it skips drafts and PRs with the `hold` label; if it did not, turn it on yourself: in a Claude session `gh pr merge` is blocked, so use `gh api -X PUT repos/hachibu/ai-half-life-maps/pulls/<number>/ccr/auto_merge -f merge_method=squash`). GitHub then squash-merges it when the ruleset is
+   satisfied (`compile-maps` green, branch up to date), closes the issues it names ("Fixes #N"), deletes the branch, and the
+   push to `main` starts the release (`main-nudge-release.yml` starts it when the merge was made by the Actions bot, which starts no push workflows). A human stops it with the `hold` label (label it before opening the PR) or by turning auto-merge off. `main` requires branches to be up to date, so when `main` has moved on the PR waits:
    nothing updates a branch for you, so the fixer agent merges `main` into its own PRs (you do the same for yours). If `main`
    is red (the last release run failed) do not open or change PRs until it is fixed. If a check fails, fix it and push. When a
    release run fails, GitHub emails the owner; the scheduled agents file an issue labelled `automation` (and `agent-skip`) for blockers of their own (`.github/scripts/report-problem.sh`, one open issue per problem). Never work an `automation` issue unless the owner asks.
@@ -219,7 +219,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - After changing tools/, run `make build test views` on a map and look at the images before pushing ([details](docs/lessons/2026-11-25-run-views-before-pushing-tools.md))
 - Measure speed-ups on GitHub's runners, not only in the sandbox (battleaxecombatleague; [details](docs/lessons/2026-11-26-measure-where-it-runs.md))
 - Check which commit a release came from before calling it wrong ([details](docs/lessons/2026-11-26-releases-follow-merge-order.md))
-- Add non-map folders under maps/<map>/ to map-check's map-change filter ([details](docs/lessons/2026-11-26-video-scripts-arent-map-changes.md))
+- Add non-map folders under maps/<map>/ to compile-maps's map-change filter ([details](docs/lessons/2026-11-26-video-scripts-arent-map-changes.md))
 - Key cached compiles on the generated files, not the source, and leave packaging output out of the key ([details](docs/lessons/2026-11-29-cache-compiles-by-generated-output.md))
 - Place every preview camera in open space; `make test` fails a view whose camera is inside solid ([details](docs/lessons/2026-11-29-cameras-in-open-space.md))
 
