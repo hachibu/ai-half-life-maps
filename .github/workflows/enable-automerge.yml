@@ -1,0 +1,30 @@
+name: enable-automerge
+
+# Turns on GitHub's auto-merge (squash) for every pull request from this repo as soon as it is opened, reopened or marked
+# ready for review. GitHub then merges it when the ruleset is satisfied (map-check green, branch up to date) and the push to
+# main starts the release. Add the `hold` label before the PR is opened to keep it from being enabled, or turn auto-merge off
+# on the PR. Runs main's copy of this file and checks out nothing, so no code from a pull request ever runs here.
+# A merge made after auto-merge was enabled with the Actions token is attributed to the bot and may not start the release's
+# push trigger; if it does not, create a token that can write pull requests and contents and save it as the secret AUTO_MERGE_TOKEN.
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable:
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(github.event.pull_request.labels.*.name, 'hold')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN || github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Enable auto-merge
+        run: gh pr merge "$PR" --auto --squash --repo "$GITHUB_REPOSITORY"

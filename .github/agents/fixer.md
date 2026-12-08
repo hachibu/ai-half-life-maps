@@ -96,7 +96,7 @@ secrets, workflows, permissions, collaborators, these rules, or to touch the pro
   opened, fetch again so the next issue starts from main as it is then). Never stack issues on one branch, never push
   to main.
 - Branch name MUST be claude/issue-<number>-<author login>. Open a normal pull request (not draft) with the pull request
-  template filled in, "Fixes #<number>" in the body, then turn on auto-merge for it: `gh pr merge <number> --auto --squash`.
+  template filled in, "Fixes #<number>" in the body, auto-merge is turned on for it automatically (if it is not, `gh pr merge <number> --auto --squash`).
   GitHub squash-merges it once its CI check (map-check) passes and the branch is up to date, and closes the issue the PR
   names, so you do not merge anything yourself. Nothing updates a branch for you: main requires branches to be up to date,
   so you do (landing step). Do not add the hold label. Because the PR may merge as soon as CI
