@@ -222,6 +222,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Add non-map folders under maps/<map>/ to pr-compile-maps's map-change filter ([details](docs/lessons/2026-11-26-video-scripts-arent-map-changes.md))
 - Key cached compiles on the generated files, not the source, and leave packaging output out of the key ([details](docs/lessons/2026-11-29-cache-compiles-by-generated-output.md))
 - Place every preview camera in open space; `make test` fails a view whose camera is inside solid ([details](docs/lessons/2026-11-29-cameras-in-open-space.md))
+- Render only the frames the walkthrough reel uses; a shot added to the film must not make every release slower (justincon_2026; [details](docs/lessons/2026-12-08-render-only-the-frames-the-reel-uses.md))
 
 **GitHub**
 
