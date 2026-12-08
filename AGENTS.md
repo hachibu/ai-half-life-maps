@@ -33,7 +33,7 @@ or gates to satisfy, only the checks in CI.
    label) or by turning auto-merge off. `main` requires branches to be up to date, so when `main` has moved on the PR waits:
    nothing updates a branch for you, so the fixer agent merges `main` into its own PRs (you do the same for yours). If `main`
    is red (the last release run failed) do not open or change PRs until it is fixed. If a check fails, fix it and push. When a
-   release run fails, `automation-alert.yml` opens an issue labelled `automation` (and `agent-skip`); the scheduled agents file one the same way for blockers of their own (`.github/scripts/report-problem.sh`, one open issue per problem). Never work an `automation` issue unless the owner asks.
+   release run fails, GitHub emails the owner; the scheduled agents file an issue labelled `automation` (and `agent-skip`) for blockers of their own (`.github/scripts/report-problem.sh`, one open issue per problem). Never work an `automation` issue unless the owner asks.
 
    **The scheduled agents.** A daily Haiku triage task labels new issues (`triage:actionable` or `triage:needs-info`,
    and `effort:N` in points); a daily Sonnet fixer task then fixes the actionable ones from trusted authors (the
