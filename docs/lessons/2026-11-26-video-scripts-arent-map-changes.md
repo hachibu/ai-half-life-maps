@@ -18,4 +18,4 @@ map-change filter now ignores `maps/<map>/video/` too.
 
 ## Rule
 
-When you add a non-map folder under `maps/<map>/`, add it to that filter in `.github/workflows/map-check.yml`.
+When you add a non-map folder under `maps/<map>/`, add it to that filter in `.github/workflows/pr-map-check.yml`.

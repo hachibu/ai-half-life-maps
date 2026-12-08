@@ -1,4 +1,4 @@
-name: enable-automerge
+name: pr-enable-automerge
 
 # Turns on GitHub's auto-merge (squash) for every pull request from this repo as soon as it is opened, reopened or marked
 # ready for review. GitHub then merges it when the ruleset is satisfied (map-check green, branch up to date) and the push to

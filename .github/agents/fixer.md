@@ -26,7 +26,7 @@ after the daily triage task, which labels issues triage:actionable and effort:N 
 
 ## Main health (before anything else)
 
-    gh api "repos/hachibu/ai-half-life-maps/actions/workflows/release.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0].conclusion'
+    gh api "repos/hachibu/ai-half-life-maps/actions/workflows/main-release.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0].conclusion'
 
 If it prints `failure` or `timed_out`, main is red: do not open or change any pull request this run. Say so in your final message, with the failing run's URL, and stop.
 
@@ -48,7 +48,7 @@ or COLLABORATOR.
 3. If attempts are below 2: check out the PR branch, merge origin/main into it (never force-push, never rebase),
    resolve conflicts or fix the failing check by reading the log of the failed map-check run, run the same checks as
    for a new fix, and push. If map-check does not start by itself after your push, dispatch it:
-   `gh api -X POST repos/hachibu/ai-half-life-maps/actions/workflows/map-check.yml/dispatches -f ref=<branch>`. Then
+   `gh api -X POST repos/hachibu/ai-half-life-maps/actions/workflows/pr-map-check.yml/dispatches -f ref=<branch>`. Then
    comment on the PR saying what you changed, ending with `<!-- fixer-attempt:N+1 -->`. Do not touch .github/, tools/,
    Makefile, AGENTS.md or CLAUDE.md; if the failure needs one of them, go straight to step 4. A leaf-limit failure
    also goes straight to step 4.

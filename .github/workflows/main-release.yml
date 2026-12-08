@@ -1,4 +1,4 @@
-name: release
+name: main-release
 
 # On every push to main: build and test every map
 # (reusing a cached compile when the map's fingerprint matches), render the walkthrough video of every map that has
