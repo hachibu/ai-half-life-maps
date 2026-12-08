@@ -19,5 +19,5 @@ run by workflow_dispatch is not the PR's own check.
 
 ## Rule
 
-Automerge only merges; it never updates a branch. The fixer agent (which pushes as the owner) merges `main` into its own PRs,
+Nothing that merges updates a branch (the old automerge workflow never did; GitHub's auto-merge does not either). The fixer agent (which pushes as the owner) merges `main` into its own PRs,
 one at a time, because the ruleset requires branches to be up to date.

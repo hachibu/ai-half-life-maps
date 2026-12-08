@@ -1,6 +1,6 @@
 name: release
 
-# On every merge to main (automerge.yml dispatches this after it merges an agent PR): build and test every map
+# On every push to main: build and test every map
 # (reusing a cached compile when the map's fingerprint matches), render the walkthrough video of every map that has
 # one (maps/<map>/video/; reused from cache when the map's code and the tools are unchanged), publish the playable zips and the
 # videos (one <map>_walkthrough.mp4 each: 30 to 40 s of highlights, under Discord's 10 MB upload limit) as a GitHub release, and store screenshots on the `previews`
