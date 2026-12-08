@@ -68,7 +68,7 @@ type gen struct {
 	scratch         []string   // brushes on their way into a brush entity (houseKit helpers write to a list)
 	shopGlass       []shopPane // shop windows: breakable, and they ring the shop's alarm
 	terrain         []string   // the hills around the town: scenery behind the clip walls (func_illusionary)
-	snowModels      []mapkit.SnowModel
+	snowModels      []crossingSnowCell
 	ents, bents     []string
 	items, spawns   []item
 	earthN          int

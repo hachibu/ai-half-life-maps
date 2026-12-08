@@ -36,9 +36,9 @@ A quiet prairie neighbourhood in a snowstorm. Under the houses, nine basements c
 - Nine houses around a loop road, a long street running west into the storm, a slippery skating rink in the park
   ringed by lit Christmas trees with stars, and snowmen in top hats (outside the blue house, in the
   park and in Taco Tower's lot) that burst when you shoot or crowbar them.
-- Snow falls constantly: thousands of single flakes drifting east on the wind, everywhere outdoors and never
-  indoors or under the rooftop bridges. It is patchy (heavier and lighter drifts across town), and flakes fall at
-  different speeds, sway and are caught by gusts; three overlapping layers loop at different speeds, so it never pulses.
+- Pale blue-white flakes fall across the streets and rooftops. The gusts follow JustinCon Compact's 32-second
+  cycle. The flakes brighten in steps from 5 to 11 seconds, stay at peak brightness until 18 seconds, then
+  dim in steps through 24 seconds. Snow keeps falling between gusts. Rooms and covered walkways stay clear.
 - A stormy sky with layered, lit cloud banks.
   Wind is heard outdoors and fades into computer-fan hum underground.
 - Playable rooftops: exterior stairs (NW house, east house), a walkable snowbank (SW house), and short
@@ -94,7 +94,8 @@ Console: `map justincon_2026`
 ## Layout notes for agents
 - Ground `z = 0`; basements and tunnels floor `-176`; the hall floor `-464`; roofs `144`.
 - Loop road between the park `(+-896, +-448)` and `(+-1152, +-704)`; houses at `y = +-1056`; west street to `x = -3072`.
-- Snow: `snow.go` (3-D flake models in `valve/models/justincon_2026/`, made by `mapkit.Snowfall`).
+- `crossing_snow.go` fits Prairie Crossing's animated flakes to this layout and keeps them clear of roofs and
+  awnings. `snow.go` places the models and controls the gust timing.
 - `routes.go` lists every route that must stay walkable; `views.go` the preview shots. The street plan
   (houses, garages) is in `layout/`, shared with the walkthrough video in `video/`.
 

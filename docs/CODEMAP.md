@@ -49,6 +49,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `bandsound.go` | bandTune is 8 bars at 124 bpm in A minor (Am F C G, two bars each, about 15.5 s a loop): a kick on every beat, a snare on 2 and 4, offbeat hats, a ... |
 | `cars.go` | car is a parked car centred at (x, y), its length along x (alongX) or y. |
 | `comics.go` | The shop's walls (outer faces) and height. |
+| `crossing_snow.go` | crossingRig is Prairie Crossing's original animated flake model. |
 | `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
 | `emberbbq.go` | The building's outer faces: x and y span, wall thickness and ceiling. |
 | `feature.go` | A feature is one self-contained addition to the map (snowmen, street furniture, ...): it lives in its own file and registers what it needs from ini... |
@@ -65,7 +66,7 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | `propmodel.go` | Bands of the props' texture (8 shades each, dark to bright; band 0 is unused). |
 | `rewind.go` | rewindTextures registers Rewind Video's textures. |
 | `routes.go` | routes are the walks that must stay passable (make test MAP=justincon_2026 walks them). |
-| `snow.go` | Snowfall: 3-D flakes in studio models shown by env_sprites (see mapkit.Snowfall). |
+| `snow.go` | Prairie Crossing's animated flakes brighten and dim over a 32-second gust cycle. |
 | `snowmodel.go` | The snowman model's texture is 64 x 16 texels in bands: packed snow (32 shades, dark to bright), then coal, scarf, carrot and stick (8 shades each). |
 | `storetex.go` | shade multiplies a colour (k < 1 darkens). |
 | `suburb.go` | Brick textures of the house fronts. |
