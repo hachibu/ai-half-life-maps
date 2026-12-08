@@ -1,13 +1,13 @@
 name: pr-enable-automerge
 
 # Turns on GitHub's auto-merge (squash) for every pull request from this repo as soon as it is opened, reopened or marked
-# ready for review. GitHub then merges it when the ruleset is satisfied (pr-compile-maps green, branch up to date);
+# ready for review, and again on every push (so the check the ruleset requires exists on the new head commit). GitHub then merges it when the ruleset is satisfied (pr-compile-maps green, branch up to date);
 # pr-publish-release-on-merge starts the release after the merge. Add the `hold` label before the PR is opened to keep it from being enabled, or turn auto-merge off
 # on the PR. Uses `pull_request`, not `pull_request_target` (GitHub restricts that one on public repos by default): for a PR
 # from a branch of this repo the token can write, and PRs from forks are skipped. It checks out nothing.
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review]
+    types: [opened, reopened, ready_for_review, synchronize]   # a required check must exist on every new head commit
 
 permissions:
   contents: write
@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   enable:
+    name: pr-enable-automerge       # the name the ruleset requires
     if: >-
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -26,4 +27,7 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
     steps:
       - name: Enable auto-merge
-        run: gh pr merge "$PR" --auto --squash --repo "$GITHUB_REPOSITORY"
+        run: |
+          gh pr merge "$PR" --auto --squash --repo "$GITHUB_REPOSITORY" && exit 0
+          # on a later push it may be on already
+          gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null' | grep -qx true
