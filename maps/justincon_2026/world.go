@@ -423,7 +423,7 @@ func (g *gen) houseInterior(k houseKit) {
 		k.light(120, -150, -60, [3]int{255, 110, 210}, 90)
 		px, py := layout.L2W(h, -120, -60)
 		g.point("ambient_generic", px, py, -100, "message", "justincon_2026/fans_loop.wav", "health", 6, "spawnflags", 2, "pitch", 100, "pitchstart", 100)
-	} else {
+	} else if h.Name != "E" { // the east house's basement is the band room (bandroom.go)
 		k.b(-232, -150, bf, -196, -30, bf+36, texCouch, nil)
 		k.b(-60, -60, bf, 60, 20, bf+30, texDesk, nil)
 		k.light(0, -60, -60, [3]int{255, 220, 180}, 120)

@@ -19,6 +19,8 @@ func makeFunSounds(dir string) error {
 		once bool
 	}{
 		{"jukebox.wav", jukeboxTune(), false},
+		{"bandtune.wav", bandTune(), false},
+		{"bandhum.wav", bandHum(), false},
 		{"dog.wav", dogBarks(), false},
 		{"bells.wav", churchBells(), false},
 		{"drivethru.wav", driveThruSpeaker(), false},

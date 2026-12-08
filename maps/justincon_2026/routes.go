@@ -64,6 +64,11 @@ func routes() []mapkit.Route {
 		r("hall -> BattleAxe stairs -> ring tunnel", -464, p(0, 20, -700, 20, -700, 345, -792, 345, -792, 60, -792, 0, -900, 0, -1024, 0)),
 		r("hall -> Crescent stairs -> ring tunnel", -464, p(0, 20, 700, -20, 700, -345, 792, -345, 792, -60, 792, 0, 900, 0, 1024, 0)),
 		r("ring tunnel -> east house basement", -176, p(1024, 0, 1150, 0, 1270, 0, 1340, 0)),
+		// the band room (east house basement: local x -> world -y, local y -> world x - 1504)
+		r("east house door -> the stage front and the PLAY button", -176, p(1288, 0, 1404, 0, 1404, 100, 1494, 100)),
+		r("east house door -> the PLAY button on the PA", -176, p(1288, 0, 1324, 0, 1324, 70)),
+		r("east house door -> stairs up", -176, p(1288, 0, 1404, 0, 1604, 60, 1672, 70, 1670, 30)),
+		r("east house door -> the sofa and the merch table", -176, p(1288, 0, 1404, 0, 1404, -90)),
 		// interactive spots (doors/breakables are entities: the space behind them must be open)
 		r("hall -> server room", -464, p(-560, -200, -560, -360, -560, -420, -560, -500)),
 		r("road -> north garage -> breaker 1", 0, p(1200, 576, 1270, 576, 1330, 576, 1540, 580)),

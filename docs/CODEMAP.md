@@ -44,6 +44,9 @@ Command justincon_2026 generates JustinCon 2026 (Half-Life 1 deathmatch; once Pr
 | File | What it holds |
 |---|---|
 | `assets.go` | stormSky is the night sky's colour in direction d: a low, heavy deck of storm clouds with clear shapes (billows, darker gaps, edges lit from below ... |
+| `bandmodel.go` | Bands of the texture (8 shades each, dark to bright; band 0 is unused: palette index 0 is the model's transparent colour). |
+| `bandroom.go` | Textures. |
+| `bandsound.go` | bandTune is 8 bars at 124 bpm in A minor (Am F C G, two bars each, about 15.5 s a loop): a kick on every beat, a snare on 2 and 4, offbeat hats, a ... |
 | `cars.go` | car is a parked car centred at (x, y), its length along x (alongX) or y. |
 | `comics.go` | The shop's walls (outer faces) and height. |
 | `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
