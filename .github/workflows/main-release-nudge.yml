@@ -1,7 +1,7 @@
-name: release-nudge
+name: main-release-nudge
 
-# Starts release.yml when a pull request merges to main and no release run exists for main's head commit. A merge made by
-# GitHub's auto-merge on behalf of the Actions bot does not start release.yml's push trigger (events made with the Actions
+# Starts main-release.yml when a pull request merges to main and no release run exists for main's head commit. A merge made by
+# GitHub's auto-merge on behalf of the Actions bot does not start main-release.yml's push trigger (events made with the Actions
 # token start no workflows), but workflow_dispatch is allowed. A merge by a person does start the push trigger, so this
 # waits a moment and does nothing when a run is already there. The schedule is a safety net for the case where GitHub does
 # not run this workflow for a bot's merge either: every 15 minutes it does the same check.
@@ -33,7 +33,7 @@ jobs:
         run: |
           [ "$GITHUB_EVENT_NAME" = pull_request ] && sleep 30   # a person's merge starts the push trigger by itself
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?head_sha=$SHA&per_page=1" --jq .total_count)
+          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/main-release.yml/runs?head_sha=$SHA&per_page=1" --jq .total_count)
           if [ "$N" -gt 0 ]; then echo "release already ran for ${SHA:0:7}"; exit 0; fi
-          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" -f ref=main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/main-release.yml/dispatches" -f ref=main
           echo "started release for ${SHA:0:7}"

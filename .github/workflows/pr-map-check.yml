@@ -1,9 +1,9 @@
-name: map-check
+name: pr-map-check
 
 # On every pull request: lint, unit tests, then compile only the maps it touches (every map if shared tooling changed)
 # as a quick draft (fast VIS, quick lighting) and run every map check. This only proves the map compiles within the
 # engine limits and passes its checks: the draft's lighting and VIS are not what players get. Screenshots, videos and
-# the full-quality build happen on main (release.yml). The final `map-check` job is the check branch rules require;
+# the full-quality build happen on main (main-release.yml). The final `map-check` job is the check branch rules require;
 # GitHub's auto-merge merges a PR when this workflow succeeds.
 on:
   pull_request:
@@ -89,7 +89,7 @@ jobs:
           cache-dependency-path: go.mod
       # Lighting is most of a build, so a compiled map is reused while its fingerprint (`make buildkey`: the
       # generated files, the compiler version, the compile and package steps) matches. Tests still
-      # run on it in full. Caches saved on main (release.yml) are shared with every PR.
+      # run on it in full. Caches saved on main (main-release.yml) are shared with every PR.
       - name: Fingerprint ${{ matrix.map }}
         id: key
         run: echo "key=compiled-${{ matrix.map }}-$(make -s buildkey MAP=${{ matrix.map }})" | tee -a "$GITHUB_OUTPUT"
@@ -109,7 +109,7 @@ jobs:
           key: sdhlt-${{ runner.os }}-${{ hashFiles('tools/sdhlt.rev') }}
       - name: Build ${{ matrix.map }}
         if: steps.compiled.outputs.cache-hit != 'true'
-        run: make build MAP=${{ matrix.map }} LIGHT=quick VIS=fast   # a draft: main is built with full VIS and lighting by release.yml
+        run: make build MAP=${{ matrix.map }} LIGHT=quick VIS=fast   # a draft: main is built with full VIS and lighting by main-release.yml
       - name: Save the compiled map
         if: steps.compiled.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
