@@ -258,8 +258,10 @@ var (
 		{197.0, hv("E", -80, 20, 70), hv("E", -215, 80, 55)},
 		{198.5, hv("E", 60, -40, 72), hv("E", -240, -35, 90)},
 	}
-	funSegs = [][]key{segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ,
-		segArcadeRoom, segTunnelRun, segBandRoom}
+	funSegs = [][]key{
+		segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ,
+		segArcadeRoom, segTunnelRun, segBandRoom,
+	}
 )
 
 // hv is a point in a house's local coordinates (z above the basement floor, -176) in the world.
