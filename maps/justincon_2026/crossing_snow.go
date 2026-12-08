@@ -119,8 +119,11 @@ func placeCrossingFlake(data []byte, off int, motion snowBounds, origin mapkit.V
 	}
 	// Prairie Crossing's cells are 640 x 864, covering z=3..634. Preserve
 	// density on the differently sized blocks of this map.
-	middle := mapkit.V3{(rng.Float64() - 0.5) * dx, (rng.Float64() - 0.5) * dy,
-		3 + (swept.hi[2]-swept.lo[2])/2 + rng.Float64()*(631-(swept.hi[2]-swept.lo[2])) - origin[2]}
+	middle := mapkit.V3{
+		(rng.Float64() - 0.5) * dx,
+		(rng.Float64() - 0.5) * dy,
+		3 + (swept.hi[2]-swept.lo[2])/2 + rng.Float64()*(631-(swept.hi[2]-swept.lo[2])) - origin[2],
+	}
 	shift := middle.Sub(swept.lo.Add(swept.hi).Mul(0.5))
 	swept.lo, swept.hi = swept.lo.Add(shift), swept.hi.Add(shift)
 	masked := rng.Float64() > dx*dy/(640*864) || touchesSnowShelter(swept, origin, masks)
