@@ -3,7 +3,7 @@ package main
 // The screenshot sections of the READMEs, generated so no one hand-maintains a list of maps.
 //
 // Main README: the block between <!-- maps:start --> and <!-- maps:end --> gets a table of every map (from
-// maps/*/map.toml: title, description, `hero` view, and `gallery`,
+// maps/*/map.toml: title, description, `hero` view, `order` (a number; lowest first, default last), and `gallery`,
 // a comma-separated list of extra views to show small; default the first three after the hero), with links to
 // its walkthrough video (maps with a video/ program) and its playable zip in the latest release.
 // Map READMEs: the block between <!-- screenshots:start --> and <!-- screenshots:end --> (appended if missing)
@@ -24,6 +24,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -38,6 +39,7 @@ var reImgVersion = regexp.MustCompile(`/previews/main/[^"?]+\.jpg\?v=([\w.-]+)`)
 type mapMeta struct {
 	dir, title, description, hero string
 	video                         bool
+	order                         int
 	views, gallery                []string
 }
 
@@ -137,8 +139,13 @@ func loadMaps(root string) ([]mapMeta, error) {
 				return nil, fmt.Errorf("%w: %s in maps/%s/map.toml", errNoView, v, name)
 			}
 		}
+		m.order = 1000 // maps without an `order` key come last, alphabetically
+		if n, err := strconv.Atoi(kv["order"]); err == nil {
+			m.order = n
+		}
 		out = append(out, m)
 	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].order < out[j].order })
 	return out, nil
 }
 
