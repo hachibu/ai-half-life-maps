@@ -99,6 +99,8 @@ func buildRow(ctx *mapkit.Ctx, s float64) {
 			ctx.Brush(box(b.x0, yq, 0, b.x1, yb, b.h, texWall, faceSides(s, b)))
 		}
 	}
+	finish(ctx)
+
 	// alleys: a few pick-ups and a place to start
 	for _, bx := range []float64{-500, 500} {
 		ctx.Point("item_healthkit", bx, s*820, 8)

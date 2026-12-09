@@ -104,3 +104,13 @@ func wallPieces(lo, hi, z0, top float64, holes []opening, add func(lo, hi, z0, z
 		add(at, hi, z0, top)
 	}
 }
+
+// finish moves a zone's small brushes (railings, steps, posts, props) into func_detail entities, so full VIS only
+// sees the walls, floors and roofs. Call it last in every zone's Build.
+func finish(ctx *mapkit.Ctx) {
+	structural, detail := mapkit.SplitDetail(ctx.World, 128)
+	ctx.World = structural
+	for _, group := range mapkit.Chunks(detail, 256) {
+		ctx.Entities = append(ctx.Entities, mapkit.DetailEntity(group))
+	}
+}

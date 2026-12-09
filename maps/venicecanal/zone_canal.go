@@ -24,7 +24,7 @@ func init() {
 		Views: []mapkit.View{
 			{Name: "canal", Eye: mapkit.V3{-1420, 240, 110}, Target: mapkit.V3{300, -20, 10}},
 			{Name: "bridge", Eye: mapkit.V3{-380, 250, 110}, Target: mapkit.V3{-500, 0, 90}},
-			{Name: "gondolas", Eye: mapkit.V3{-640, 240, 70}, Target: mapkit.V3{-750, -20, -14}},
+			{Name: "gondolas", Eye: mapkit.V3{-560, 90, 30}, Target: mapkit.V3{-760, -20, -14}},
 			{Name: "quay", Eye: mapkit.V3{700, -240, 50}, Target: mapkit.V3{900, 240, 30}},
 		},
 		Build: buildCanal,
@@ -77,6 +77,8 @@ func buildCanal(ctx *mapkit.Ctx) {
 	}
 
 	// sun, lights under the covered bridges
+	finish(ctx)
+
 	ctx.Point("light_environment", 0, 0, 600, "_light", "255 238 205 260", "pitch", "-55", "angles", "0 215 0")
 	for _, bx := range []float64{-500, 500} {
 		ctx.Point("light", bx, 0, 140, "_light", "255 220 170 160")

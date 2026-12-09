@@ -98,6 +98,21 @@ Command video renders JustinCon's walkthrough: it opens with a jump from the pla
 |---|---|
 | `main.go` | segA: street -> breaker 3 -> transformer -> blue house -> reveal -> hall -> server room -> teleport pad. |
 
+## maps/venicecanal
+
+Command venicecanal generates a stretch of Venice's Grand Canal for Half-Life deathmatch: a green canal lined with painted palazzi, five bridges (t...
+
+| File | What it holds |
+|---|---|
+| `helpers.go` | Layout shared by the zones: the canal runs along x, quays at z = 0 on both sides, buildings behind them. |
+| `main.go` |  |
+| `row.go` | building is one palazzo of a row: where it stands along the canal, how tall, which facade, and (if it can be entered) what is on its gallery. |
+| `zone_canal.go` | Zone "canal": the water and its bed, both quays with their stone railings and landing steps, five bridges (x = -500 and 500 covered), two chains of... |
+| `zone_north.go` | Zone "north": the row of palazzi along the north bank, the alleys between them and the paving behind. |
+| `zone_paint.go` | Zone "paint": every texture of the map (no geometry), so the other zones share names without clashing. |
+| `zone_sky.go` | Zone "sky": the lid over the whole map, in sky texture. |
+| `zone_south.go` | Zone "south": the row of palazzi along the south bank, mirrored: other buildings open to the public. |
+
 ## tools/agentpick
 
 Package agentpick decides which GitHub issues the triage and fixer agents may work on: who is trusted, which issues qualify, what each costs in poi...
