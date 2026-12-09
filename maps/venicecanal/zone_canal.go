@@ -218,7 +218,9 @@ func gondola(cx, cy float64) []string {
 	}
 	return append(out,
 		box(cx-24, cy-12, -14, cx+24, cy+12, -4, texVelvet),
-		box(cx-24, cy-12, -4, cx-18, cy+12, 14, texVelvet))
+		box(cx-24, cy-12, -4, cx-18, cy+12, 14, texVelvet),
+		box(cx+116, cy-4, 30, cx+119, cy+4, 54, texIron), // the ferro: a steel comb on the prow
+		box(cx-92, cy+16, -14, cx-84, cy+24, 8, texWood)) // the forcola, the oarlock the gondolier rows from
 }
 
 // lampPost is an iron post with a glowing lantern.

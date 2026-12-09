@@ -42,13 +42,16 @@ func facade(key string, c0, c1 paint.Col) textures.Draw {
 		stone := paint.Col{214, 208, 190}
 		c.Rect(0, 0, 127, 8, stone.Scale(0.85)) // cornice
 		c.Rect(0, 9, 127, 10, c0.Scale(0.6))
-		c.Rect(36, 18, 92, 100, stone) // frame
-		c.Rect(42, 24, 86, 96, paint.Col{28, 36, 48})
-		c.Rect(42, 24, 86, 52, paint.Col{52, 66, 84}) // sky in the upper pane
-		c.Rect(62, 24, 66, 96, stone)
+		// a pointed Gothic arch (the commonest Venetian window), stone frame round dark glass
+		c.Rect(36, 24, 92, 100, stone)
+		c.Polygon([]float64{36, 24, 64, 9, 92, 24}, stone)
+		c.Rect(42, 28, 86, 96, paint.Col{28, 36, 48})
+		c.Polygon([]float64{42, 28, 64, 15, 86, 28}, paint.Col{52, 66, 84})
+		c.Rect(42, 28, 86, 52, paint.Col{52, 66, 84}) // sky in the upper pane
+		c.Rect(62, 15, 66, 96, stone)
 		c.Rect(42, 58, 86, 61, stone)
-		c.Rect(26, 24, 35, 96, paint.Col{58, 96, 70}) // shutters
-		c.Rect(93, 24, 102, 96, paint.Col{58, 96, 70})
+		c.Rect(26, 28, 35, 96, paint.Col{58, 96, 70}) // shutters
+		c.Rect(93, 28, 102, 96, paint.Col{58, 96, 70})
 		for y := 28; y < 96; y += 6 {
 			c.Rect(27, float64(y), 34, float64(y), paint.Col{38, 70, 50})
 			c.Rect(94, float64(y), 101, float64(y), paint.Col{38, 70, 50})
