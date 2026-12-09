@@ -41,6 +41,8 @@ func init() {
 			{Name: "quay", Eye: mapkit.V3{700, -240, 50}, Target: mapkit.V3{900, 240, 30}},
 			{Name: "bridge_interior", Eye: mapkit.V3{-500, -104, 118}, Target: mapkit.V3{-500, 110, 114}},
 			{Name: "bridge_lantern", Eye: mapkit.V3{464, -98, 100}, Target: mapkit.V3{512, 60, 128}},
+			{Name: "skyline", Eye: mapkit.V3{-300, -200, 590}, Target: mapkit.V3{300, 900, 470}},
+			{Name: "skyline_end", Eye: mapkit.V3{1100, -60, 110}, Target: mapkit.V3{1500, 0, 330}},
 			{Name: "underwater", Eye: mapkit.V3{-900, 0, -85}, Target: mapkit.V3{-740, 40, -45}},
 			{Name: "landing", Eye: mapkit.V3{-1250, -60, -8}, Target: mapkit.V3{-1250, 150, -26}},
 		},
@@ -66,9 +68,10 @@ func buildCanal(ctx *mapkit.Ctx) {
 		ctx.Brush(box(-end, y0, -200, end, y1, 0, texStone, sides))
 	}
 	for _, s := range []float64{1, -1} {
-		ctx.Brush(box(s*halfX, -quayEdge, -200, s*(halfX+wallT), quayEdge, lidZ, texWall))
+		ctx.Brush(box(s*halfX, -quayEdge, -200, s*(halfX+wallT), quayEdge, wallTop, texWall))
 	}
 
+	backdropEntity(ctx, endBackdrop(ctx, -quayEdge, quayEdge))
 	quayRailings(ctx)
 	landings(ctx)
 	for _, bx := range bridgeXs {

@@ -8,24 +8,25 @@ import (
 
 // Zone "paint": every texture of the map (no geometry), so the other zones share names without clashing.
 const (
-	texStone  = "VSTONE"     // pale Istrian stone: railings, bridges, the canal wall
-	texPave   = "VPAVE"      // paving of the quays and alleys
-	texBed    = "VBED"       // the canal bed
-	texWater  = "!VWATER"    // the canal
-	texRoof   = "VROOF"      // terracotta roofs
-	texWall   = "VWALL"      // plain plaster: alley walls, interiors
-	texCeil   = "VCEIL"      // ceilings
-	texWood   = "VWOOD"      // gallery floors, bridge roofs, mooring poles
-	texIron   = "VIRON"      // lamp posts
-	texHull   = "VHULL"      // gondola black lacquer
-	texVelvet = "VVELVET"    // gondola seat
-	texOchre  = "VFAC_OCHRE" // facades with windows painted in
-	texRose   = "VFAC_ROSE"
-	texCream  = "VFAC_CREAM"
-	texRust   = "VFAC_RUST"
-	texGlass  = "VGLASS" // window panes
-	texDark   = "VDARK"  // the back of a window recess
-	texLamp   = "LAMP"   // glowing (textures.Emissive)
+	texStone   = "VSTONE"     // pale Istrian stone: railings, bridges, the canal wall
+	texPave    = "VPAVE"      // paving of the quays and alleys
+	texBed     = "VBED"       // the canal bed
+	texWater   = "!VWATER"    // the canal
+	texRoof    = "VROOF"      // terracotta roofs
+	texWall    = "VWALL"      // plain plaster: alley walls, interiors
+	texCeil    = "VCEIL"      // ceilings
+	texWood    = "VWOOD"      // gallery floors, bridge roofs, mooring poles
+	texIron    = "VIRON"      // lamp posts
+	texHull    = "VHULL"      // gondola black lacquer
+	texVelvet  = "VVELVET"    // gondola seat
+	texOchre   = "VFAC_OCHRE" // facades with windows painted in
+	texRose    = "VFAC_ROSE"
+	texCream   = "VFAC_CREAM"
+	texRust    = "VFAC_RUST"
+	texGlass   = "VGLASS"    // window panes
+	texDark    = "VDARK"     // the back of a window recess
+	texSkyline = "{VSKYLINE" // the far city, a see-through silhouette on the boundary walls
+	texLamp    = "LAMP"      // glowing (textures.Emissive)
 )
 
 // facade is a 128 x 128 plaster tile with one window (shutters, stone frame, sill) and a cornice band. The tile
@@ -110,6 +111,7 @@ func init() {
 			{Name: texRust, Draw: facade("rust", paint.Col{150, 74, 52}, paint.Col{190, 106, 72})},
 			{Name: texGlass, Draw: windowGlass},
 			{Name: texDark, Draw: textures.Solid(16, 16, col{22, 17, 14})},
+			{Name: texSkyline, Draw: skyline},
 			{Name: texLamp, Draw: textures.Base("LAMP")},
 			{Name: "sky", Draw: textures.Base("sky")},
 		},
