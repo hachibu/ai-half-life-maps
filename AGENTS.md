@@ -167,7 +167,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Put decoration players never touch in a func_illusionary (battleaxecombatleague; [details](docs/lessons/2026-11-21-decoration-is-noclip.md))
 - Place items relative to the geometry they sit on, and re-run `make test` after moving geometry (battleaxecombatleague; [details](docs/lessons/2026-11-22-items-move-with-geometry.md))
 - Build stairs with 8-unit risers (16 at most) and 72+ units of headroom; add a route for every new walkable area (justincon_2026; [details](docs/lessons/2026-11-22-routes-step-height-and-headroom.md))
-- Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail (battleaxecombatleague, justincon_2026; [details](docs/lessons/2026-11-26-full-vis-needs-func-detail.md))
+- Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail (battleaxecombatleague, justincon_2026, venicecanal; [details](docs/lessons/2026-11-26-full-vis-needs-func-detail.md))
 - Keep overhead decoration 72+ units above every walkable floor (battleaxecombatleague; [details](docs/lessons/2026-11-26-overhead-decoration-headroom.md))
 - Anything that looks like a barrier goes in the world, so routes walk around it like players do (justincon_2026; [details](docs/lessons/2026-11-29-barriers-must-be-solid-for-routes.md))
 - Build scenery players can't reach as func_illusionary with zhlt_noclip, chunked big, and watch the leafs count (justincon_2026; [details](docs/lessons/2026-11-29-scenery-out-of-reach.md))
@@ -180,6 +180,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Check the footprints of neighbouring buildings before adding one, and look at the seam in a view (justincon_2026; [details](docs/lessons/2026-12-06-new-buildings-can-overlap-old-ones.md))
 - Put every func_friction (or other trigger) zone of one kind in a single entity; each separate entity costs leafs (justincon_2026; [details](docs/lessons/2026-12-06-one-friction-entity-per-modifier.md))
 - Build furniture and props as one studio model with a few invisible clip boxes, not as brushes (justincon_2026; [details](docs/lessons/2026-12-08-decor-costs-clipnodes-models-are-free.md))
+- Don't use water textures (!name) or func_water: mapcheck rejects water contents in clip hulls; make shallow water a translucent func_illusionary (venicecanal; [details](docs/lessons/2026-12-09-no-water-brushes.md))
 
 **Lighting**
 

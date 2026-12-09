@@ -26,6 +26,15 @@ full visibility and lighting, checked automatically, and ready to download and p
 <p><a href="maps/battleaxecombatleague/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/cage.jpg?v=b1bc7e3" alt="cage" width="130"></a> <a href="maps/battleaxecombatleague/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/walkout.jpg?v=b1bc7e3" alt="walkout" width="130"></a> <a href="maps/battleaxecombatleague/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/upperdeck.jpg?v=b1bc7e3" alt="upperdeck" width="130"></a></p>
 </td>
 </tr>
+<tr>
+<td width="50%"><a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/canal.jpg?v=b1bc7e3" alt="Venice Canal" width="100%"></a></td>
+<td>
+<h3><a href="maps/venicecanal/">Venice Canal</a></h3>
+<p>A stretch of Venetian canal: palazzi on both banks, five bridges (two covered), gondolas to hop across and stone railings to duck behind.</p>
+<p>⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/venicecanal.zip">Download</a></b> · <a href="maps/venicecanal/">More screenshots</a></p>
+<p><a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/bridge.jpg?v=b1bc7e3" alt="bridge" width="130"></a> <a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/gondolas.jpg?v=b1bc7e3" alt="gondolas" width="130"></a> <a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/palazzo.jpg?v=b1bc7e3" alt="palazzo" width="130"></a></p>
+</td>
+</tr>
 </table>
 <!-- maps:end -->
 
