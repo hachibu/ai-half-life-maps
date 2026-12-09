@@ -706,25 +706,19 @@ func audio(p paths) error {
 	return mapkit.WriteWAV(filepath.Join(p.vid, "audio.wav"), mix, sr)
 }
 
-// reel is the walkthrough (40 s, Discord size): the coolest moments of the full-length film: the jump, the street's
-// restyled houses, the breaker and the blackout, the server room, Old Ember Bar-B-Q, Rewind Video and Taco Tower, the secret
-// arcade level, and the three routes into the LAN hall through the blue house, arcade and band room.
-// Times are the film's.
+// reel is the walkthrough (40 s, Discord size): the coolest moments of the full-length film, at a calm pace (1x to
+// 1.5x, so the camera pans can be followed and text can be read, and few cuts): the jump, the blackout and its
+// restore, the server room, Old Ember Bar-B-Q, Rewind Video and Taco Tower, the secret arcade level, and the way into
+// the LAN hall (west landing to the north-west arcade, then cabinets and pinball). Times are the film's.
 var reel = []video.Clip{
-	{From: 0, To: 9, Speed: 2},           // out of the nose-first plane and the float down
-	{From: 171.3, To: 177.3, Speed: 2},   // the street's Tudor and Colonial houses
-	{From: 13, To: 17.5, Speed: 1.5},     // the west street and the breaker
-	{From: 44.5, To: 48.5, Speed: 2},     // the blue basement opens onto the neon LAN mezzanine
-	{From: 55, To: 59, Speed: 2},         // POWER RESTORED
-	{From: 59.5, To: 63.5, Speed: 2},     // the server room and its exit button
-	{From: 181.3, To: 188.23, Speed: 2},  // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
-	{From: 103.5, To: 107.4, Speed: 1.5}, // Rewind Video: the aisles and the new releases
-	{From: 124.5, To: 128.8, Speed: 1.5}, // inside Taco Tower: the menu board and the counter
-	{From: 162.2, To: 167.3, Speed: 1.5}, // the arcade cabinet and the secret level
-	{From: 189.5, To: 192, Speed: 1.5},   // the restored kitchen floor in N3
-	{From: 192, To: 197.5, Speed: 2},     // west landing to the north-west arcade
-	{From: 197.5, To: 204, Speed: 2},     // cabinets, pinball and neon carpet
-	{From: 204, To: 211, Speed: 2},       // east landing to Boy Meets Moog on stage
+	{From: 0, To: 9, Speed: 1.5},          // out of the nose-first plane and the float down
+	{From: 55, To: 59, Speed: 1},          // POWER RESTORED
+	{From: 59.5, To: 63.5, Speed: 1},      // the server room and its exit button
+	{From: 181.3, To: 188, Speed: 1.25},   // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
+	{From: 103.5, To: 107.4, Speed: 1.25}, // Rewind Video: the aisles and the new releases
+	{From: 124.5, To: 128.8, Speed: 1.25}, // inside Taco Tower: the menu board and the counter
+	{From: 162.2, To: 167.3, Speed: 1.25}, // the arcade cabinet and the secret level
+	{From: 192, To: 204.5, Speed: 1.25},   // west landing to the north-west arcade, cabinets, pinball and neon carpet
 }
 
 // jukeGain is the jukebox music's level: up while the camera's at Taco Tower's jukebox (segJuke).
