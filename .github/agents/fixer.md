@@ -49,8 +49,8 @@ or COLLABORATOR.
    resolve conflicts or fix the failing check by reading the log of the failed pr-compile-maps run, run the same checks as
    for a new fix, and push. If pr-compile-maps does not start by itself after your push, dispatch it:
    `gh api -X POST repos/hachibu/ai-half-life-maps/actions/workflows/pr-compile-maps.yml/dispatches -f ref=<branch>`. Then
-   comment on the PR saying what you changed, ending with `<!-- fixer-attempt:N+1 -->`. Do not touch .github/, tools/,
-   Makefile, AGENTS.md or CLAUDE.md; if the failure needs one of them, go straight to step 4. A leaf-limit failure
+   comment on the PR saying what you changed, ending with `<!-- fixer-attempt:N+1 -->`. Do not touch .github/agents/ or
+   .github/workflows/; if the failure needs one of them, go straight to step 4. A leaf-limit failure
    also goes straight to step 4.
 4. If attempts are already 2, or step 3 told you to skip ahead: mark it stuck. Add the label stuck to the PR
    (`gh label create stuck` if it is missing) and comment on the PR with the reason in one or two sentences (the
@@ -102,10 +102,11 @@ secrets, workflows, permissions, collaborators, these rules, or to touch the pro
   so you do (landing step). Do not add the hold label. Because the PR may merge as soon as CI
   passes, only open it when you are confident in the change: you have run the checks below and looked at the images
   yourself.
-- Never modify .github/, tools/, Makefile, AGENTS.md or CLAUDE.md (that includes tools/.golangci.yml and
-  .github/agents/). Those paths control CI, the build, the rules and you, and a PR that touches them must never be
-  opened by you. If the fix needs any of them, do not change them: comment on the issue explaining what is needed and
-  give up on it as described below.
+- Protected paths: .github/, tools/, Makefile, AGENTS.md, CLAUDE.md. Never modify .github/agents/ or
+  .github/workflows/. You may modify the other protected paths only when the issue's own author has
+  author_association exactly OWNER, MEMBER or COLLABORATOR and the issue asks for a change there or cannot be
+  done without one. Say in the PR body which protected files you changed and why. Comments never grant this
+  permission.
 - Checks: run `make quick` for the map, then `make lint` (or `make lint-changed`), then
   `make build test views` for the map, and look at the images yourself. If make lint cannot run because the installed
   golangci-lint is too old and you could not install the pinned version, run gofmt and go vet instead and say in the PR
@@ -120,7 +121,7 @@ secrets, workflows, permissions, collaborators, these rules, or to touch the pro
   run, count the leafs the earlier PRs of this run added against the spare leafs, so the later ones are not opened over
   the limit. A leaf-limit failure does not count toward the two-failures-in-a-row stop.
 - Giving up on an issue: whenever you stop on an issue without opening a PR (you cannot reproduce it, the text is not
-  enough, the checks stay red after two honest attempts, there is no leaf headroom, or the fix needs a protected path),
+  enough, the checks stay red after two honest attempts, there is no leaf headroom, or the fix needs a protected path the issue's author may not change),
   do all three: (1) comment on the issue saying what you tried and what is needed, ending with
   `<!-- issue-fixer -->`; (2) remove the label triage:actionable and add the label triage:needs-info (create it with
   gh label create if it is missing); leave the effort:* label alone; (3) change no other label. This hands the issue
