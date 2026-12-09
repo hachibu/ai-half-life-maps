@@ -6,7 +6,7 @@
 //	go run ./maps/<map>/video render     # build/<map>/video/chunk_*.mp4
 //	go run ./maps/<map>/video audio      # build/<map>/video/audio.wav
 //	go run ./maps/<map>/video stills T…  # single-frame clips at the given times
-//	go run ./maps/<map>/video reel       # build/<map>/<map>_walkthrough.mp4: the Film's Reel cut from video/full.mp4
+//	go run ./maps/<map>/video reel       # build/<map>/<map>_demo.mp4: the Film's Reel cut from video/full.mp4
 //
 // make video MAP=<map> runs check, render and audio, joins them into the full-length video/full.mp4, and cuts the
 // walkthrough from it: 30 to 40 s of highlights, Discord size (reel.go).
@@ -311,7 +311,7 @@ func (f Film) run(args []string) error {
 		return f.check(p)
 	case "reel":
 		bd := filepath.Dir(p.vid)
-		return Reel(filepath.Join(p.vid, "full.mp4"), filepath.Join(bd, f.Map+"_walkthrough.mp4"), f.Reel)
+		return Reel(filepath.Join(p.vid, "full.mp4"), filepath.Join(bd, f.Map+"_demo.mp4"), f.Reel)
 	case "render":
 		return f.render(p)
 	case "audio":

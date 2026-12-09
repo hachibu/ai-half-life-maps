@@ -109,9 +109,9 @@ The playable zip lands in `build/justincon_2026/justincon_2026.zip`.
 
 ## Walkthrough
 
-<a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/street.jpg" alt="JustinCon 2026 walkthrough video" width="100%"></a>
+<a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_demo.mp4"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/street.jpg" alt="JustinCon 2026 walkthrough video" width="100%"></a>
 
-▶ **[Watch the walkthrough](https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_walkthrough.mp4)** (40 s, under Discord's 10 MB upload limit). The reel shows the jump
+▶ **[Watch the walkthrough](https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_demo.mp4)** (40 s, under Discord's 10 MB upload limit). The reel shows the jump
 from the plane, the blue house balcony, the restored kitchen floor and both approaches from the LAN hall, along with
 the rink and shops. CI renders it with every release: a full-length film, then the highlights
 (`reel` in `video/main.go`) cut from it (`make video MAP=justincon_2026` makes it locally).

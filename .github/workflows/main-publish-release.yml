@@ -3,8 +3,8 @@ name: main-publish-release
 # On every push to main: build and test every map
 # (reusing a cached compile when the map's fingerprint matches), render the walkthrough video of every map that has
 # one (maps/<map>/video/; reused from cache when the map's code and the tools are unchanged), publish the playable zips and the
-# videos (one <map>_walkthrough.mp4 each: 30 to 40 s of highlights, under Discord's 10 MB upload limit) as a GitHub release, and store screenshots on the `previews`
-# branch as the "before" for pull requests. READMEs link releases/latest/download/<map>_walkthrough.mp4. GitHub
+# videos (one <map>_demo.mp4 each: 30 to 40 s of highlights, under Discord's 10 MB upload limit) as a GitHub release, and store screenshots on the `previews`
+# branch as the "before" for pull requests. READMEs link releases/latest/download/<map>_demo.mp4. GitHub
 # emails the owner if it fails.
 on:
   push:
@@ -78,7 +78,7 @@ jobs:
         if: hashFiles(format('maps/{0}/video/*', matrix.map)) != ''
         uses: actions/cache/restore@v4
         with:
-          path: build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
+          path: build/${{ matrix.map }}/${{ matrix.map }}_demo.mp4
           key: video-${{ matrix.map }}-${{ hashFiles(format('maps/{0}/**', matrix.map), format('!maps/{0}/README.md', matrix.map), 'tools/**', 'go.mod', 'Makefile') }}
       - name: Walkthrough video, Discord size (maps with video/; a failed video doesn't hold up the release)
         id: render
@@ -92,14 +92,14 @@ jobs:
         if: steps.render.outcome == 'success'
         uses: actions/cache/save@v4
         with:
-          path: build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
+          path: build/${{ matrix.map }}/${{ matrix.map }}_demo.mp4
           key: video-${{ matrix.map }}-${{ hashFiles(format('maps/{0}/**', matrix.map), format('!maps/{0}/README.md', matrix.map), 'tools/**', 'go.mod', 'Makefile') }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.map }}
           path: |
             build/${{ matrix.map }}/${{ matrix.map }}.zip
-            build/${{ matrix.map }}/${{ matrix.map }}_walkthrough.mp4
+            build/${{ matrix.map }}/${{ matrix.map }}_demo.mp4
             build/${{ matrix.map }}/previews/
 
   publish:
@@ -125,7 +125,7 @@ jobs:
           # the tag again each time, and a failure prints what GitHub answers so the cause can be found.
           SUBJECT=$(git log -1 --format=%s)
           TITLE="$(date -u '+%b %-d, %Y') · $SUBJECT"          # "Nov 26, 2026 · <the merged change>"
-          VIDEOS=$(ls dist/*/*_walkthrough.mp4 2>/dev/null || true)     # missing if a video failed to render
+          VIDEOS=$(ls dist/*/*_demo.mp4 2>/dev/null || true)     # missing if a video failed to render
           for ATTEMPT in 1 2 3; do
             DAY="v$(date -u +%Y.%m.%d)"
             N=$(git ls-remote --tags origin "refs/tags/$DAY" "refs/tags/$DAY.*" | wc -l)
