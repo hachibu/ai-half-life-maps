@@ -19,6 +19,7 @@ const (
 	waterTop   = -24.0  // the water surface: 24 under the quays, so players leave it by the landing steps
 	bedTop     = -120.0 // the canal bed: 96 units of swimmable water over it (a standing player is 72 tall)
 	deckTop    = 64.0   // bridge decks
+	wallTop    = 256.0  // the plaster of the boundary walls rises to here; above it they are sky with a skyline in front
 	lidZ       = 640.0
 	bridgeHalf = 56.0 // half the width of a bridge (and of the alley it leads into)
 )

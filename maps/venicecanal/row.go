@@ -90,9 +90,9 @@ func buildRow(ctx *mapkit.Ctx, s float64) {
 	end := halfX + wallT
 	yq, yb := s*quayEdge, s*halfY
 	ctx.Brush(box(-end, yq, -200, end, s*(halfY+wallT), 0, texPave))
-	ctx.Brush(box(-end, yb, 0, end, s*(halfY+wallT), lidZ, texWall))
+	ctx.Brush(box(-end, yb, 0, end, s*(halfY+wallT), wallTop, texWall))
 	for _, x := range []float64{-1, 1} {
-		ctx.Brush(box(x*halfX, yq, 0, x*end, s*(halfY+wallT), lidZ, texWall))
+		ctx.Brush(box(x*halfX, yq, 0, x*end, s*(halfY+wallT), wallTop, texWall))
 	}
 	var roofs []string
 	for _, b := range rowOf(s) {
@@ -106,6 +106,7 @@ func buildRow(ctx *mapkit.Ctx, s float64) {
 		}
 	}
 	ctx.BrushEntity("func_illusionary", roofs, "zhlt_noclip", "1")
+	backdropEntity(ctx, append(sideBackdrop(ctx, s), endBackdrop(ctx, yq, s*(halfY+wallT))...))
 	// tall inverted-cone chimneys, the Venetian skyline's signature
 	for _, b := range rowOf(s) {
 		for _, x := range []float64{b.x0 + 70, b.x1 - 70} {
