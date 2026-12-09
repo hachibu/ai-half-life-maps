@@ -1,7 +1,7 @@
 // mapcheck: the map checks `make test` runs, plus a light-budget report.
 //
 //	mapcheck structure   MAP.bsp            engine limits + file consistency
-//	mapcheck placements  MAP.bsp            spawns stand clear and grounded; pickups out of solid
+//	mapcheck placements  MAP.bsp            spawns stand clear, grounded and dry; pickups out of solid
 //	mapcheck wiring      MAP.bsp            every target / multi_manager key names an existing targetname
 //	mapcheck routes      MAP.bsp ROUTES.json   walk routes ([[name, floor_z, [[x, y], ...]], ...])
 //	mapcheck views       MAP.bsp VIEWS.json    every preview camera stands in open space
@@ -201,16 +201,19 @@ func placements(m *bspfile.BSP) bool {
 		switch {
 		case strings.HasPrefix(cls, "info_player_"):
 			spawns++
-			free := m.HullC(head1, p) == -1
-			grounded := m.HullC(head1, [3]float64{p[0], p[1], p[2] - 20}) == -2
+			free := m.PlayerFree(p)
+			wet := m.WaterLevel(p) > 0 // a spawn in water would drop the player into a swim
+			grounded := m.HullC(head1, [3]float64{p[0], p[1], p[2] - 20}) == bspfile.ContentsSolid
 			for _, b := range low {
 				grounded = grounded || inBox(p, b) // a sky drop: floats down in low gravity
 			}
-			if !free || !grounded {
+			if !free || !grounded || wet {
 				bad++
 				f, g := "free", "grounded"
 				if !free {
 					f = "IN SOLID"
+				} else if wet {
+					f = "IN WATER"
 				}
 				if !grounded {
 					g = "FLOATING"

@@ -5,6 +5,10 @@ A stretch of canal in Venice, 3000 units long. Painted palazzi line both banks; 
 stepping stones. The quays have sturdy stone railings (44 units high, enough to crouch behind) with landing
 steps down to the water, and four palazzi have a ground floor you can walk into, with a gallery above.
 
+The canal is real water, 96 units deep, so you can swim it: dive in from a quay or a bridge, cross under the covered
+bridges, and climb out by a landing (the quays are 24 units above the surface, too high to climb straight onto).
+Swimmers drown after about 12 seconds under water, so come up for air.
+
 Zones: `canal` (water, quays, railings, bridges, gondolas), `north` and `south` (the two rows of buildings and
 the alleys between them), `sky` (the lid) and `paint` (every texture).
 
@@ -18,5 +22,6 @@ Rendered by CI from `main` after every release.
 |---|---|
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/canal.jpg?v=b1bc7e3" alt="canal" width="400"><br>`canal` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/bridge.jpg?v=b1bc7e3" alt="bridge" width="400"><br>`bridge` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/gondolas.jpg?v=b1bc7e3" alt="gondolas" width="400"><br>`gondolas` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/quay.jpg?v=b1bc7e3" alt="quay" width="400"><br>`quay` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/underwater.jpg?v=b1bc7e3" alt="underwater" width="400"><br>`underwater` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/landing.jpg?v=b1bc7e3" alt="landing" width="400"><br>`landing` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/palazzo.jpg?v=b1bc7e3" alt="palazzo" width="400"><br>`palazzo` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/alley.jpg?v=b1bc7e3" alt="alley" width="400"><br>`alley` |
 <!-- screenshots:end -->

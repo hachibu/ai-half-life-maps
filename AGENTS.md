@@ -18,7 +18,7 @@ or gates to satisfy, only the checks in CI.
    usual things (a prop, a switch, a texture, a view, a video change), follow the matching recipe in
    `docs/cookbook/`.
 3. **Branch `claude/<topic>`, one change per PR.** Never push to `main`. Rebase on the latest `main` first.
-4. **Adding, renaming or removing a map or a view? Run `make readme`** (CI fails if you forget). It updates the
+4. **Adding a map? It ships with its walkthrough** (`maps/<map>/video/`, see `docs/cookbook/video.md`). **Adding, renaming or removing a map or a view? Run `make readme`** (CI fails if you forget). It updates the
    main README's maps table and the map's screenshot grid. In map.toml, `hero` picks the map's big shot in the
    table and `gallery` (comma-separated views) its three small ones.
    To make browsers show new README screenshots after a release, run `make readme V=<commit>` with the
@@ -161,6 +161,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Renaming a map renames every asset with the map's name in it; replace whole words and grep for leftovers (justincon_2026; [details](docs/lessons/2026-11-29-renaming-a-map.md))
 - Iterate with make quick (about a minute); run the full build once, before pushing ([details](docs/lessons/2026-12-05-iterate-with-make-quick.md))
 - The walkthrough video is a 30 to 40 second, Discord-size reel of the coolest moments, cut from a full film ([details](docs/lessons/2026-12-05-walkthrough-is-a-discord-reel.md))
+- A new map ships with its walkthrough: add maps/<map>/video/ in the same PR as the map (venicecanal; [details](docs/lessons/2026-12-09-new-map-needs-a-walkthrough.md))
 
 **Geometry**
 
@@ -180,7 +181,8 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Check the footprints of neighbouring buildings before adding one, and look at the seam in a view (justincon_2026; [details](docs/lessons/2026-12-06-new-buildings-can-overlap-old-ones.md))
 - Put every func_friction (or other trigger) zone of one kind in a single entity; each separate entity costs leafs (justincon_2026; [details](docs/lessons/2026-12-06-one-friction-entity-per-modifier.md))
 - Build furniture and props as one studio model with a few invisible clip boxes, not as brushes (justincon_2026; [details](docs/lessons/2026-12-08-decor-costs-clipnodes-models-are-free.md))
-- Don't use water textures (!name) or func_water: mapcheck rejects water contents in clip hulls; make shallow water a translucent func_illusionary (venicecanal; [details](docs/lessons/2026-12-09-no-water-brushes.md))
+- Texture every side of a building players can see, not only its front: render the row from the alleys and from above (venicecanal; [details](docs/lessons/2026-12-09-texture-every-visible-side-of-a-building.md))
+- Make swimmable water a world brush with a ! texture over a bed deeper than a player; leave 4 units or less to the ledge or give steps (venicecanal; [details](docs/lessons/2026-12-09-water-is-a-world-brush.md))
 
 **Lighting**
 
@@ -208,6 +210,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Spawns and item respawn spots can't ride a func_tracktrain; build it where it starts and spawn under it (justincon_2026; [details](docs/lessons/2026-12-05-moving-trains-and-spawns.md))
 - A multisource only counts entities that target it; gate a teleport or trigger through a relay (justincon_2026; [details](docs/lessons/2026-12-05-multisource-needs-a-targeting-source.md))
 - A named game_player_equip still switches off the default spawn weapons; add an unnamed one for spawns (justincon_2026; [details](docs/lessons/2026-12-05-player-equip-replaces-default-weapons.md))
+- A func_train puts the centre of its bounding box on each path_corner; put the corners at the model's centre, not its corner (venicecanal; [details](docs/lessons/2026-12-09-func-train-centres-on-its-path-corner.md))
 
 **Content**
 

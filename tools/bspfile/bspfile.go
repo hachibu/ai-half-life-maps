@@ -78,7 +78,14 @@ type Face struct {
 	LightOfs          int32
 }
 
-// ClipNode is a node of a collision hull (hulls 1-3); negative children are contents (-1 empty, -2 solid).
+// Contents of a leaf or clip-hull cell (the engine's CONTENTS_ values).
+const (
+	ContentsEmpty = -1
+	ContentsSolid = -2
+	ContentsWater = -3 // swimmable: a `!` texture on a world brush; clip hulls keep it, and the player moves through it
+)
+
+// ClipNode is a node of a collision hull (hulls 1-3); negative children are contents (see Contents*).
 type ClipNode struct {
 	Plane    int32
 	Children [2]int16
@@ -369,7 +376,7 @@ func (m *BSP) checkTree() {
 			if ch >= 0 {
 				m.chk(int(ch) < nc, "clip child")
 			} else {
-				m.chk(ch == -1 || ch == -2, "clip child")
+				m.chk(ch == ContentsEmpty || ch == ContentsSolid || ch == ContentsWater, "clip child")
 			}
 		}
 	}
@@ -558,7 +565,7 @@ func (m *BSP) Hull0(head int, p [3]float64) int {
 	return int(m.Leafs[-1-n].Contents)
 }
 
-// HullC returns the contents (-1 empty, -2 solid) at p in a clip hull (head = Heads[1..3]).
+// HullC returns the contents (ContentsEmpty, ContentsSolid or ContentsWater) at p in a clip hull (head = Heads[1..3]).
 func (m *BSP) HullC(head int, p [3]float64) int {
 	n := head
 	for n >= 0 {
@@ -579,7 +586,44 @@ func (m *BSP) WorldHeads() [4]int {
 }
 
 // Solid reports whether point p is inside solid in the render hull.
-func (m *BSP) Solid(p [3]float64) bool { return m.Hull0(m.WorldHeads()[0], p) == -2 }
+func (m *BSP) Solid(p [3]float64) bool { return m.Hull0(m.WorldHeads()[0], p) == ContentsSolid }
 
-// PlayerFree reports whether a standing player's centre fits at p (clip hull 1).
-func (m *BSP) PlayerFree(p [3]float64) bool { return m.HullC(m.WorldHeads()[1], p) == -1 }
+// InWater reports whether point p is inside water in the render hull.
+func (m *BSP) InWater(p [3]float64) bool { return m.Hull0(m.WorldHeads()[0], p) == ContentsWater }
+
+// PlayerFree reports whether a standing player's centre fits at p (clip hull 1). Water doesn't block: a player
+// wades and swims through it.
+func (m *BSP) PlayerFree(p [3]float64) bool { return m.HullC(m.WorldHeads()[1], p) != ContentsSolid }
+
+// Standing player (hull 0 of the engine, 72 tall, centre at the origin): where pm_shared.c samples the water.
+const (
+	playerFeet  = -36 // feet, from the centre
+	playerWaist = -4  // half way up the body
+	playerEyes  = 28  // view height
+)
+
+// WaterLevel is the engine's waterlevel of a standing player whose centre is at p: 0 dry, 1 feet wet, 2 waist
+// wet (swimming), 3 eyes under (drowning starts). It samples the same three points as PM_CheckWater.
+func (m *BSP) WaterLevel(p [3]float64) int {
+	level := 0
+	for i, dz := range []float64{playerFeet + 1, playerWaist, playerEyes} {
+		if !m.InWater([3]float64{p[0], p[1], p[2] + dz}) {
+			break
+		}
+		level = i + 1
+	}
+	return level
+}
+
+// WaterSurface is the z of the water surface straight above p (p is in water), or p's z when it is not in water.
+// It looks up to limit units, one unit at a time, and gives up (returning the last wet z) beyond that.
+func (m *BSP) WaterSurface(p [3]float64, limit int) float64 {
+	z := p[2]
+	for range limit {
+		if !m.InWater([3]float64{p[0], p[1], z + 1}) {
+			break
+		}
+		z++
+	}
+	return z
+}

@@ -98,7 +98,7 @@ func buildRow(ctx *mapkit.Ctx, s float64) {
 			palazzo(ctx, s, b)
 		} else {
 			skin(ctx, s, b)
-			ctx.Brush(box(b.x0, s*(quayEdge+16), 0, b.x1, yb, b.h, texWall, behindSkin(s)))
+			ctx.Brush(box(b.x0, s*(quayEdge+16), 0, b.x1, yb, b.h, texWall, endSkin(s, b, true, true, behindSkin(s))))
 		}
 	}
 	// tall inverted-cone chimneys, the Venetian skyline's signature
@@ -150,11 +150,11 @@ func palazzo(ctx *mapkit.Ctx, s float64, b building) {
 	const roomEnd, ceilZ = 320.0, 192.0
 	skin(ctx, s, b)
 	// side walls, ceiling block, solid back
-	for _, wx := range []float64{b.x0, b.x1 - 16} {
-		ctx.Brush(box(wx, d(16), 0, wx+16, d(roomEnd), ceilZ, texWall))
-	}
-	ctx.Brush(box(b.x0, d(16), ceilZ, b.x1, d(roomEnd), b.h, texWall, withFront(s, mapkit.Sides{Top: mapkit.T(texRoof), Bottom: mapkit.T(texCeil)})))
-	ctx.Brush(box(b.x0, d(roomEnd), 0, b.x1, s*halfY, b.h, texWall, mapkit.Sides{Top: mapkit.T(texRoof)}))
+	ctx.Brush(box(b.x0, d(16), 0, b.x0+16, d(roomEnd), ceilZ, texWall, endSkin(s, b, true, false, mapkit.Sides{})))
+	ctx.Brush(box(b.x1-16, d(16), 0, b.x1, d(roomEnd), ceilZ, texWall, endSkin(s, b, false, true, mapkit.Sides{})))
+	ctx.Brush(box(b.x0, d(16), ceilZ, b.x1, d(roomEnd), b.h, texWall,
+		endSkin(s, b, true, true, withFront(s, mapkit.Sides{Top: mapkit.T(texRoof), Bottom: mapkit.T(texCeil)}))))
+	ctx.Brush(box(b.x0, d(roomEnd), 0, b.x1, s*halfY, b.h, texWall, endSkin(s, b, true, true, mapkit.Sides{Top: mapkit.T(texRoof)})))
 	// gallery: stairs along the left wall (12 steps of 12 deep, 8 high), a floor with a railing
 	for _, st := range steps(axisOf(s), d(56), 12, b.x0+16, b.x0+72, 0, 0, 8, 12, texWood) {
 		ctx.Brush(st)
@@ -175,6 +175,20 @@ func axisOf(s float64) string {
 		return "+y"
 	}
 	return "-y"
+}
+
+// endSkin gives the faces of a building that look into the alleys (its west end, and its east end) the facade
+// texture too, so the windows painted on the front carry round the sides (the sides used to be blank plaster).
+// The pattern starts where the building's body does, so windows line up from storey to storey and from block to block.
+func endSkin(s float64, b building, west, east bool, sd mapkit.Sides) mapkit.Sides {
+	y0 := s * (quayEdge + 16)
+	if west { // u runs towards -y on a face looking west
+		sd.W = mapkit.T(b.facade).WithOU(y0)
+	}
+	if east { // and towards +y on one looking east
+		sd.E = mapkit.T(b.facade).WithOU(-y0)
+	}
+	return sd
 }
 
 // behindSkin textures the solid block behind a facade: roof on top, and a dark face where the windows' recesses end.
