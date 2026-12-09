@@ -1,11 +1,13 @@
 package main
 
 import (
+	"fmt"
+
 	"halflifemaps/tools/mapkit"
 )
 
 // Zone "canal": the water and its bed, both quays with their stone railings and landing steps, five bridges
-// (x = -500 and 500 covered), two chains of gondolas to hop across, lamp posts, and what players pick up here.
+// (x = -500 and 500 covered), two chains of gondolas that sail up and down and can be hopped across, lamp posts, and what players pick up here.
 func init() {
 	var routes []mapkit.Route
 	routes = append(routes,
@@ -56,16 +58,11 @@ func buildCanal(ctx *mapkit.Ctx) {
 	for _, bx := range bridgeXs {
 		bridge(ctx, bx, bx == -500 || bx == 500)
 	}
-	for _, cx := range []float64{-750, 250} {
+	// two chains of four gondolas, each on its own lane (so they never meet), sailing slowly up and down the canal
+	for ci, cx := range []float64{-750, 250} {
 		for i, cy := range []float64{120, 40, -40, -120} {
 			dx := []float64{-30, 25, -20, 35}[i]
-			gondola(ctx, cx+dx, cy)
-		}
-		// mooring poles at both ends of the chain
-		for _, px := range []float64{cx - 150, cx + 150} {
-			for _, py := range []float64{140, -140} {
-				ctx.Brush(box(px-6, py-6, bedTop, px+6, py+6, 56, texWood))
-			}
+			sail(ctx, fmt.Sprintf("boat%d_%d", ci, i), cx+dx, cy, []float64{50, -40, 60, -50}[i], 20+4*float64(i))
 		}
 	}
 
@@ -183,9 +180,27 @@ func bridge(ctx *mapkit.Ctx, bx float64, covered bool) {
 	ctx.Brush(box(x0-8, -120, deckTop+112, x1+8, 120, deckTop+128, texRoof, mapkit.Sides{Bottom: mapkit.T(texWood)}))
 }
 
-// gondola floats at (cx, cy), 224 long along x: a black hull whose deck is 14 units under the quay, a prow and
-// stern that curve up, and a velvet seat. Its deck is a stepping stone.
-func gondola(ctx *mapkit.Ctx, cx, cy float64) {
+// sail is a gondola at (cx, cy) that glides back and forth along the canal, run units either way from where it
+// starts (negative: it goes the other way first), at speed units a second. Its deck is a stepping stone, and
+// riders are carried (func_train, whose path corners say where the box's corner goes).
+func sail(ctx *mapkit.Ctx, name string, cx, cy, run, speed float64) {
+	brushes := gondola(cx, cy)
+	lo, _ := mapkit.BrushBBox(brushes[0])
+	for _, b := range brushes[1:] {
+		l, _ := mapkit.BrushBBox(b)
+		for k := range 3 {
+			lo[k] = min(lo[k], l[k])
+		}
+	}
+	there, back := ctx.Name(name+"_a"), ctx.Name(name+"_b")
+	ctx.BrushEntity("func_train", brushes, "target", there, "speed", mapkit.G(speed), "dmg", "0")
+	ctx.Point("path_corner", lo[0]+run, lo[1], lo[2], "targetname", there, "target", back)
+	ctx.Point("path_corner", lo[0], lo[1], lo[2], "targetname", back, "target", there)
+}
+
+// gondola is the brushes of one gondola centred at (cx, cy), 224 long along x: a black hull whose deck is 14
+// units under the quay, a prow and stern that curve up, and a velvet seat.
+func gondola(cx, cy float64) []string {
 	p := func(x, y, z float64) mapkit.V3 { return mapkit.V3{cx + x, cy + y, z} }
 	var hull []mapkit.V3
 	for _, sx := range []float64{-1, 1} {
@@ -193,16 +208,17 @@ func gondola(ctx *mapkit.Ctx, cx, cy float64) {
 			hull = append(hull, p(sx*80, sy*12, -44), p(sx*96, sy*20, -14), p(sx*100, sy*3, -14))
 		}
 	}
-	ctx.Brush(mk.Hull(hull, texHull, texHull))
+	out := []string{mk.Hull(hull, texHull, texHull)}
 	for _, sx := range []float64{-1, 1} {
 		var pts []mapkit.V3
 		for _, sy := range []float64{-1, 1} {
 			pts = append(pts, p(sx*92, sy*3, -14), p(sx*92, sy*3, -6), p(sx*118, sy*2, 30), p(sx*118, sy*2, 22))
 		}
-		ctx.Brush(mk.Hull(pts, texHull, texHull))
+		out = append(out, mk.Hull(pts, texHull, texHull))
 	}
-	ctx.Brush(box(cx-24, cy-12, -14, cx+24, cy+12, -4, texVelvet))
-	ctx.Brush(box(cx-24, cy-12, -4, cx-18, cy+12, 14, texVelvet))
+	return append(out,
+		box(cx-24, cy-12, -14, cx+24, cy+12, -4, texVelvet),
+		box(cx-24, cy-12, -4, cx-18, cy+12, 14, texVelvet))
 }
 
 // lampPost is an iron post with a glowing lantern.

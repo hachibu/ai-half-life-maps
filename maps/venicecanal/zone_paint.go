@@ -28,8 +28,6 @@ const (
 	texLamp   = "LAMP" // glowing (textures.Emissive)
 )
 
-var facadeTexs = []string{texOchre, texRose, texCream, texRust}
-
 // facade is a 128 x 128 plaster tile with one window (shutters, stone frame, sill) and a cornice band. The tile
 // is one storey: window glass is at u = 42..86 and z = 32..104 above the tile's floor.
 func facade(key string, c0, c1 paint.Col) textures.Draw {

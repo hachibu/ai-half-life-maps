@@ -167,7 +167,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Put decoration players never touch in a func_illusionary (battleaxecombatleague; [details](docs/lessons/2026-11-21-decoration-is-noclip.md))
 - Place items relative to the geometry they sit on, and re-run `make test` after moving geometry (battleaxecombatleague; [details](docs/lessons/2026-11-22-items-move-with-geometry.md))
 - Build stairs with 8-unit risers (16 at most) and 72+ units of headroom; add a route for every new walkable area (justincon_2026; [details](docs/lessons/2026-11-22-routes-step-height-and-headroom.md))
-- Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail (battleaxecombatleague, justincon_2026; [details](docs/lessons/2026-11-26-full-vis-needs-func-detail.md))
+- Keep full VIS fast: build walls, floors and roofs as single big brushes, and let SplitDetail make the rest func_detail (battleaxecombatleague, justincon_2026, venicecanal; [details](docs/lessons/2026-11-26-full-vis-needs-func-detail.md))
 - Keep overhead decoration 72+ units above every walkable floor (battleaxecombatleague; [details](docs/lessons/2026-11-26-overhead-decoration-headroom.md))
 - Anything that looks like a barrier goes in the world, so routes walk around it like players do (justincon_2026; [details](docs/lessons/2026-11-29-barriers-must-be-solid-for-routes.md))
 - Build scenery players can't reach as func_illusionary with zhlt_noclip, chunked big, and watch the leafs count (justincon_2026; [details](docs/lessons/2026-11-29-scenery-out-of-reach.md))
