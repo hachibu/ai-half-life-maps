@@ -15,6 +15,7 @@ type building struct {
 	enter     bool
 	weapon    string // gallery pick-ups of an enterable building
 	ammo      string
+	room      room // how its hall is furnished
 }
 
 // rowOf is the buildings of the north (s = 1) or south (s = -1) bank: between the alleys that lead away from the
@@ -22,18 +23,18 @@ type building struct {
 func rowOf(s float64) []building {
 	n := [...]building{
 		{h: 384, facade: texOchre},
-		{h: 512, facade: texRose, enter: true, weapon: "weapon_9mmAR", ammo: "ammo_9mmAR"},
+		{h: 512, facade: texRose, enter: true, weapon: "weapon_9mmAR", ammo: "ammo_9mmAR", room: roomDining},
 		{h: 384, facade: texCream},
 		{h: 256, facade: texRust},
-		{h: 512, facade: texOchre, enter: true, weapon: "weapon_357", ammo: "ammo_357"},
+		{h: 512, facade: texOchre, enter: true, weapon: "weapon_357", ammo: "ammo_357", room: roomLibrary},
 		{h: 384, facade: texRose},
 	}
 	south := [...]building{
 		{h: 512, facade: texCream},
 		{h: 384, facade: texRust},
-		{h: 384, facade: texOchre, enter: true, weapon: "weapon_shotgun", ammo: "ammo_buckshot"},
+		{h: 384, facade: texOchre, enter: true, weapon: "weapon_shotgun", ammo: "ammo_buckshot", room: roomLounge},
 		{h: 512, facade: texRose},
-		{h: 256, facade: texCream, enter: true, weapon: "weapon_9mmAR", ammo: "ammo_9mmAR"},
+		{h: 256, facade: texCream, enter: true, weapon: "weapon_9mmAR", ammo: "ammo_9mmAR", room: roomCellar},
 		{h: 384, facade: texRust},
 	}
 	src := n
@@ -93,14 +94,18 @@ func buildRow(ctx *mapkit.Ctx, s float64) {
 	for _, x := range []float64{-1, 1} {
 		ctx.Brush(box(x*halfX, yq, 0, x*end, s*(halfY+wallT), lidZ, texWall))
 	}
+	var roofs []string
 	for _, b := range rowOf(s) {
+		roofs = append(roofs, roofOf(s, b)...)
 		if b.enter {
 			palazzo(ctx, s, b)
+			furnishHall(ctx, s, b)
 		} else {
 			skin(ctx, s, b)
 			ctx.Brush(box(b.x0, s*(quayEdge+16), 0, b.x1, yb, b.h, texWall, endSkin(s, b, true, true, behindSkin(s))))
 		}
 	}
+	ctx.BrushEntity("func_illusionary", roofs, "zhlt_noclip", "1")
 	// tall inverted-cone chimneys, the Venetian skyline's signature
 	for _, b := range rowOf(s) {
 		for _, x := range []float64{b.x0 + 70, b.x1 - 70} {
