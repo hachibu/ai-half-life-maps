@@ -32,7 +32,7 @@ full visibility and lighting, checked automatically, and ready to download and p
 <h3><a href="maps/venicecanal/">Venice Canal</a></h3>
 <p>A stretch of Venetian canal: palazzi on both banks, five bridges (two covered), gondolas to hop across and stone railings to duck behind.</p>
 <p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/venicecanal_demo.mp4">Watch the walkthrough</a></b> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/venicecanal.zip">Download</a></b> · <a href="maps/venicecanal/">More screenshots</a></p>
-<p><a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/bridge.jpg?v=b1bc7e3" alt="bridge" width="130"></a> <a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/gondolas.jpg?v=b1bc7e3" alt="gondolas" width="130"></a> <a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/palazzo.jpg?v=b1bc7e3" alt="palazzo" width="130"></a></p>
+<p><a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/bridge_interior.jpg?v=b1bc7e3" alt="bridge_interior" width="130"></a> <a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/underwater.jpg?v=b1bc7e3" alt="underwater" width="130"></a> <a href="maps/venicecanal/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/gondolas.jpg?v=b1bc7e3" alt="gondolas" width="130"></a></p>
 </td>
 </tr>
 </table>

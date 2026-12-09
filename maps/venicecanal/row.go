@@ -206,7 +206,8 @@ func withFront(s float64, sd mapkit.Sides) mapkit.Sides {
 
 // skin is a building's facade: a 16-unit wall with a window cut for every window painted on it, a storey at a
 // time (and an open door in the second tile of an enterable building's ground floor). Every window has a pane of
-// breakable glass in it; behind it is the hall (ground floor of a palazzo) or a dark recess.
+// breakable glass in it, except the two open ground-floor windows of an enterable building; behind a window is the
+// hall (ground floor of a palazzo) or a dark recess.
 func skin(ctx *mapkit.Ctx, s float64, b building) {
 	d := func(depth float64) float64 { return s * (quayEdge + depth) }
 	tiles := int((b.x1 - b.x0) / 128)
@@ -226,7 +227,9 @@ func skin(ctx *mapkit.Ctx, s float64, b building) {
 				h = opening{b.x1 - 128*float64(k) - hi, b.x1 - 128*float64(k) - lo, hz0, hz1}
 			}
 			holes = append(holes, h)
-			if !door {
+			// the ground-floor windows at both ends of a palazzo are open (no glass, a 32-unit sill): shoot out of them
+			open := b.enter && band == 0 && (k == 0 || k == tiles-1)
+			if !door && !open {
 				ctx.BrushEntity("func_breakable", []string{box(h.lo, d(6), h.z0, h.hi, d(10), h.z1, texGlass)},
 					"material", "0", "health", "5", "rendermode", "2", "renderamt", "150")
 			}

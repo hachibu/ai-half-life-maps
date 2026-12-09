@@ -1,6 +1,7 @@
 // Command video renders Venice Canal's walkthrough: along the north quay past the lamp posts, down the landing
 // steps and into the water, a swim under the covered bridge to the gondolas (which sail up and down the canal as
-// they do in the game), up to the waterline among the boats, and a rise over the canal and its bridges.
+// they do in the game), up to the waterline among the boats, a rise over the canal and its bridges, and a glide
+// through the inside of the covered bridge at x = 500.
 //
 //	go run ./maps/venicecanal/video check     # camera never inside solid
 //	go run ./maps/venicecanal/video render    # build/venicecanal/video/chunk_*.mp4
@@ -41,7 +42,10 @@ var path = video.Path{
 	video.K(37.0, -700, -90, -20, -750, 20, 10), video.K(40.0, -690, -96, -12, -700, 0, 30),
 	// and away over the canal
 	video.K(43.0, -660, -60, 250, -500, 0, 100), video.K(47.0, -400, 0, 270, 300, 0, 60),
-	video.K(51.0, 200, 0, 260, 1000, 0, 60), video.K(55.0, 800, -20, 250, 1500, 0, 80),
+	video.K(51.0, 200, 0, 260, 700, 0, 60), video.K(54.0, 470, -280, 150, 500, -100, 112),
+	// into the covered bridge at x = 500 and through it
+	video.K(57.0, 500, -190, 104, 500, 0, 116), video.K(59.0, 500, -104, 116, 500, 60, 118),
+	video.K(63.0, 500, 10, 116, 500, 200, 112), video.K(66.0, 500, 96, 112, 500, 260, 104),
 }
 
 var captions = []video.Cap{
@@ -51,7 +55,8 @@ var captions = []video.Cap{
 	{T0: 22.4, Hold: 2.4, Msg: "Swim the canal"},
 	{T0: 28.0, Hold: 2.4, Msg: "Under the covered bridge"},
 	{T0: 37.5, Hold: 2.4, Msg: "Gondolas"},
-	{T0: 47.0, Hold: 2.6, Msg: "Five bridges"},
+	{T0: 47.0, Hold: 2.4, Msg: "Five bridges"},
+	{T0: 58.5, Hold: 2.6, Msg: "Inside a covered bridge"},
 }
 
 var errMissing = errors.New("missing entity")
@@ -209,8 +214,8 @@ func audio(string) ([]float64, error) {
 }
 
 // reel is the walkthrough (36 s, Discord size, 1x to 1.25x so the pans can be followed): the quay, the dive and
-// the swim under the bridge, and the waterline among the gondolas with the rise over the canal.
-var reel = []video.Clip{{From: 0, To: 10, Speed: 1.25}, {From: 14, To: 34, Speed: 1.25}, {From: 38, To: 50, Speed: 1}}
+// the swim under the bridge, and the glide through the covered bridge.
+var reel = []video.Clip{{From: 0, To: 10, Speed: 1.25}, {From: 14, To: 34, Speed: 1.25}, {From: 54, To: 66, Speed: 1}}
 
 func main() {
 	video.Main(video.Film{

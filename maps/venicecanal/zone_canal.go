@@ -39,6 +39,8 @@ func init() {
 			{Name: "bridge", Eye: mapkit.V3{-380, 250, 110}, Target: mapkit.V3{-500, 0, 90}},
 			{Name: "gondolas", Eye: mapkit.V3{-560, 90, 30}, Target: mapkit.V3{-760, -20, -14}},
 			{Name: "quay", Eye: mapkit.V3{700, -240, 50}, Target: mapkit.V3{900, 240, 30}},
+			{Name: "bridge_interior", Eye: mapkit.V3{-500, -104, 118}, Target: mapkit.V3{-500, 110, 114}},
+			{Name: "bridge_lantern", Eye: mapkit.V3{464, -98, 100}, Target: mapkit.V3{512, 60, 128}},
 			{Name: "underwater", Eye: mapkit.V3{-900, 0, -85}, Target: mapkit.V3{-740, 40, -45}},
 			{Name: "landing", Eye: mapkit.V3{-1250, -60, -8}, Target: mapkit.V3{-1250, 150, -26}},
 		},
@@ -197,6 +199,27 @@ func bridge(ctx *mapkit.Ctx, bx float64, covered bool) {
 		}
 	}
 	ctx.Brush(box(x0-8, -120, deckTop+112, x1+8, 120, deckTop+128, texRoof, mapkit.Sides{Bottom: mapkit.T(texWood)}))
+	coveredInside(ctx, bx)
+}
+
+// coveredInside dresses the inside of a covered bridge: wooden beams across the roof every 48 units and two lanterns
+// hanging on chains with a warm light each. All of it is decoration (no collision) 100 units or more over the deck,
+// above a player's head.
+func coveredInside(ctx *mapkit.Ctx, bx float64) {
+	x0, x1 := bx-bridgeHalf+12, bx+bridgeHalf-12 // between the walls
+	var deco []string
+	for i := range 5 {
+		y := -96 + 48*float64(i)
+		deco = append(deco, box(x0, y-6, deckTop+100, x1, y+6, deckTop+112, texWood))
+	}
+	for _, ly := range []float64{-48, 48} {
+		deco = append(deco,
+			box(bx-1.5, ly-1.5, deckTop+96, bx+1.5, ly+1.5, deckTop+100, texIron), // the chain, from the beam
+			box(bx-7, ly-7, deckTop+78, bx+7, ly+7, deckTop+96, texLamp),
+			box(bx-9, ly-9, deckTop+96, bx+9, ly+9, deckTop+99, texIron))
+		ctx.Point("light", bx, ly, deckTop+84, "_light", "255 205 140 150")
+	}
+	ctx.BrushEntity("func_illusionary", deco, "zhlt_noclip", "1")
 }
 
 // sail is a gondola at (cx, cy) that glides back and forth along the canal, run units either way from where it

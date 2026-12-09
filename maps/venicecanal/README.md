@@ -3,7 +3,10 @@
 A stretch of canal in Venice, 3000 units long. Painted palazzi line both banks; five bridges cross the water
 (the two at x = -500 and x = 500 are covered), and chains of gondolas near x = -750 and x = 250 work as
 stepping stones. The quays have sturdy stone railings (44 units high, enough to crouch behind) with landing
-steps down to the water, and four palazzi have a ground floor you can walk into, with a gallery above.
+steps down to the water, and four palazzi have a ground floor you can walk into, with a gallery above. The two
+ground-floor windows at the ends of each of those palazzi have no glass: a 32-unit sill to shoot over (or jump out
+of) onto the quay. Inside the covered bridges, wooden beams and hanging lanterns light a tunnel with windows on both
+sides.
 
 The canal is real water, 96 units deep, so you can swim it: dive in from a quay or a bridge, cross under the covered
 bridges, and climb out by a landing (the quays are 24 units above the surface, too high to climb straight onto).
@@ -22,6 +25,8 @@ Rendered by CI from `main` after every release.
 |---|---|
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/canal.jpg?v=b1bc7e3" alt="canal" width="400"><br>`canal` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/bridge.jpg?v=b1bc7e3" alt="bridge" width="400"><br>`bridge` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/gondolas.jpg?v=b1bc7e3" alt="gondolas" width="400"><br>`gondolas` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/quay.jpg?v=b1bc7e3" alt="quay" width="400"><br>`quay` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/bridge_interior.jpg?v=b1bc7e3" alt="bridge_interior" width="400"><br>`bridge_interior` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/bridge_lantern.jpg?v=b1bc7e3" alt="bridge_lantern" width="400"><br>`bridge_lantern` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/underwater.jpg?v=b1bc7e3" alt="underwater" width="400"><br>`underwater` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/landing.jpg?v=b1bc7e3" alt="landing" width="400"><br>`landing` |
-| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/palazzo.jpg?v=b1bc7e3" alt="palazzo" width="400"><br>`palazzo` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/alley.jpg?v=b1bc7e3" alt="alley" width="400"><br>`alley` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/palazzo.jpg?v=b1bc7e3" alt="palazzo" width="400"><br>`palazzo` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/open_window.jpg?v=b1bc7e3" alt="open_window" width="400"><br>`open_window` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/venicecanal/alley.jpg?v=b1bc7e3" alt="alley" width="400"><br>`alley` |  |
 <!-- screenshots:end -->
