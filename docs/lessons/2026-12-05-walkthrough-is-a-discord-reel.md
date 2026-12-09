@@ -18,7 +18,7 @@ can.
 ## Rule
 
 - Each map's video program renders a full-length film (video/full.mp4), and `reel` cuts the walkthrough from it:
-  clips at up to 2x (the pitch is kept), a whole 30 to 40 s (the clip list must add up to it, checked; `reel` pads or
+  clips at a calm 1x to 1.5x so pans can be followed and text read (the pitch is kept; fewer, longer clips rather than fast ones; merge back-to-back clips, each cut flashes white), a whole 30 to 40 s (the clip list must add up to it, checked; `reel` pads or
   cuts the last frame to the whole second), under 9.5 MB (checked).
 - Cut it with `-map_chapters -1 -dn`: the film's chapter track is as long as the film, and players showed a
   30-second reel as 2:47 long with black after the first 30 s. After cutting, `ffprobe` must show only a video

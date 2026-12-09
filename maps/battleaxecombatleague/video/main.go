@@ -121,8 +121,8 @@ func rms(x []float64, t0, t1 float64) float64 {
 	return math.Sqrt(s/float64(max(1, i1-i0))) + 1e-9
 }
 
-// reel is the walkthrough (30 s, Discord size): the walkout and the cage lock, a pass through the crowd, and the upper deck.
-var reel = []video.Clip{{From: 0, To: 19, Speed: 1.25}, {From: 22, To: 28, Speed: 2}, {From: 36.25, To: 51, Speed: 1.25}}
+// reel is the walkthrough (33 s, Discord size, 1x to 1.25x so the pans can be followed): the walkout and the cage lock, a pass through the crowd, and the upper deck.
+var reel = []video.Clip{{From: 0, To: 19, Speed: 1.25}, {From: 22, To: 28, Speed: 1}, {From: 36.25, To: 51, Speed: 1.25}}
 
 func main() {
 	video.Main(video.Film{
