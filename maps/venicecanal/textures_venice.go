@@ -130,3 +130,14 @@ func canalWater() *paint.Canvas {
 		return c.Scale(0.94 + 0.12*fine.At(x, y))
 	})
 }
+
+// windowGlass is a window pane: dark blue-grey with a pale diagonal reflection (it is drawn translucent in game).
+func windowGlass() *paint.Canvas {
+	return textures.Paint(32, 32, func(x, y int) col {
+		c := textures.Mix(col{40, 62, 84}, col{88, 122, 148}, float64(y)/31)
+		if d := (x + y) % 32; d < 4 {
+			c = textures.Mix(c, col{190, 214, 230}, 0.35)
+		}
+		return c
+	})
+}

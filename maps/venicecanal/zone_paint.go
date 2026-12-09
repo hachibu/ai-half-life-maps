@@ -23,7 +23,9 @@ const (
 	texRose   = "VFAC_ROSE"
 	texCream  = "VFAC_CREAM"
 	texRust   = "VFAC_RUST"
-	texLamp   = "LAMP" // glowing (textures.Emissive)
+	texGlass  = "VGLASS" // window panes
+	texDark   = "VDARK"  // the back of a window recess
+	texLamp   = "LAMP"   // glowing (textures.Emissive)
 )
 
 // facade is a 128 x 128 plaster tile with one window (shutters, stone frame, sill) and a cornice band. The tile
@@ -106,6 +108,8 @@ func init() {
 			{Name: texRose, Draw: facade("rose", paint.Col{186, 100, 88}, paint.Col{222, 140, 120})},
 			{Name: texCream, Draw: facade("cream", paint.Col{208, 196, 160}, paint.Col{238, 228, 196})},
 			{Name: texRust, Draw: facade("rust", paint.Col{150, 74, 52}, paint.Col{190, 106, 72})},
+			{Name: texGlass, Draw: windowGlass},
+			{Name: texDark, Draw: textures.Solid(16, 16, col{22, 17, 14})},
 			{Name: texLamp, Draw: textures.Base("LAMP")},
 			{Name: "sky", Draw: textures.Base("sky")},
 		},

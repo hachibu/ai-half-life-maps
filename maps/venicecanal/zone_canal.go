@@ -176,6 +176,10 @@ func bridge(ctx *mapkit.Ctx, bx float64, covered bool) {
 		wallPieces(-112, 112, deckTop, deckTop+112, holes, func(lo, hi, z0, z1 float64) {
 			ctx.Brush(box(wx, lo, z0, wx+12, hi, z1, texWood))
 		})
+		for _, h := range holes {
+			ctx.BrushEntity("func_breakable", []string{box(wx+4, h.lo, h.z0, wx+8, h.hi, h.z1, texGlass)},
+				"material", "0", "health", "5", "rendermode", "2", "renderamt", "150")
+		}
 	}
 	ctx.Brush(box(x0-8, -120, deckTop+112, x1+8, 120, deckTop+128, texRoof, mapkit.Sides{Bottom: mapkit.T(texWood)}))
 }
