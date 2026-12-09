@@ -90,6 +90,34 @@ func texel(mips []mipLevel, s, t, lv float64) [3]float64 {
 	return [3]float64{a[0]*(1-fr) + b[0]*fr, a[1]*(1-fr) + b[1]*fr, a[2]*(1-fr) + b[2]*fr}
 }
 
+// faceLightmap composites the baked RGB planes in their stored order. Each listed style occupies a
+// full plane, including a light that starts off. Style 255 terminates the list.
+func faceLightmap(face bspfile.Face, ex *bspfile.Extent, data []byte, scales *[256]float64) *lightmap {
+	if ex == nil || face.LightOfs < 0 {
+		return nil
+	}
+	w, h := ex.Size[0]/16+1, ex.Size[1]/16+1
+	lm := &lightmap{smin: ex.Min[0], tmin: ex.Min[1], w: w, h: h, rgb: make([][3]float64, w*h)}
+	offset, stride := int(face.LightOfs), len(lm.rgb)*3
+	for _, style := range face.Styles {
+		if style == 255 || offset > len(data)-stride {
+			break
+		}
+		plane := data[offset : offset+stride]
+		offset += stride
+		scale := scales[style]
+		if scale == 0 {
+			continue
+		}
+		for i := range lm.rgb {
+			for c := range 3 {
+				lm.rgb[i][c] = min(255, lm.rgb[i][c]+float64(plane[i*3+c])*scale)
+			}
+		}
+	}
+	return lm
+}
+
 // light is the lightmap colour at (s, t), bilinear between samples (sample i sits at s = smin + 16 i).
 func (lm *lightmap) light(s, t float64) [3]float64 {
 	u := math.Min(math.Max((s-float64(lm.smin))/16, 0), float64(lm.w-1))
