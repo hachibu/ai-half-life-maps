@@ -189,6 +189,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Keep light samples under ~700k: coarse texture scale on big, distant or plain surfaces (battleaxecombatleague; [details](docs/lessons/2026-11-21-light-sample-budget.md))
 - List only real light sources in a map's EMISSIVE table; each becomes many lights (battleaxecombatleague; [details](docs/lessons/2026-11-26-emissive-means-real-lights.md))
 - Cut lighting time in the map: NULL hidden faces, real lights only, bigger patches on big plain surfaces (battleaxecombatleague, justincon_2026; [details](docs/lessons/2026-11-26-what-makes-lighting-slow.md))
+- Check all baked light styles before brightening a room that looks dark in a preview (justincon_2026; [details](docs/lessons/2026-12-09-preview-switchable-lights.md))
 
 **Textures**
 

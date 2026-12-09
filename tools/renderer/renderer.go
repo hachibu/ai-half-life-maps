@@ -4,8 +4,7 @@
 // scrolling (scroll* on func_conveyor) textures, and studio models shown by env_sprite (studio.go). It
 // approximates the game; it's for previews and videos.
 //
-// Floating point follows numpy's operation order (see dot/dotM below): with Raw set, images match the old Python
-// renderer pixel for pixel.
+// Floating point follows numpy's operation order (see dot/dotM below).
 package renderer
 
 import (
@@ -189,6 +188,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 		r.cent0[i] = [3]float64{float64(c[0]), float64(c[1]), float64(c[2])}
 		r.rad[i] = float64(rmax)
 	}
+	scales := initialLightScales(m.Entities)
 	for i, fc := range m.Faces {
 		pl := m.Planes[fc.Plane]
 		nv, dv := pl.N, pl.D
@@ -201,19 +201,57 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 			r.lm[i] = fullbright // the compiler leaves water unlit; the engine draws it at full brightness
 			continue
 		}
-		ex := m.FExt[i]
-		if ex == nil {
-			continue
-		}
-		lw, lh := ex.Size[0]/16+1, ex.Size[1]/16+1
-		lm := &lightmap{smin: ex.Min[0], tmin: ex.Min[1], w: lw, h: lh, rgb: make([][3]float64, lw*lh)}
-		o := int(fc.LightOfs)
-		for k := 0; k < lw*lh && o+3*k+2 < len(m.Light); k++ {
-			lm.rgb[k] = [3]float64{float64(m.Light[o+3*k]), float64(m.Light[o+3*k+1]), float64(m.Light[o+3*k+2])}
-		}
-		r.lm[i] = lm
+		r.lm[i] = faceLightmap(fc, m.FExt[i], m.Light, &scales)
 	}
 	return r, nil
+}
+
+// initialLightScales gives each style its brightness at map start. Preview stills and videos use the
+// cycle mean for animated lights. These means come from Half-Life's World::Precache light patterns
+// (Valve SDK dlls/world.cpp), normalized so the usual 'm' keeps a static lightmap unchanged.
+func initialLightScales(entities []bspfile.Entity) [256]float64 {
+	var scales [256]float64
+	for i := range scales {
+		scales[i] = 1
+	}
+	copy(scales[1:], []float64{
+		1.069, 1.021, 0.397, 0.500, 1.396, 1.093, // flicker, slow pulse, candle, strobe, pulse, flicker
+		0.491, 0.440, 1.042, 0.600, 0.708, 1.045, // candles, slow strobe, fluorescent, pulse, underwater
+	})
+	scales[63] = 0 // reserved dark style
+
+	// CLight::Spawn (Valve SDK dlls/lights.cpp) sets each named light's shared style in entity order.
+	for _, e := range entities {
+		switch e.Get("classname") {
+		case "light", "light_spot", "light_environment":
+		default:
+			continue
+		}
+		style, err := strconv.Atoi(e.Get("style"))
+		if err != nil || style < 32 || style >= 255 || e.Get("targetname") == "" {
+			continue
+		}
+		scales[style] = patternScale(e.Get("pattern"))
+		if int(numOr(e, "spawnflags", 0))&1 != 0 { // SF_LIGHT_START_OFF
+			scales[style] = 0
+		}
+	}
+	return scales
+}
+
+// patternScale averages a custom animation's light levels ('a' is dark, 'm' is normal).
+func patternScale(pattern string) float64 {
+	if pattern == "" {
+		return 1
+	}
+	var sum int
+	for _, level := range pattern {
+		if level < 'a' || level > 'z' {
+			return 1
+		}
+		sum += int(level - 'a')
+	}
+	return float64(sum) / float64(len(pattern)*('m'-'a'))
 }
 
 // fullbright is a flat lightmap at the engine's full brightness (128).
