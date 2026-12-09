@@ -107,6 +107,7 @@ Command venicecanal generates a stretch of Venice's Grand Canal for Half-Life de
 | `helpers.go` | Layout shared by the zones: the canal runs along x, quays at z = 0 on both sides, buildings behind them. |
 | `main.go` |  |
 | `row.go` | building is one palazzo of a row: where it stands along the canal, how tall, which facade, and (if it can be entered) what is on its gallery. |
+| `sky.go` | sunDir is the direction of the sun: opposite the way light_environment's light travels (angles "0 215 0", pitch -55). |
 | `zone_canal.go` | Zone "canal": the water and its bed, both quays with their stone railings and landing steps, five bridges (x = -500 and 500 covered), two chains of... |
 | `zone_north.go` | Zone "north": the row of palazzi along the north bank, the alleys between them and the paving behind. |
 | `zone_paint.go` | Zone "paint": every texture of the map (no geometry), so the other zones share names without clashing. |
