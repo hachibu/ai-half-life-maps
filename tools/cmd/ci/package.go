@@ -11,9 +11,6 @@ import (
 	"strings"
 )
 
-// readmeName is the map's README, in its folder under maps/ and in the zip.
-const readmeName = "README.md"
-
 // cmdPackage makes a built map a drop-in zip. build/<MAP>/valve/ is laid out like the game's valve/ folder
 // (maps/, gfx/env/, models/, sprites/, sound/). This copies the compiled .bsp into it, writes maps/<MAP>.res so servers
 // send the custom files to joining players, and zips valve/ plus the map's README and its source files (source/<MAP>.map
@@ -58,6 +55,9 @@ func cmdPackage(root, name string) error {
 	fmt.Printf("packaged %s  (%d custom files)  -> %s\n", name, len(extras), filepath.ToSlash(rel))
 	return nil
 }
+
+// readmeName is the map's README, in its folder under maps/ and in the zip.
+const readmeName = "README.md"
 
 // filesUnder lists the files below base/sub as slash paths relative to base (none if sub doesn't exist).
 func filesUnder(base, sub string) ([]string, error) {
