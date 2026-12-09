@@ -476,12 +476,9 @@ func (g *gen) ammo(x, y, z float64) {
 }
 
 func (g *gen) weaponsAndSpawns() {
-	for _, p := range pods { // hall: between pods
-		dy := -128.0
-		if p[1] < 0 {
-			dy = 128
-		}
-		g.weapon(p[0], p[1]+dy, hf+10)
+	// North-row weapons sit in the centre aisle, south-row weapons behind the chairs.
+	for _, p := range pods {
+		g.weapon(p[0], p[1]-128, hf+10)
 	}
 	for _, p := range [][2]float64{{-650, 0}, {650, 0}, {0, 10}, {-320, 10}, {320, 10}, {0, -220}} {
 		g.ammo(p[0], p[1], hf+10)
@@ -519,7 +516,8 @@ func (g *gen) weaponsAndSpawns() {
 		// Bridges and open roofs, away from the spawns.
 		item{weaponMP5, -768, 1056, roof + 10}, item{weaponRevolver, -384, 1150, roof + 10},
 		item{weaponCrossbow, 768, -1056, roof + 10}, item{weaponRPG, -1152, -1150, roof + 10},
-		item{weaponGauss, 1440, 352, roof + 10}, item{weaponEgon, 1440, 576, roof + 10})
+		item{weaponGauss, 1440, 352, roof + 10})
+	g.item(weaponEgon, -192, -144, 2+10) // on the ice, inside the south boards
 	g.item(weaponCrossbow, 384, 1200, roof+10)
 	g.item(weaponRPG, -384, -1200, roof+10)
 	for _, h := range layout.Houses {
@@ -530,7 +528,7 @@ func (g *gen) weaponsAndSpawns() {
 		z   float64
 		pts [][2]float64
 	}{
-		{bf, [][2]float64{{-1152, 744}, {-1152, 284}, {-976, 0}, {944, 0}}},
+		{bf, [][2]float64{{-1296, 928}, {-1152, 284}, {-976, 0}, {944, 0}}},
 		{hf, [][2]float64{{-300, -240}, {650, 200}, {-720, -160}, {720, 160}, {-560, 330}, {-650, 300}}},
 		{0, [][2]float64{{-1700, 60}, {-2400, 60}, {-760, -120}, {600, -300}, {1600, -100}}},
 		{roof, [][2]float64{{-1152, 1150}, {1152, -1150}, {1504, -100}}},

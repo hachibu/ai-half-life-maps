@@ -52,3 +52,19 @@ func TestRetiredTunnelRingIsFilled(t *testing.T) {
 		}
 	}
 }
+
+func TestWeaponPickupPositionsAreDistinct(t *testing.T) {
+	g := &gen{}
+	g.weaponsAndSpawns()
+	placed := map[mapkit.V3]string{}
+	for _, it := range g.items {
+		if !strings.HasPrefix(it.cls, "weapon_") {
+			continue
+		}
+		pos := mapkit.V3{it.x, it.y, it.z}
+		if other, ok := placed[pos]; ok {
+			t.Errorf("%s and %s share a pickup position at %v", other, it.cls, pos)
+		}
+		placed[pos] = it.cls
+	}
+}
