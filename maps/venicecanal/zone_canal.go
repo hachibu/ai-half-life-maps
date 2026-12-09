@@ -219,6 +219,7 @@ func coveredInside(ctx *mapkit.Ctx, bx float64) {
 			box(bx-9, ly-9, deckTop+96, bx+9, ly+9, deckTop+99, texIron))
 		ctx.Point("light", bx, ly, deckTop+84, "_light", "255 205 140 150")
 	}
+	deco = append(deco, bridgeRoof(bx))
 	ctx.BrushEntity("func_illusionary", deco, "zhlt_noclip", "1")
 }
 
