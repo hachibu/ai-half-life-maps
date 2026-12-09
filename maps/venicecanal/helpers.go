@@ -16,8 +16,8 @@ const (
 	wallT      = 16.0   // outer wall thickness
 	canalHalf  = 160.0  // the water spans y in [-canalHalf, canalHalf]
 	quayEdge   = 300.0  // quays span canalHalf..quayEdge; buildings start here
-	waterTop   = -24.0  // the (translucent, non-solid) water surface
-	bedTop     = -48.0  // players wade: Half-Life's clip hulls can't hold real water (see docs/lessons)
+	waterTop   = -24.0  // the water surface: 24 under the quays, so players leave it by the landing steps
+	bedTop     = -120.0 // the canal bed: 96 units of swimmable water over it (a standing player is 72 tall)
 	deckTop    = 64.0   // bridge decks
 	lidZ       = 640.0
 	bridgeHalf = 56.0 // half the width of a bridge (and of the alley it leads into)

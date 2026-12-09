@@ -94,6 +94,8 @@ type Renderer struct {
 	// it filtered like the game (filter.go).
 	Raw bool
 	add map[int]float64
+	// water are the faces of `!` textures (water): unlit like the engine draws them, see-through, seen from both sides.
+	water map[int]bool
 	// hidden are the faces of brush entities drawn fully transparent (a render mode other than normal with
 	// renderamt 0: an invisible breakable or clip box), which the game doesn't draw.
 	hidden map[int]bool
@@ -125,7 +127,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, hidden: map[int]bool{}, anim: animFrames(m.Textures), scroll: scrollFaces(m), MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
+	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, water: map[int]bool{}, hidden: map[int]bool{}, anim: animFrames(m.Textures), scroll: scrollFaces(m), MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
 	skyname := ""
 	r.ZMax = 4096
 	if len(m.Entities) > 0 {
@@ -194,6 +196,11 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 			nv, dv = [3]float64{-nv[0], -nv[1], -nv[2]}, -dv
 		}
 		r.n[i], r.d[i] = nv, dv
+		if name := m.Textures[m.TexInfo[fc.TexInfo].Miptex].Name; strings.HasPrefix(name, "!") {
+			r.water[i] = true
+			r.lm[i] = fullbright // the compiler leaves water unlit; the engine draws it at full brightness
+			continue
+		}
 		ex := m.FExt[i]
 		if ex == nil {
 			continue
@@ -207,6 +214,34 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 		r.lm[i] = lm
 	}
 	return r, nil
+}
+
+// fullbright is a flat lightmap at the engine's full brightness (128).
+var fullbright = &lightmap{w: 1, h: 1, rgb: [][3]float64{{128, 128, 128}}}
+
+const (
+	// waterOpacity is how much of a water face's own colour shows over what is behind it (an approximation: the
+	// engine's translucency is not a compiled property of the map).
+	waterOpacity = 0.55
+	// underwaterReach is the distance (units) over which the water swallows the view, and underwaterColour what
+	// it fades to, when the camera is under water.
+	underwaterReach = 380.0
+)
+
+var underwaterColour = [3]float64{14, 62, 58}
+
+// underwaterFog, when the eye is under water, fades every pixel into the water's colour with its distance (zbuf
+// holds distance / f).
+func (r *Renderer) underwaterFog(eye [3]float64, zbuf []float64, img [][3]float64, f float64) {
+	if !r.M.InWater(eye) {
+		return
+	}
+	for i := range img {
+		k := 1 - math.Exp(-zbuf[i]*f/underwaterReach)
+		for c := range 3 {
+			img[i][c] += float64((underwaterColour[c] - img[i][c]) * k)
+		}
+	}
 }
 
 // assetCache holds the sprites and studio models already loaded, by path.
@@ -440,11 +475,11 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 
 	// bulk culling: backfaces, behind the camera, outside the view cone
 	halfdiag := math.Atan(hypot(hw, hh) / f)
-	var vis []int
+	var vis, wet []int // wet: water faces, drawn last over everything behind them
 	for fi := range F {
 		rel := sub(cent[fi], eye)
 		cz := dotM(rel, fwd)
-		if !(dotM(nw[fi], eye)-dw[fi] > 0) || !(cz > -r.rad[fi]) {
+		if (!(dotM(nw[fi], eye)-dw[fi] > 0) && !r.water[fi]) || !(cz > -r.rad[fi]) {
 			continue
 		}
 		dist := normRow(rel) + 1e-6
@@ -452,7 +487,11 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 		if !(ang < halfdiag || dist < r.rad[fi]+4) {
 			continue
 		}
-		vis = append(vis, fi)
+		if r.water[fi] {
+			wet = append(wet, fi)
+		} else if !r.hidden[fi] {
+			vis = append(vis, fi)
+		}
 	}
 	// The camera ray's x part, fwd*f + right*(x - hw), is the same down every column.
 	dx := make([][3]float64, W)
@@ -470,12 +509,12 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 		wg.Go(func() {
 			for b := range bands {
 				for _, fi := range vis {
-					if r.hidden[fi] {
-						continue
-					}
 					r.drawFace(fi, wverts, ftr, nw[fi], dw[fi], eye, fwd, right, up, f, W, H, b, zbuf, img)
 				}
 				r.drawSprites(t, eye, fwd, right, up, f, W, H, b, zbuf, img)
+				for _, fi := range wet {
+					r.drawFace(fi, wverts, ftr, nw[fi], dw[fi], eye, fwd, right, up, f, W, H, b, zbuf, img)
+				}
 			}
 		})
 	}
@@ -485,6 +524,7 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 	close(bands)
 	wg.Wait()
 	r.drawModels(t, eye, fwd, right, up, f, W, H, zbuf, img) // after every band: the depth buffer is complete
+	r.underwaterFog(eye, zbuf, img, f)
 	out := make([]byte, W*H*3)
 	for i, c := range img {
 		for k := range 3 {
@@ -516,6 +556,40 @@ type band struct {
 
 func clip(x, lo, hi float64) float64 { return math.Min(math.Max(x, lo), hi) }
 
+// nearClip clips polygon vs to the near plane (one unit in front of the eye); visible is false when none of it is
+// in front.
+func nearClip(vs [][3]float64, eye, fwd [3]float64) (cv [][3]float64, visible bool) {
+	k := len(vs)
+	dd := make([]float64, k)
+	anyNeg, allNeg := false, true
+	for i, v := range vs {
+		dd[i] = dotM(sub(v, eye), fwd) - 1.0
+		if dd[i] < 0 {
+			anyNeg = true
+		} else {
+			allNeg = false
+		}
+	}
+	if allNeg {
+		return nil, false
+	}
+	if !anyNeg {
+		return vs, true
+	}
+	for i := range k {
+		a, b := vs[i], vs[(i+1)%k]
+		da, db := dd[i], dd[(i+1)%k]
+		if da >= 0 {
+			cv = append(cv, a)
+		}
+		if (da >= 0) != (db >= 0) {
+			tt := da / (da - db)
+			cv = append(cv, [3]float64{a[0] + float64((b[0]-a[0])*tt), a[1] + float64((b[1]-a[1])*tt), a[2] + float64((b[2]-a[2])*tt)})
+		}
+	}
+	return cv, true
+}
+
 func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Transform, n [3]float64, d float64,
 	eye, fwd, right, up [3]float64, f float64, width, height int, rows band, zbuf []float64, img [][3]float64,
 ) {
@@ -529,34 +603,9 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 	if k == 0 {
 		return
 	}
-	// clip the polygon to the near plane
-	dd := make([]float64, k)
-	anyNeg, allNeg := false, true
-	for i, v := range vs {
-		dd[i] = dotM(sub(v, eye), fwd) - 1.0
-		if dd[i] < 0 {
-			anyNeg = true
-		} else {
-			allNeg = false
-		}
-	}
-	if allNeg {
+	cv, visible := nearClip(vs, eye, fwd)
+	if !visible {
 		return
-	}
-	cv := vs
-	if anyNeg {
-		cv = nil
-		for i := range k {
-			a, b := vs[i], vs[(i+1)%k]
-			da, db := dd[i], dd[(i+1)%k]
-			if da >= 0 {
-				cv = append(cv, a)
-			}
-			if (da >= 0) != (db >= 0) {
-				tt := da / (da - db)
-				cv = append(cv, [3]float64{a[0] + float64((b[0]-a[0])*tt), a[1] + float64((b[1]-a[1])*tt), a[2] + float64((b[2]-a[2])*tt)})
-			}
-		}
 	}
 	hw, hh := float64(W)/2, float64(H)/2
 	sxMin, sxMax, syMin, syMax := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
@@ -578,6 +627,7 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 	isSky := tex.Name == "sky"
 	cutout := strings.HasPrefix(tex.Name, "{") // GoldSrc: palette index 255 of a {texture is transparent
 	amt, additive := r.add[fi]
+	isWater := r.water[fi]
 	tr, hasTr := ftr[fi]
 	lm := r.lm[fi]
 	ne := dot(n, eye)
@@ -629,6 +679,12 @@ func (r *Renderer) drawFace(fi int, wverts map[int][][3]float64, ftr map[int]Tra
 			if additive {
 				for c := range 3 {
 					img[idx][c] += float64(col[c] * amt)
+				}
+				continue
+			}
+			if isWater { // see-through: blend over what is behind, and leave the depth for what is farther
+				for c := range 3 {
+					img[idx][c] += float64((col[c] - img[idx][c]) * waterOpacity)
 				}
 				continue
 			}

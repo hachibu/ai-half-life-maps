@@ -109,11 +109,19 @@ Command venicecanal generates a stretch of Venice's Grand Canal for Half-Life de
 | `row.go` | building is one palazzo of a row: where it stands along the canal, how tall, which facade, and (if it can be entered) what is on its gallery. |
 | `sky.go` | sunDir is the direction of the sun: opposite the way light_environment's light travels (angles "0 215 0", pitch -55). |
 | `textures_venice.go` | ashlar is dressed stone in running bond: 64 x 32 px blocks, a lit top edge and shaded foot on every block, veins, pits and a tone of its own for ea... |
-| `zone_canal.go` | Zone "canal": the water and its bed, both quays with their stone railings and landing steps, five bridges (x = -500 and 500 covered), two chains of... |
+| `zone_canal.go` | Zone "canal": the swimmable water and its bed, both quays with their stone railings and the landing steps that lead out of it, five bridges (x = -5... |
 | `zone_north.go` | Zone "north": the row of palazzi along the north bank, the alleys between them and the paving behind. |
 | `zone_paint.go` | Zone "paint": every texture of the map (no geometry), so the other zones share names without clashing. |
 | `zone_sky.go` | Zone "sky": the lid over the whole map, in sky texture. |
 | `zone_south.go` | Zone "south": the row of palazzi along the south bank, mirrored: other buildings open to the public. |
+
+## maps/venicecanal/video
+
+Command video renders Venice Canal's walkthrough: along the north quay past the lamp posts, down the landing steps and into the water, a swim under...
+
+| File | What it holds |
+|---|---|
+| `main.go` | boat is a gondola: a func_train that sails from corner a to corner b and back. |
 
 ## tools/agentpick
 
@@ -243,4 +251,4 @@ Package walker moves a player-sized box along routes in the compiled world, exac
 
 | File | What it holds |
 |---|---|
-| `walk.go` | Step is the engine's step height. |
+| `walk.go` | World is what the walker asks of a compiled map (bspfile.BSP is one). |
