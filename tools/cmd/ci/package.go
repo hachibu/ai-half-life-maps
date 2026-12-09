@@ -13,7 +13,8 @@ import (
 
 // cmdPackage makes a built map a drop-in zip. build/<MAP>/valve/ is laid out like the game's valve/ folder
 // (maps/, gfx/env/, models/, sprites/, sound/). This copies the compiled .bsp into it, writes maps/<MAP>.res so servers
-// send the custom files to joining players, and zips valve/ plus the map's README into build/<MAP>/<MAP>.zip.
+// send the custom files to joining players, and zips valve/ plus the map's README and its source files (source/<MAP>.map
+// and source/<MAP>.wad, for anyone who wants to open or recompile the map) into build/<MAP>/<MAP>.zip.
 func cmdPackage(root, name string) error {
 	bd := filepath.Join(root, "build", name)
 	valve := filepath.Join(bd, "valve")
@@ -42,7 +43,12 @@ func cmdPackage(root, name string) error {
 		return err
 	}
 	zpath := filepath.Join(bd, name+".zip")
-	if err := writeZip(zpath, bd, valve, filepath.Join(root, "maps", name, "README.md")); err != nil {
+	sources := []zipFile{
+		{filepath.Join(root, "maps", name, "README.md"), "README.md"},
+		{filepath.Join(bd, name+".map"), "source/" + name + ".map"},
+		{filepath.Join(bd, name+".wad"), "source/" + name + ".wad"},
+	}
+	if err := writeZip(zpath, bd, valve, sources); err != nil {
 		return err
 	}
 	rel, _ := filepath.Rel(root, zpath)
@@ -69,8 +75,12 @@ func filesUnder(base, sub string) ([]string, error) {
 	return out, err
 }
 
-// writeZip stores every file under valve (named relative to bd, e.g. valve/maps/x.bsp) and the README.
-func writeZip(zpath, bd, valve, readme string) (err error) {
+// zipFile is a file to add to the zip: where it is on disk and its name in the zip.
+type zipFile struct{ path, name string }
+
+// writeZip stores every file under valve (named relative to bd, e.g. valve/maps/x.bsp), then the extra files that
+// exist (the README and the map's source files).
+func writeZip(zpath, bd, valve string, extra []zipFile) (err error) {
 	files, err := filesUnder(bd, filepath.Base(valve))
 	if err != nil {
 		return err
@@ -91,8 +101,11 @@ func writeZip(zpath, bd, valve, readme string) (err error) {
 			return err
 		}
 	}
-	if _, serr := os.Stat(readme); serr == nil {
-		if err := addToZip(z, readme, "README.md"); err != nil {
+	for _, e := range extra {
+		if _, serr := os.Stat(e.path); serr != nil {
+			continue
+		}
+		if err := addToZip(z, e.path, e.name); err != nil {
 			return err
 		}
 	}
