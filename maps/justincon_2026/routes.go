@@ -55,6 +55,9 @@ func routes() []mapkit.Route {
 		r("street -> arcade -> BattleAxe stairs -> LAN hall -> Crescent stairs -> band room -> street", 0, arcade, toStreet(band)),
 		r("street -> band room -> Crescent stairs -> LAN hall -> reveal stairs -> blue house -> street", 0, band, toStreet(blue)),
 		r("street -> blue house -> reveal stairs -> LAN hall -> BattleAxe stairs -> arcade -> street", 0, blue, toStreet(arcade)),
+		r("LAN hall centre aisle -> rear pod weapons", hf, p(0, 16, -320, 16, -320, -240, -480, -240, 480, -240)),
+		r("south rink entrance -> Egon", 0, p(0, -256, 0, -144, -192, -144)),
+		r("arcade spawn -> pink passage", bf, housePath("N0", -144, -128, 0, -150, 0, -260), p(-1152, 448)),
 		// Two-story houses: up the inside stairs, through the bedroom and out by the bridge door.
 		r("N1 ground floor -> stairs up -> bedroom -> east bridge", 0,
 			housePath("N1", -20, 40, -218, 100, -218, 168, -30, 168, 0, 100, 0, 0, 300, 0)),

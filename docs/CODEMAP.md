@@ -55,6 +55,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `crossing_snow.go` | crossingRig is Prairie Crossing's original animated flake model. |
 | `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
 | `emberbbq.go` | The building's outer faces: x and y span, wall thickness and ceiling. |
+| `entrances.go` | lanInvite is a handbill on the blue house's porch post. |
 | `feature.go` | A feature is one self-contained addition to the map (snowmen, street furniture, ...): it lives in its own file and registers what it needs from ini... |
 | `fun.go` | Animated and toggling textures (+0.. |
 | `funsound.go` | jukeboxTune is 16 bars of a 50s-style shuffle at 120 bpm (8 s a loop... |
