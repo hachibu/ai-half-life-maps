@@ -9,6 +9,7 @@ func init() {
 		Routes: rowRoutes(1, "north"),
 		Views: []mapkit.View{
 			{Name: "palazzo", Eye: mapkit.V3{-750, 335, 70}, Target: mapkit.V3{-740, 560, 100}},
+			{Name: "open_window", Eye: mapkit.V3{-866, 380, 70}, Target: mapkit.V3{-964, -124, 30}},
 		},
 		Build: func(ctx *mapkit.Ctx) { buildRow(ctx, 1) },
 	})
