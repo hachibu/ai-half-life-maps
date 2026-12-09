@@ -1,8 +1,6 @@
 package main
 
 import (
-	"math"
-
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
 	"halflifemaps/tools/mapkit/textures"
@@ -40,6 +38,18 @@ func facade(key string, c0, c1 paint.Col) textures.Draw {
 			return s.Scale(0.85 + 0.3*stain.At(x, y)*float64(y)/128)
 		})
 		stone := paint.Col{214, 208, 190}
+		patch := textures.TileNoise(r, 128, 128, 3, 3, 3) // stucco has fallen away: brick shows through
+		for y := 30; y < 128; y++ {
+			for x := range 128 {
+				if patch.At(x, y) > 0.7 {
+					b := paint.Col{150, 70, 52}.Scale(0.8 + 0.3*r.Float64())
+					if y%8 == 0 || (x+8*(y/8%2))%24 == 0 {
+						b = paint.Col{176, 160, 140}
+					}
+					c.Set(x, y, b)
+				}
+			}
+		}
 		c.Rect(0, 0, 127, 8, stone.Scale(0.85)) // cornice
 		c.Rect(0, 9, 127, 10, c0.Scale(0.6))
 		// a pointed Gothic arch (the commonest Venetian window), stone frame round dark glass
@@ -57,19 +67,17 @@ func facade(key string, c0, c1 paint.Col) textures.Draw {
 			c.Rect(94, float64(y), 101, float64(y), paint.Col{38, 70, 50})
 		}
 		c.Rect(32, 100, 96, 106, stone.Scale(0.95)) // sill
+		for x := 36; x < 92; x += 5 {               // rain streaks under the sill
+			for y := 107; y < 100+int(8+r.Float64()*20); y++ {
+				c.Set(x+r.IntN(3), y, textures.Mix(c0, paint.Col{60, 50, 40}, 0.35))
+			}
+		}
+		for _, x := range []float64{10, 118} { // red porphyry roundels, a Venetian touch
+			c.Ellipse(x-6, 54, x+6, 66, stone)
+			c.Ellipse(x-4, 56, x+4, 64, paint.Col{140, 36, 40})
+		}
 		return c
 	}
-}
-
-func water() *paint.Canvas {
-	r := textures.Seeded("venice water")
-	body := textures.TileNoise(r, 128, 128, 4, 4, 3)
-	ripple := textures.TileNoise(r, 128, 128, 10, 3, 2)
-	return textures.Paint(128, 128, func(x, y int) paint.Col {
-		w := textures.Mix(paint.Col{28, 78, 74}, paint.Col{72, 138, 124}, body.At(x, y))
-		line := math.Max(0, ripple.At(x, y)-0.55) * 3
-		return textures.Mix(w, paint.Col{190, 225, 215}, math.Min(line, 0.6))
-	})
 }
 
 func velvet() *paint.Canvas {
@@ -83,11 +91,11 @@ func velvet() *paint.Canvas {
 func init() {
 	mapkit.AddZone(mapkit.Zone{
 		Textures: []mapkit.Texture{
-			{Name: texStone, Draw: textures.Concrete("venice stone", paint.Col{170, 165, 150}, paint.Col{214, 208, 192}, 128, 64)},
-			{Name: texPave, Draw: textures.Concrete("venice pave", paint.Col{104, 100, 94}, paint.Col{150, 144, 134}, 128, 32)},
+			{Name: texStone, Draw: ashlar("venice stone", col{176, 168, 150}, col{226, 218, 198})},
+			{Name: texPave, Draw: slabs("venice pave", col{92, 92, 90}, col{148, 146, 138})},
 			{Name: texBed, Draw: textures.Concrete("venice bed", paint.Col{40, 52, 44}, paint.Col{78, 92, 76}, 128, 128)},
-			{Name: texWater, Draw: water},
-			{Name: texRoof, Draw: textures.Bricks("venice roof", paint.Col{150, 66, 38}, paint.Col{196, 100, 60}, paint.Col{110, 70, 50})},
+			{Name: texWater, Draw: canalWater},
+			{Name: texRoof, Draw: roofTiles},
 			{Name: texWall, Draw: textures.Plaster("venice wall", paint.Col{176, 146, 108}, paint.Col{214, 188, 146}, 128)},
 			{Name: texCeil, Draw: textures.Base("CEILING")},
 			{Name: texWood, Draw: textures.Wood("venice wood", paint.Col{60, 40, 26}, paint.Col{112, 78, 48}, false, 128, 16)},

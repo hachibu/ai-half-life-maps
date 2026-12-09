@@ -190,6 +190,7 @@ func palazzo(ctx *mapkit.Ctx, s float64, b building) {
 	cx := (b.x0 + b.x1) / 2
 	ctx.Point("light", cx, d(100), 150, "_light", "255 225 180 220")
 	ctx.Point("light", cx, d(250), 168, "_light", "255 225 180 220")
+	ctx.Point("light", cx, d(260), 40, "_light", "255 225 180 140") // under the gallery
 	ctx.Point(b.weapon, cx, d(250), 108)
 	ctx.Point(b.ammo, cx+40, d(250), 108)
 	ctx.Point("info_player_deathmatch", cx, d(120), 37, "angles", "0 90 0")
