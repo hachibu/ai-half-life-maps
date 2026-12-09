@@ -8,7 +8,7 @@
 //	go run ./maps/justincon_2026/video render    # build/justincon_2026/video/chunk_*.mp4 (2 workers)
 //	go run ./maps/justincon_2026/video audio     # build/justincon_2026/video/audio.wav
 //	go run ./maps/justincon_2026/video stills T… # single-frame clips at the given times
-//	go run ./maps/justincon_2026/video reel      # build/justincon_2026/justincon_2026_walkthrough.mp4 (40 s, Discord size)
+//	go run ./maps/justincon_2026/video reel      # build/justincon_2026/justincon_2026_demo.mp4 (40 s, Discord size)
 //
 // make video MAP=justincon_2026 runs check, render and audio, joins them into the full-length film, and cuts the
 // walkthrough (reel) from it.
@@ -765,7 +765,7 @@ func run(args []string) error {
 	case "audio":
 		return audio(p)
 	case "reel":
-		return video.Reel(filepath.Join(p.vid, "full.mp4"), filepath.Join(p.bd, "justincon_2026_walkthrough.mp4"), reel)
+		return video.Reel(filepath.Join(p.vid, "full.mp4"), filepath.Join(p.bd, "justincon_2026_demo.mp4"), reel)
 	case "stills":
 		for _, a := range args[1:] {
 			t, err := strconv.ParseFloat(a, 64)

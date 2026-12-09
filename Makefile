@@ -122,11 +122,11 @@ video: check-map $(CI)
 	  && ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy video_only.mp4 \
 	  && ffmpeg -y -loglevel error -i video_only.mp4 -i audio.wav -map 0:v -map 1:a -map_chapters -1 -dn -c:v copy -c:a aac -b:a 160k -shortest full.mp4
 	timeout 600  go run ./maps/$(MAP)/video reel
-	@ls -la $(BD)/$(MAP)_walkthrough.mp4
-	$(CI) videocheck $(BD)/$(MAP)_walkthrough.mp4
+	@ls -la $(BD)/$(MAP)_demo.mp4
+	$(CI) videocheck $(BD)/$(MAP)_demo.mp4
 
 video-check: check-map $(CI)
-	$(CI) videocheck $(BD)/$(MAP)_walkthrough.mp4
+	$(CI) videocheck $(BD)/$(MAP)_demo.mp4
 
 # The fast loop. `make build LIGHT=quick VIS=fast` is ~35 s for JustinCon (full lighting alone is ~3 minutes) and
 # reports the same limits, so everything but the final look is checked here.
