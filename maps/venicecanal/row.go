@@ -104,8 +104,14 @@ func buildRow(ctx *mapkit.Ctx, s float64) {
 		for _, x := range []float64{b.x0 + 70, b.x1 - 70} {
 			y := s * 600
 			ctx.Brush(mk.Hull([]mapkit.V3{
-				{x - 12, y - 12, b.h}, {x + 12, y - 12, b.h}, {x - 12, y + 12, b.h}, {x + 12, y + 12, b.h},
-				{x - 22, y - 22, b.h + 60}, {x + 22, y - 22, b.h + 60}, {x - 22, y + 22, b.h + 60}, {x + 22, y + 22, b.h + 60},
+				{x - 12, y - 12, b.h},
+				{x + 12, y - 12, b.h},
+				{x - 12, y + 12, b.h},
+				{x + 12, y + 12, b.h},
+				{x - 22, y - 22, b.h + 60},
+				{x + 22, y - 22, b.h + 60},
+				{x - 22, y + 22, b.h + 60},
+				{x + 22, y + 22, b.h + 60},
 			}, texRoof, texRoof))
 		}
 	}
