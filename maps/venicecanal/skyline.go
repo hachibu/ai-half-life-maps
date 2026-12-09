@@ -14,27 +14,16 @@ const (
 // see is the colour a {texture leaves out: palette index 255 in the WAD, drawn as a hole.
 var see = col{0, 0, 255}
 
-// skyline is the far city of Venice as a see-through silhouette: hazy rows of roofs and chimneys, a campanile, a
-// domed church and a few smaller towers, standing on a solid band of far facades. It is a cut-out ({ texture), so
+// skyline is the nearer of the two layers of the far city of Venice, as a see-through silhouette: a rank of warm
+// facades with roofs and chimneys, a campanile and two domed churches, standing on a solid band. It is a cut-out ({ texture), so
 // the sky shows between the shapes. Shapes are drawn unsmoothed so no edge pixel mixes with the key colour, and
 // nothing crosses the left or right edge, so the texture tiles along a wall.
 func skyline() *paint.Canvas {
 	r := textures.Seeded("venice skyline")
 	im := paint.NewCanvas(skylineW, skylineH, see)
 	const base = skylineH
-	haze := []col{{150, 160, 178}, {162, 168, 182}, {146, 154, 170}}
 	warm := []col{{184, 142, 104}, {176, 104, 92}, {200, 188, 158}, {156, 92, 70}}
 	roof := col{176, 84, 58}
-	// the far rank: pale blue-grey blocks with low roofs
-	for x := 0; x < skylineW; {
-		w := 28 + r.IntN(28)
-		w = min(w, skylineW-x)
-		top := float64(base - 70 - r.IntN(46))
-		c := haze[r.IntN(len(haze))]
-		im.Rect(float64(x), top, float64(x+w), base, c)
-		im.Polygon([]float64{float64(x), top, float64(x + w), top, float64(x+w/2) + 1, top - 8}, c.Scale(0.9))
-		x += w
-	}
 	// the near rank: warm facades with windows, roofs and chimneys
 	for x := 0; x < skylineW; {
 		w := min(36+r.IntN(36), skylineW-x)
@@ -86,4 +75,37 @@ func dome(im *paint.Canvas, cx, r, top float64) {
 	im.Chord(cx-r, top-r*0.95, cx+r, top+r*0.95, 180, 360, lead)
 	im.Rect(cx-4, top-r*0.95-12, cx+4, top-r*0.95+2, stone)
 	im.Polygon([]float64{cx - 5, top - r*0.95 - 12, cx + 5, top - r*0.95 - 12, cx, top - r*0.95 - 24}, lead)
+}
+
+// skylineFar is the farther layer, hazier and paler (the colours of the sky's haze) so it reads as distance: taller
+// blocks, a pair of towers and big domes, with no windows. It stands 3 units behind the near layer, and shows
+// through its gaps.
+func skylineFar() *paint.Canvas {
+	r := textures.Seeded("venice skyline far")
+	im := paint.NewCanvas(skylineW, skylineH, see)
+	const base = skylineH
+	tones := []col{{196, 214, 240}, {204, 220, 244}, {188, 208, 238}, {210, 224, 246}}
+	for x := 0; x < skylineW; {
+		w := min(30+r.IntN(34), skylineW-x)
+		top := float64(base - 84 - r.IntN(66))
+		c := tones[r.IntN(len(tones))]
+		fx, fw := float64(x), float64(w)
+		im.Rect(fx, top, fx+fw, base, c)
+		if r.Float64() < 0.7 {
+			im.Polygon([]float64{fx, top, fx + fw, top, fx + fw/2, top - 7 - float64(r.IntN(6))}, c.Scale(0.94))
+		}
+		x += w
+	}
+	for _, x := range []float64{44, 300} { // two slim towers with pointed caps
+		c := col{192, 212, 240}
+		im.Rect(x, 40, x+12, base, c)
+		im.Polygon([]float64{x - 1, 40, x + 13, 40, x + 6, 20}, c.Scale(0.92))
+	}
+	for _, d := range [][3]float64{{208, 46, 92}, {430, 58, 110}} { // domes: centre, radius, top of the drum
+		c := col{212, 226, 246}
+		im.Rect(d[0]-d[1], d[2], d[0]+d[1], base, c)
+		im.Chord(d[0]-d[1], d[2]-d[1]*0.95, d[0]+d[1], d[2]+d[1]*0.95, 180, 360, c.Scale(0.94))
+		im.Rect(d[0]-3, d[2]-d[1]*0.95-10, d[0]+3, d[2]-d[1]*0.95+2, c)
+	}
+	return im
 }

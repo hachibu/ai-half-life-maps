@@ -121,7 +121,7 @@ Command venicecanal generates a stretch of Venice's Grand Canal for Half-Life de
 
 ## maps/venicecanal/video
 
-Command video renders Venice Canal's walkthrough: along the north quay past the lamp posts, down the landing steps and into the water, a swim under...
+Command video renders Venice Canal's walkthrough: along the north quay and into the dining room of a palazzo, down the landing steps and into the w...
 
 | File | What it holds |
 |---|---|

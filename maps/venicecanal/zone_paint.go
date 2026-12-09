@@ -26,6 +26,7 @@ const (
 	texGlass   = "VGLASS"    // window panes
 	texDark    = "VDARK"     // the back of a window recess
 	texSkyline = "{VSKYLINE" // the far city, a see-through silhouette on the boundary walls
+	texSkyFar  = "{VSKYFAR"  // the same, farther and hazier
 	texLamp    = "LAMP"      // glowing (textures.Emissive)
 )
 
@@ -112,6 +113,7 @@ func init() {
 			{Name: texGlass, Draw: windowGlass},
 			{Name: texDark, Draw: textures.Solid(16, 16, col{22, 17, 14})},
 			{Name: texSkyline, Draw: skyline},
+			{Name: texSkyFar, Draw: skylineFar},
 			{Name: texLamp, Draw: textures.Base("LAMP")},
 			{Name: "sky", Draw: textures.Base("sky")},
 		},

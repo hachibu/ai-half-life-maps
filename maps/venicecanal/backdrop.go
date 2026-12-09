@@ -3,18 +3,39 @@ package main
 import "halflifemaps/tools/mapkit"
 
 // The backdrop: above the plaster of the boundary walls (up to wallTop) the walls are sky, so the sky shows over
-// the roofs, and a thin see-through sheet 4 units inside each wall carries the far city's skyline as a silhouette
-// (the sky shows between the shapes). Each zone builds the stretch of wall it owns; the texture is placed by world
-// position, so the stretches join up. The sheets are decoration (no collision).
+// the roofs, and two thin see-through sheets inside each wall carry the far city's skyline as silhouettes: a nearer,
+// warmer layer 5 units in front of the wall and a hazier, paler one behind it, showing through its gaps. Each zone
+// builds the stretch of wall it owns; the texture is placed by world position, so the stretches join up. The sheets
+// are decoration (no collision).
 
 // skylineOff is how far each wall's skyline is shifted along its wall, so the four walls don't show the same
-// buildings: north, south, east, west.
+// buildings: north, south, east, west. The far layer is shifted another 200, so its towers don't hide behind the
+// near layer's.
 var skylineOff = map[string]float64{"n": 0, "s": 300, "e": 150, "w": 450}
 
-// skySheet is a sheet (its texture hangs from the lid, so its bottom row sits on wallTop) of skyline from (x0, y0) to (x1, y1), as a brush for the backdrop entity.
-func skySheet(x0, y0, x1, y1, off float64) string {
-	t := mapkit.T(texSkyline).WithScale(skylineScale, skylineScale).WithOU(off).WithOV(lidZ / skylineScale)
-	return box(x0, y0, wallTop, x1, y1, lidZ, texSkyline, mapkit.Sides{N: t, S: t, E: t, W: t})
+const farShift = 200.0
+
+// skySheet is a sheet of skyline texture tex from (x0, y0) to (x1, y1), as a brush for the backdrop entity. The
+// texture hangs from the lid, so its bottom row sits on wallTop.
+func skySheet(tex string, x0, y0, x1, y1, off float64) string {
+	t := mapkit.T(tex).WithScale(skylineScale, skylineScale).WithOU(off).WithOV(lidZ / skylineScale)
+	return box(x0, y0, wallTop, x1, y1, lidZ, tex, mapkit.Sides{N: t, S: t, E: t, W: t})
+}
+
+// layers is the two sheets (near, then far) of one stretch of wall: the stretch's extent is from (x0, y0) to (x1, y1)
+// and the far sheet stands inset further, behind. inset is the distance of the near sheet from the wall's inner
+// face (positive towards the inside); dx, dy say which way is inside.
+func layers(x0, y0, x1, y1, inset, dx, dy, off float64) []string {
+	sheet := func(tex string, d, o float64) string {
+		ax0, ay0, ax1, ay1 := x0, y0, x1, y1
+		if dx != 0 { // an end wall: the sheet is thin in x, inside the wall by d
+			ax0, ax1 = x0+dx*(inset-d)-1, x0+dx*(inset-d)+1
+		} else {
+			ay0, ay1 = y0+dy*(inset-d)-1, y0+dy*(inset-d)+1
+		}
+		return skySheet(tex, min(ax0, ax1), min(ay0, ay1), max(ax0, ax1), max(ay0, ay1), o)
+	}
+	return []string{sheet(texSkyline, 0, off), sheet(texSkyFar, 3, off+farShift)}
 }
 
 // skyWall is a boundary wall's sky, from wallTop to the lid.
@@ -32,10 +53,8 @@ func endBackdrop(ctx *mapkit.Ctx, ya, yb float64) []string {
 	end := halfX + wallT
 	skyWall(ctx, halfX, ya, end, yb)
 	skyWall(ctx, -end, ya, -halfX, yb)
-	return []string{
-		skySheet(halfX-6, min(ya, yb), halfX-4, max(ya, yb), skylineOff["e"]),
-		skySheet(-halfX+4, min(ya, yb), -halfX+6, max(ya, yb), skylineOff["w"]),
-	}
+	out := layers(halfX, ya, halfX, yb, 5, -1, 0, skylineOff["e"])
+	return append(out, layers(-halfX, ya, -halfX, yb, 5, 1, 0, skylineOff["w"])...)
 }
 
 // sideBackdrop is the sky and skyline of the north (s = 1) or south (s = -1) boundary wall.
@@ -46,5 +65,5 @@ func sideBackdrop(ctx *mapkit.Ctx, s float64) []string {
 	if s < 0 {
 		off = skylineOff["s"]
 	}
-	return []string{skySheet(-halfX, s*(halfY-5)-1, halfX, s*(halfY-5)+1, off)}
+	return layers(-halfX, s*halfY, halfX, s*halfY, 5, 0, -s, off)
 }

@@ -14,7 +14,7 @@ bridges, and climb out by a landing (the quays are 24 units above the surface, t
 Swimmers drown after about 12 seconds under water, so come up for air.
 
 The walls round the map stop at 256 units; above them the far city of Venice (a campanile, domes and rooftops)
-stands against the sky as a see-through silhouette, so the map no longer ends in a flat wall.
+stands against the sky in two see-through layers (warm and near, pale and hazy behind), so the map no longer ends in a flat wall.
 
 Zones: `canal` (water, quays, railings, bridges, gondolas), `north` and `south` (the two rows of buildings and
 the alleys between them), `sky` (the lid) and `paint` (every texture).

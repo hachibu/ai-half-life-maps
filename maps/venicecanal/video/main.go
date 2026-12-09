@@ -1,7 +1,8 @@
-// Command video renders Venice Canal's walkthrough: along the north quay past the lamp posts, down the landing
-// steps and into the water, a swim under the covered bridge to the gondolas (which sail up and down the canal as
-// they do in the game), up to the waterline among the boats, a rise over the canal and its bridges, and a glide
-// through the inside of the covered bridge at x = 500.
+// Command video renders Venice Canal's walkthrough: along the north quay and into the dining room of a palazzo,
+// down the landing steps and into the water, a swim under the covered bridge to the gondolas (which sail up and
+// down the canal as they do in the game), up to the waterline among the boats, a glide over the pitched roofs with
+// the far city on the horizon, through the inside of the covered bridge at x = 500, and into the library of the
+// palazzo at x = 750.
 //
 //	go run ./maps/venicecanal/video check     # camera never inside solid
 //	go run ./maps/venicecanal/video render    # build/venicecanal/video/chunk_*.mp4
@@ -24,39 +25,50 @@ import (
 
 const (
 	waterTop = -24.0 // the water surface (maps/venicecanal/helpers.go)
-	tDive    = 21.2  // the camera goes under: a splash, and the sound closes over
+	tDive    = 31.2  // the camera goes under: a splash, and the sound closes over
 )
 
 var path = video.Path{
-	// the north quay, eastward past the lamp posts, the gondolas out on the water
-	video.K(0.0, -1440, 232, 70, -1000, 20, 0), video.K(4.0, -1240, 226, 68, -700, 10, -10),
-	video.K(8.0, -900, 222, 68, -500, 0, 10), video.K(12.0, -520, 220, 68, -250, 100, -10),
+	// the north quay, eastward, then into the dining room of the palazzo at x = -750 through its open door
+	video.K(0.0, -1440, 232, 70, -1000, 60, 20), video.K(4.0, -1180, 236, 70, -900, 300, 60),
+	video.K(6.0, -900, 238, 68, -752, 330, 60), video.K(7.5, -770, 262, 66, -752, 420, 50),
+	video.K(9.0, -752, 310, 66, -740, 430, 40), video.K(11.0, -752, 350, 70, -735, 420, 30),
+	video.K(13.5, -800, 380, 92, -700, 440, 30),
+	// and out again, along the quay to the landing at x = -250
+	video.K(15.5, -750, 335, 70, -700, 100, 40), video.K(17.0, -740, 262, 66, -600, 120, 30),
+	video.K(19.0, -700, 236, 68, -500, 100, 10), video.K(22.0, -520, 220, 68, -250, 100, -10),
 	// down the landing steps at x = -250 and into the canal
-	video.K(14.5, -300, 208, 68, -270, 100, -20), video.K(16.0, -284, 176, 62, -270, 60, -30),
-	video.K(17.6, -276, 140, 40, -270, 40, -30), video.K(19.2, -272, 120, 6, -270, 0, -50),
-	video.K(21.2, -270, 90, -30, -270, -10, -70), video.K(22.5, -270, 60, -72, -330, 0, -70),
+	video.K(24.5, -300, 208, 68, -270, 100, -20), video.K(26.0, -284, 176, 62, -270, 60, -30),
+	video.K(27.6, -276, 140, 40, -270, 40, -30), video.K(29.2, -272, 120, 6, -270, 0, -50),
+	video.K(31.2, -270, 90, -30, -270, -10, -70), video.K(32.5, -270, 60, -72, -330, 0, -70),
 	// under the water along the canal and the covered bridge at x = -500, to the gondolas
-	video.K(26.0, -360, 10, -80, -520, 0, -62), video.K(29.5, -500, -10, -84, -640, 10, -50),
-	video.K(32.5, -620, -20, -78, -750, 40, -36), video.K(35.0, -690, -60, -55, -760, 20, -20),
+	video.K(36.0, -360, 10, -80, -520, 0, -62), video.K(39.5, -500, -10, -84, -640, 10, -50),
+	video.K(42.5, -620, -20, -78, -750, 40, -36), video.K(45.0, -690, -60, -55, -760, 20, -20),
 	// up to the waterline among the boats
-	video.K(37.0, -700, -90, -20, -750, 20, 10), video.K(40.0, -690, -96, -12, -700, 0, 30),
-	// and away over the canal
-	video.K(43.0, -660, -60, 250, -500, 0, 100), video.K(47.0, -400, 0, 270, 300, 0, 60),
-	video.K(51.0, 200, 0, 260, 700, 0, 60), video.K(54.0, 470, -280, 150, 500, -100, 112),
-	// into the covered bridge at x = 500 and through it
-	video.K(57.0, 500, -190, 104, 500, 0, 116), video.K(59.0, 500, -104, 116, 500, 60, 118),
-	video.K(63.0, 500, 10, 116, 500, 200, 112), video.K(66.0, 500, 96, 112, 500, 260, 104),
+	video.K(47.0, -700, -90, -20, -750, 20, 10), video.K(50.0, -690, -96, -12, -700, 0, 30),
+	// up over the canal, and a glide over the roofs with the far city on the horizon
+	video.K(53.0, -660, -60, 250, -500, 0, 100), video.K(56.0, -900, -150, 430, -450, 420, 470),
+	video.K(60.0, -300, -180, 520, 400, 560, 470), video.K(64.0, 300, -200, 500, 800, 600, 450),
+	// down to the covered bridge at x = 500 and through it
+	video.K(67.0, 470, -280, 150, 500, -100, 112), video.K(69.5, 500, -190, 104, 500, 0, 116),
+	video.K(71.5, 500, -104, 116, 500, 60, 118), video.K(75.5, 500, 10, 116, 500, 200, 112),
+	// off the bridge, along the quay to the palazzo at x = 750 and into its library
+	video.K(77.5, 500, 110, 100, 560, 262, 70), video.K(79.5, 540, 220, 70, 748, 270, 66),
+	video.K(81.5, 700, 262, 66, 748, 420, 50), video.K(83.0, 748, 300, 70, 760, 420, 50),
+	video.K(85.5, 700, 345, 92, 790, 600, 40), video.K(88.5, 760, 370, 88, 760, 600, 40),
 }
 
 var captions = []video.Cap{
 	{T0: 0.3, Hold: 1.6, Msg: "VENICE CANAL"},
-	{T0: 5.5, Hold: 2.4, Msg: "The north quay"},
-	{T0: 15.0, Hold: 2.4, Msg: "Down the landing steps"},
-	{T0: 22.4, Hold: 2.4, Msg: "Swim the canal"},
-	{T0: 28.0, Hold: 2.4, Msg: "Under the covered bridge"},
-	{T0: 37.5, Hold: 2.4, Msg: "Gondolas"},
-	{T0: 47.0, Hold: 2.4, Msg: "Five bridges"},
-	{T0: 58.5, Hold: 2.6, Msg: "Inside a covered bridge"},
+	{T0: 2.2, Hold: 2.4, Msg: "The north quay"},
+	{T0: 9.5, Hold: 3.0, Msg: "Furnished palazzi"},
+	{T0: 25.0, Hold: 2.4, Msg: "Down the landing steps"},
+	{T0: 32.4, Hold: 2.4, Msg: "Swim the canal"},
+	{T0: 38.0, Hold: 2.4, Msg: "Under the covered bridge"},
+	{T0: 47.5, Hold: 2.4, Msg: "Gondolas"},
+	{T0: 56.5, Hold: 3.0, Msg: "Pitched roofs, a far city"},
+	{T0: 68.5, Hold: 2.6, Msg: "Inside a covered bridge"},
+	{T0: 82.2, Hold: 2.6, Msg: "The library"},
 }
 
 var errMissing = errors.New("missing entity")
@@ -199,7 +211,7 @@ func audio(string) ([]float64, error) {
 		if d >= 0 {
 			sp = splash[i] * 3 * math.Exp(-d*3.2)
 		}
-		dry[i] = lap + sp + 0.18*(bell(t, 2.5)+bell(t, 12.0)+bell(t, 41.0))
+		dry[i] = lap + sp + 0.18*(bell(t, 2.5)+bell(t, 12.0)+bell(t, 51.0)+bell(t, 66.0))
 	}
 	wet := video.Lowpass(dry, 70)
 	under := video.Sample(dur, func(t float64) float64 {
@@ -213,9 +225,15 @@ func audio(string) ([]float64, error) {
 	return video.Finish(dry), nil
 }
 
-// reel is the walkthrough (36 s, Discord size, 1x to 1.25x so the pans can be followed): the quay, the dive and
-// the swim under the bridge, and the glide through the covered bridge.
-var reel = []video.Clip{{From: 0, To: 10, Speed: 1.25}, {From: 14, To: 34, Speed: 1.25}, {From: 54, To: 66, Speed: 1}}
+// reel is the walkthrough (36 s, Discord size, 1x to 1.25x so the pans can be followed): into the dining room, the
+// dive from the landing steps, the glide over the roofs and the skyline, the covered bridge and the library.
+var reel = []video.Clip{
+	{From: 5, To: 15, Speed: 1.25},
+	{From: 26, To: 36, Speed: 1.25},
+	{From: 55, To: 65, Speed: 1.25},
+	{From: 68, To: 74, Speed: 1},
+	{From: 82, To: 88, Speed: 1},
+}
 
 func main() {
 	video.Main(video.Film{
