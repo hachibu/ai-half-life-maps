@@ -93,6 +93,11 @@ func (g *gen) upstairs(k houseKit) {
 	}
 	const w0, w1 = up0 + 40, up0 + 100 // window sill and head
 	wins := [][4]float64{{-200, -104, w0, w1}, {104, 200, w0, w1}}
+	if isTudor(h) {
+		// The small diamond-light gable opens into the upper room.
+		z := tudorTallGableSill
+		wins = append(wins, [4]float64{-gablePaneHalfWidth, gablePaneHalfWidth, z, z + gablePaneHeight})
+	}
 	wall(-256, 256, -224, -208, wins, "n")
 	bw := backWindow(h)
 	wall(-256, 256, 208, 224, [][4]float64{{-200, -104, w0, w1}, {bw[0], bw[1], w0, w1}}, "s")
@@ -123,16 +128,16 @@ func (g *gen) upstairs(k houseKit) {
 			k.wallBox(side, -36, 36, 0, 3, up0+112, up0+118, texTrim, nil)
 		} else {
 			k.windowAt(side, -60, 60, w0, w1, false)
-			g.glass = append(g.glass, k.box(sx*246, -60, w0, sx*250, 60, w1, "GLASS"))
+			g.glass = append(g.glass, k.pane(sx*246, -60, w0, sx*250, 60, w1))
 		}
 	}
 	// glass and frames of the front and back windows
 	for _, w := range [][2]float64{{-200, -104}, {104, 200}} {
-		g.glass = append(g.glass, k.box(w[0], -218, w0, w[1], -214, w1, "GLASS"))
+		g.glass = append(g.glass, k.pane(w[0], -218, w0, w[1], -214, w1))
 		k.windowAt("front", w[0], w[1], w0, w1, true)
 	}
 	for _, w := range [][2]float64{{-200, -104}, {bw[0], bw[1]}} {
-		g.glass = append(g.glass, k.box(w[0], 214, w0, w[1], 218, w1, "GLASS"))
+		g.glass = append(g.glass, k.pane(w[0], 214, w0, w[1], 218, w1))
 		k.windowAt("back", w[0], w[1], w0, w1, false)
 	}
 	// upper roof (not walkable: nothing reaches it) with its own eaves, and corner boards
@@ -161,16 +166,16 @@ func (g *gen) bedroom(k houseKit) {
 	k.b(-236, -116, z, -214, -96, z+22, texStep, nil)
 	k.b(-229, -110, z+22, -221, -102, z+34, texLamp, nil, &g.decor)
 	k.light(-225, -106, z+40, [3]int{255, 214, 160}, 70)
-	// bookshelf between the front windows, a dresser in the corner
-	k.b(-50, -206, z, 50, -192, z+72, texStep, faces{"n": texBooks})
+	// Bookshelf along the east wall, away from the Tudor gable glazing.
+	k.b(226, -202, z, 240, -102, z+72, texStep, faces{"w": texBooks})
 	k.b(120, -206, z, 200, -186, z+36, texStep, nil)
 	// computer desk under the back window: CRT, keyboard, chair
 	k.b(110, 182, z, 230, 206, z+30, texDesk, nil)
-	k.b(150, 190, z+30, 186, 206, z+60, texCrt, nil)
-	k.s(texCrtTerm, 154, 186, z+34, 182, 190, z+56, "s", &g.decor, texCrt)
-	k.b(146, 176, z+30, 190, 184, z+32, texMetal, nil, &g.decor)
-	k.b(155, 146, z, 181, 170, z+16, texCouch, nil)
-	k.b(155, 142, z, 181, 146, z+40, texCouch, nil)
+	k.b(172, 190, z+30, 208, 206, z+60, texCrt, nil)
+	k.s(texCrtTerm, 176, 186, z+34, 204, 190, z+56, "s", &g.decor, texCrt)
+	k.b(168, 176, z+30, 212, 184, z+32, texMetal, nil, &g.decor)
+	k.b(177, 146, z, 203, 170, z+16, texCouch, nil)
+	k.b(177, 142, z, 203, 146, z+40, texCouch, nil)
 	// rug, lights
 	k.b(-130, -70, z, 70, 70, z+1, texRug, nil, &g.decor)
 	k.lightNamed(-100, -100, up1-20, [3]int{255, 225, 185}, 110)
@@ -189,7 +194,7 @@ func (g *gen) livingRoom(k houseKit) {
 	k.b(24, -150, 0, 40, -70, 32, texStep, nil)                                                                  // TV stand
 	k.b(-150, 10, 0, -112, 46, 16, texCouch, nil)                                                                // armchair facing the TV
 	k.b(-156, 6, 0, -150, 50, 40, texCouch, nil)
-	k.s(texPicture, -239, -120, 60, -238, -60, 96, "e", &k.g.decor, texStep)
+	k.s(texPicture, 37, -120, 60, 39, -60, 96, "w", &k.g.decor, texStep)
 }
 
 // kitchen: a stove and a sink set into the counter, a dining table with a bench each side.

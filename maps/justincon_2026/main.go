@@ -60,6 +60,11 @@ type item struct {
 	x, y, z float64
 }
 
+type spawnPoint struct {
+	x, y, z float64
+	yaw     int
+}
+
 // gen collects the map as it's built: world brushes, decoration (func_illusionary), entities, pickups, spawns.
 type gen struct {
 	*mapkit.Maker
@@ -69,7 +74,8 @@ type gen struct {
 	terrain         []string   // the hills around the town: scenery behind the clip walls (func_illusionary)
 	snowModels      []crossingSnowCell
 	ents, bents     []string
-	items, spawns   []item
+	items           []item
+	spawns          []spawnPoint
 	earthN          int
 	weaponN         int    // round-robin over the weapon/ammo lists
 	handleSlots     [2]int // CRT handle screens placed per side (west, east)
@@ -89,7 +95,14 @@ func (g *gen) bent(cls string, brushes []string, kv ...any) {
 
 func (g *gen) item(cls string, x, y, z float64) { g.items = append(g.items, item{cls, x, y, z}) }
 
-func (g *gen) spawn(x, y, z float64) { g.spawns = append(g.spawns, item{"", x, y, z + 37}) }
+func (g *gen) spawn(x, y, floorZ float64) {
+	yaw := mapkit.PyMod(int(mapkit.Deg(atan2(-y, -x))), 360)
+	g.spawnFacing(x, y, floorZ, yaw)
+}
+
+func (g *gen) spawnFacing(x, y, floorZ float64, yaw int) {
+	g.spawns = append(g.spawns, spawnPoint{x, y, floorZ + 37, yaw})
+}
 
 func (g *gen) box(x0, y0, z0, x1, y1, z1 float64, tex string, sides ...mapkit.Sides) string {
 	return g.Box(x0, y0, z0, x1, y1, z1, tex, sides...)
@@ -158,7 +171,7 @@ func generate(out string) error {
 		g.house(h)
 	}
 	for _, b := range g.glass {
-		g.bent("func_breakable", []string{b}, "rendermode", 2, "renderamt", 80, "material", 0, "health", 20)
+		g.bent("func_breakable", []string{b}, "rendermode", 5, "renderamt", 32, "material", 0, "health", 20)
 	}
 	g.garages()
 	g.roofs()
@@ -186,7 +199,7 @@ func (g *gen) write(out string) error {
 	}
 	for _, s := range g.spawns {
 		g.point("info_player_deathmatch", mapkit.Round1(s.x), mapkit.Round1(s.y), s.z, "angles",
-			fmt.Sprintf("0 %d 0", mapkit.PyMod(int(mapkit.Deg(atan2(-s.y, -s.x))), 360)))
+			fmt.Sprintf("0 %d 0", s.yaw))
 	}
 	// The hills need no collision (players can't reach them): zhlt_noclip keeps them out of the clip hulls; in chunks
 	// so each one's

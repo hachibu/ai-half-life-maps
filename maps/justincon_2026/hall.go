@@ -63,15 +63,29 @@ func (g *gen) xmasTree(x, y, s float64) {
 	g.light(x+20, y-20, 120*s, [3]int{255, 120, 90}, 50)
 }
 
+// Rink friction persists on a multiplayer client until another volume touches it.
+func (g *gen) rinkFloor() {
+	const x, y = 384.0, 192.0
+	const rim, top = 256.0, 384.0
+	g.w = append(g.w, g.box(-x, -y, 0, x, y, 2, texIce))
+	friction := func(x0, y0, z0, x1, y1, z1 float64, percent int) {
+		g.bent("func_friction", []string{g.box(x0, y0, z0, x1, y1, z1, "AAATRIGGER")}, "modifier", percent)
+	}
+	// Each player hull extends 16 units horizontally. Inset the ice and offset its
+	// four dry neighbours so the transition falls at the boards for both hulls.
+	const halfPlayer = 16.0
+	friction(-x+halfPlayer, -y+halfPlayer, 2, x-halfPlayer, y-halfPlayer, 12, 10)
+	friction(-x-rim, -y-rim, 0, -x-halfPlayer, y+rim, top, 100)
+	friction(x+halfPlayer, -y-rim, 0, x+rim, y+rim, top, 100)
+	friction(-x-halfPlayer, -y-rim, 0, x+halfPlayer, -y-halfPlayer, top, 100)
+	friction(-x-halfPlayer, y+halfPlayer, 0, x+halfPlayer, y+rim, top, 100)
+	// A crouch jump or blast straight up must restore traction too. Use individual
+	// brush entities to keep the reset bounds out of the playable ice.
+	friction(-x-rim, -y-rim, 96, x+rim, y+rim, top, 100)
+}
+
 func (g *gen) outdoors() {
-	g.w = append(g.w, g.box(-384, -192, 0, 384, 192, 2, texIce))
-	// the ice is slippery: a func_friction over it (10% of normal friction)
-	g.bent("func_friction", []string{g.box(-384, -192, 2, 384, 192, 12, "AAATRIGGER")}, "modifier", 10)
-	// players leave the rink over its long sides; normal friction there (the short ends are not covered: leaf budget)
-	g.bent("func_friction", []string{
-		g.box(-384, -256, 0, 384, -192, 40, "AAATRIGGER"),
-		g.box(-384, 192, 0, 384, 256, 40, "AAATRIGGER"),
-	}, "modifier", 100)
+	g.rinkFloor()
 	for _, b := range [][4]float64{
 		{-392, -200, -32, -192},
 		{32, -200, 392, -192},
@@ -90,7 +104,6 @@ func (g *gen) outdoors() {
 		{-560, 0, 0.8},
 		{560, 40, 0.85},
 		{-1700, 1350, 1.2},
-		{1700, 1350, 1.1},
 		{-2400, 800, 1.3}, // (was in the lot behind Rewind Video: the shops reach back to y 552 now)
 		{-2950, -620, 1.2},
 	} {
@@ -137,7 +150,7 @@ func (g *gen) outdoors() {
 
 		g.box(-3040, -128, 0, -3024, 128, 40, texRinkboard),
 		g.box(-3020, -6, 0, -3014, 6, 70, texMetal), g.sign("DEADEND", -3014, -40, 70, -3010, 40, 110, "e"),
-		g.box(-1180, 160, 0, -1174, 166, 110, texMetal), g.sign("STREETSIGN", -1220, 166, 110, -1100, 170, 140, "n"))
+		g.box(-1180, 160, 0, -1174, 166, 110, texMetal))
 }
 
 // tunnelDressing lights the approaches to the arcade and band room. The blue house has its own reveal stair.
@@ -299,17 +312,24 @@ func (g *gen) restoreThePower() {
 		g.box(-2956, 184, 50, -2944, 216, 90, texMetal, mapkit.Sides{E: g.FitBox(texBreaker, "e", -2956, 184, -2944, 216, 50, 90)}),
 	}
 	g.w = append(g.w, g.box(-2964, 196, 0, -2956, 204, 200, texMetal)) // utility pole for breaker 3
-	for _, b := range breakers {
-		g.bent("func_button", []string{b}, "target", "breaker_mm", "wait", 45, "spawnflags", 1, "sounds", 21, "delay", 0)
+	// Each counter fires only when its value first reaches one. All three stay
+	// credited until reset, even if the player presses one breaker again.
+	for i, name := range []string{"garage_credit", "arcade_credit", "street_credit"} {
+		g.bent("func_button", []string{breakers[i]}, "target", name, "wait", 1, "spawnflags", 1, "sounds", 21)
+		g.point("game_counter", -1152, 0, -120, "targetname", name, "target", "breaker_credit", "health", 1)
+		g.point("game_counter_set", -1152, 0, -120, "targetname", "breaker_reset", "target", name, "frags", 0)
 	}
-	g.point("multi_manager", -1152, 0, -120, "targetname", "breaker_mm", "breaker_count", 0, "breaker_msg", 0)
-	g.point("game_counter", -1152, 0, -110, "targetname", "breaker_count", "target", "power_mm", "health", 3, "frags", 0, "spawnflags", 2)
-	g.point("game_text", -1152, 0, -100, "targetname", "breaker_msg", "message", "A breaker was switched on.  Flip all 3 (north garage, arcade passage bend, west street pole) to restore power.",
+	// Both entities receive each unique credit directly, even for simultaneous presses.
+	g.point("game_counter", -1152, 0, -110, "targetname", "breaker_credit", "target", "power_mm", "health", 3, "spawnflags", 2)
+	g.point("game_text", -1152, 0, -100, "targetname", "breaker_credit", "message", "Breaker online. Find all three: north garage, arcade passage bend and west street pole.",
 		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 3,
 		"channel", 2, "spawnflags", 1)
 	g.point("multi_manager", -1152, 0, -90, "targetname", "power_mm", "msg_power", 0, "boom", 0.2, "shake", 0.2, "alarm_snd", 0.6,
-		"server_door", 1.5, "alarm_snd#2", 16)
-	g.point("game_text", -1152, 0, -80, "targetname", "msg_power", "message", "POWER RESTORED!  The JustinCon server room is open.",
+		"server_door", 1.5, "armory_live", 2.5, "alarm_snd#2", 16, "armory_live#2", 2.5+armoryWindow, "breaker_reset", 45)
+	// Only this manager toggles the master, once at each edge of the window.
+	// A blocked door may reverse in GoldSrc; that must never extend the reward.
+	g.point("multisource", -560, -500, -432, "targetname", "armory_live")
+	g.point("game_text", -1152, 0, -80, "targetname", "msg_power", "message", "POWER RESTORED!  The server room armory opens for 20 seconds.",
 		"x", -1, "y", 0.25, "effect", 0, "color", "255 90 200", "color2", "60 230 255", "fadein", 0.05, "fadeout", 0.6, "holdtime", 5,
 		"channel", 1, "spawnflags", 1)
 	// the transformer in the park blows when power comes back
@@ -324,7 +344,7 @@ func (g *gen) restoreThePower() {
 	g.decor = append(g.decor, g.sign(texPowerHint, sdoorX1+12, hallY0+8, hf+20, sdoorX1+100, hallY0+12, hf+108, "n"))
 	g.bent("trigger_multiple", []string{g.box(sdoorX0, hallY0+8, hf, sdoorX1, hallY0+72, hf+72, "AAATRIGGER")}, "target", "door_hint", "wait", 8)
 	g.point("game_text", sdoorX0, hallY0+40, hf+80, "targetname", "door_hint", "message",
-		"SERVER ROOM: no power.  Flip the 3 breakers: north garage (smash the door), bend in the arcade passage, pole at the far west of the street.",
+		"SERVER ROOM: All three breakers power the armory for 20 seconds. North garage, arcade passage bend, far west street pole.",
 		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 5,
 		"channel", 3)
 	g.serverRoom()
@@ -371,14 +391,16 @@ func (g *gen) serverRoom() {
 		S: g.FitBox(texServerdoor, "s", sdoorX0, hallY0, sdoorX1, hallY0+7, hf, -352),
 	}
 	g.bent("func_door", []string{g.box(sdoorX0, hallY0+1, hf, sdoorX1, hallY0+7, -352, texMetal, door)},
-		"targetname", "server_door", "angles", "0 -1 0", "speed", 110, "lip", 8, "wait", -1, "movesnd", 1, "stopsnd", 1)
-	// the way out: a button on the inside wall beside the door, so nobody is stuck in here once it has closed
-	g.bent("func_button", []string{g.box(-490, hallY0-6, -420, -450, hallY0, -380, texMetal,
-		mapkit.Sides{S: g.FitBox(texBreaker, "s", -490, hallY0-6, -450, hallY0, -420, -380)})},
-		"target", "server_door", "wait", 3, "spawnflags", 1, "sounds", 21)
-	g.bent("trigger_multiple", []string{g.box(-520, hallY0-60, -440, -440, hallY0-8, -368, "AAATRIGGER")}, "target", "exit_hint", "wait", 8)
-	g.point("game_text", -480, hallY0-30, -400, "targetname", "exit_hint", "message",
-		"Press the button beside the door to open it from inside.",
+		"targetname", "server_door", "angles", "0 -1 0", "speed", 104, "lip", 8, "wait", armoryWindow, "movesnd", 1, "stopsnd", 1)
+	// The one-way pad always works. It sits inside the room, off the path from
+	// the door to the reward, and cannot operate the door through the thin wall.
+	g.decor = append(g.decor, g.sign(texArmoryExit, -509, hallY0-5, -418, -445, hallY0-2, -402, "s"),
+		g.box(-506, -434, hf, -454, -390, hf+1, texTelepad))
+	g.bent("trigger_teleport", []string{g.box(-502, -430, hf+1, -458, -394, hf+72, "AAATRIGGER")}, "target", "armory_exit")
+	g.point("info_teleport_destination", -560, -264, hf, "targetname", "armory_exit", "angles", "0 90 0")
+	g.bent("trigger_multiple", []string{g.box(-615, -442, hf, -529, -396, hf+72, "AAATRIGGER")}, "target", "exit_hint", "wait", 8)
+	g.point("game_text", -560, -420, -400, "targetname", "exit_hint", "message",
+		"Use the ARMORY panel while power is on. The HALL EXIT pad works at any time.",
 		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 4,
 		"channel", 3)
 	g.decor = append(g.decor, g.sign(texMarquee0, sdoorX0-20, hallY0+8, -344, sdoorX1+20, hallY0+10, -324, "n"))
@@ -391,7 +413,10 @@ func (g *gen) serverRoom() {
 		}
 	}
 	g.bent("func_button", []string{g.box(-580, srvY0, -420, -540, srvY0+6, -380, texMetal,
-		mapkit.Sides{N: g.FitBox(texArmory, "n", -580, srvY0, -540, srvY0+6, -420, -380)})}, "target", "armory", "wait", 3, "spawnflags", 1, "sounds", 9)
+		mapkit.Sides{N: g.FitBox(texArmory, "n", -580, srvY0, -540, srvY0+6, -420, -380)})}, "target", "armory_request", "wait", 3, "spawnflags", 1, "sounds", 9)
+	// game_player_equip does not check a master on Use. The counter does and passes
+	// the player through as activator; a trigger_relay would replace them with itself.
+	g.point("game_counter", -560, -500, -428, "targetname", "armory_request", "master", "armory_live", "target", "armory", "health", 1, "spawnflags", 2)
 	// what everyone spawns with. The game's own default (crowbar and pistol) only applies to maps with no
 	// game_player_equip at all, and the armory's counts, so it is spelled out here.
 	g.point("game_player_equip", -560, -520, -440, "weapon_crowbar", 1, "weapon_9mmhandgun", 1, "ammo_9mmclip", 2)
@@ -488,6 +513,9 @@ func (g *gen) weaponsAndSpawns() {
 	for _, p := range [][2]float64{{-1140, 616}, {-1164, 168}, {1176, 12}} {
 		g.weapon(p[0], p[1], bf+10)
 	}
+	// Round the arcade's west corner or the back of the band room sofa to arm up.
+	g.item(weaponMP5, -1440, 872, 10)
+	g.item(weaponShotgun, 1404, -204, bf+10)
 	// Give each address its usual upstairs weapon regardless of how many pickups the passages contain.
 	for _, loadout := range []struct{ house, weapon, basementAmmo string }{
 		{"N0", weaponTripmine, crossbowAmmo},
@@ -524,12 +552,18 @@ func (g *gen) weaponsAndSpawns() {
 		x, y := layout.L2W(h, 140, 30) // kitchen side (past the dining table), across the room from the house's weapon
 		g.spawn(x, y, 0)
 	}
+	// The two sheltered street starts look toward the arcade window and the blue porch.
+	g.spawnFacing(-1320, 764, 0, 12)
+	g.spawnFacing(180, 812, 0, 0)
+	// Two starts on the LAN approaches have solid walls between them and the open floor.
+	g.spawnFacing(1404, -90, bf, 90)   // band room, looking along the aisle to the stage
+	g.spawnFacing(512, 520, -320, 270) // blue passage, looking toward the balcony
 	for _, s := range []struct {
 		z   float64
 		pts [][2]float64
 	}{
 		{bf, [][2]float64{{-1296, 928}, {-1152, 284}, {-976, 0}, {944, 0}}},
-		{hf, [][2]float64{{-300, -240}, {650, 200}, {-720, -160}, {720, 160}, {-560, 330}, {-650, 300}}},
+		{hf, [][2]float64{{-300, -240}, {-720, -160}, {720, 160}, {-560, 330}}},
 		{0, [][2]float64{{-1700, 60}, {-2400, 60}, {-760, -120}, {600, -300}, {1600, -100}}},
 		{roof, [][2]float64{{-1152, 1150}, {1152, -1150}, {1504, -100}}},
 	} {

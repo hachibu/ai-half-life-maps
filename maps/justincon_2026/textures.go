@@ -592,7 +592,6 @@ func textureList() []mapkit.Texture {
 	add("CARROT", noiseTex(16, 16, 1, 1, 0, col{200, 90, 20}, col{240, 130, 40}))
 	add(texScarf, noiseTex(16, 16, 1, 1, 0, col{150, 20, 30}, col{200, 40, 50}))
 	add(texPlank, tx.Planks(col{95, 70, 45}, col{150, 115, 80}, false, 128, 16))
-	add("STREETSIGN", plate("PRAIRIE LOOP", col{255, 255, 255}, col{30, 110, 60}, 14))
 	add("DEADEND", plate("DEAD END", col{20, 20, 20}, col{240, 200, 40}, 16))
 	// tunnels
 	add(texTunnelwall, tunnelWall)

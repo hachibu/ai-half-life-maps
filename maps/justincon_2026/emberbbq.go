@@ -56,6 +56,7 @@ func (g *gen) emberBBQ() {
 	g.emberCounter()
 	g.emberDining()
 	g.emberLights()
+	g.item("item_healthkit", -1232, 512, 12) // just inside the loop-road door
 }
 
 // emberShell is the walls, floor, roof and the glass.

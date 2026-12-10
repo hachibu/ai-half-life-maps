@@ -20,7 +20,7 @@ multiples of 16.
 ## Rule
 
 - Name the on and off looks `+0NAME..` and `+ANAME..`, same size. A still look is two identical frames.
-- A toggle func_button: spawnflags 1 (don't move) + 32 (toggle). One func_wall can carry a whole set of strips
+- A reusable toggle func_button uses spawnflags 1 (stationary) + 32 (toggle). Omit the wait key: a wait of -1 sets GoldSrc’s stay-pushed flag and prevents the next use from returning the button or firing its targets. Test four successive presses on the same control. One func_wall can carry a whole set of strips
   (all the houses' lights) and switch together from one trigger (the fuse box's `target`).
 - `FitBox` fits a wall face. For a floor or a top face, set the offsets yourself (`WithOU`, `WithOV`: a top
   face's texture runs along x and down -y).

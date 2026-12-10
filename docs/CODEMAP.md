@@ -43,13 +43,18 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 
 | File | What it holds |
 |---|---|
+| `airframe.go` | The transport has a constant cabin section with smaller sections lofted at each end. |
 | `ambientsound.go` | arcadeLoop is 8 s: a low hum of cabinets under random square-wave bleeps (a pentatonic scale), a few coins and soft thumps. |
 | `arcaderoom.go` | houseNamed is the house with that name. |
+| `armory.go` | The server armory supplies each visitor during a single 20-second window. |
 | `assets.go` | stormSky is the night sky's colour in direction d: a low, heavy deck of storm clouds with clear shapes (billows, darker gaps, edges lit from below ... |
 | `bandmodel.go` | Bands of the texture (8 shades each, dark to bright; band 0 is unused: palette index 0 is the model's transparent colour). |
 | `bandroom.go` | Textures. |
 | `bandsound.go` | bandTune is 8 bars at 124 bpm in A minor (Am F C G, two bars each, about 15.5 s a loop): a kick on every beat, a snare on 2 and 4, offbeat hats, a ... |
 | `basementlights.go` | roomLight is one of the room's switchable lights (z is absolute). |
+| `boarding.go` | The path nodes on either side of each pad toggle that station once on arrival and once on departure. |
+| `cabinet_art.go` | Each 128×96 tile contains one machine's original marquee and gameplay art. |
+| `cargoramp.go` | Only the upper part of the original tail sections remains over the opening. |
 | `cars.go` | car is a parked car centred at (x, y), its length along x (alongX) or y. |
 | `comics.go` | The shop's walls (outer faces) and height. |
 | `crossing_snow.go` | crossingRig is Prairie Crossing's original animated flake model. |
@@ -69,17 +74,19 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `plane.go` | The cabin's inside: floor, ceiling and walls; the fuselage runs along x over the park. |
 | `propmodel.go` | Bands of the props' texture (8 shades each, dark to bright; band 0 is unused). |
 | `rewind.go` | rewindTextures registers Rewind Video's textures. |
+| `rinkloop.go` | Signs along the stage teleport, rooftop zip line and return path through the blue house. |
 | `routes.go` | routes are the walks that must stay passable (make test MAP=justincon_2026 walks them). |
 | `snow.go` | Prairie Crossing's animated flakes brighten and dim over a 32-second gust cycle. |
 | `snowmodel.go` | The snowman model's texture is 64 x 16 texels in bands: packed snow (32 shades, dark to bright), then coal, scarf, carrot and stick (8 shades each). |
 | `storetex.go` | shade multiplies a colour (k < 1 darkens). |
+| `streetsigns.go` | streetNames marks the junction of Flint Street and Neiman Road beside Old Ember. |
 | `suburb.go` | Brick textures of the house fronts. |
 | `tacotower.go` | The building's walls (outer faces), the tower and the lane. |
 | `textures.go` | drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across the tile, so it repeats without se... |
 | `tunnel.go` | tunnelArrow is a neon arrow (pointing left when left is set) on a dark panel. |
 | `upstairs.go` | backWindow is the x span of the ground floor's back window: two-story houses move it off the stairs. |
 | `views.go` | views are the preview shots (name, eye, target); make views MAP=justincon_2026 renders them. |
-| `watertower.go` | ringHull is a convex solid: an n-sided ring of radius r0 at z0 and (for r1 > 0) r1 at z1; with r1 = 0 a point at z1. |
+| `watertower.go` | tankRing builds a solid section of the water tower: an n-sided ring of radius r0 at z0 and (for r1 > 0) r1 at z1; with r1 = 0 a point at z1. |
 | `world.go` | cellSig is the stack of solid earth in one grid cell, between the holes that pass through it. |
 | `xlightmodel.go` | Palette indices of the model's texture (the texel at x is palette entry x). |
 
@@ -89,6 +96,7 @@ Package layout is JustinCon's street plan: the playable extent, the houses and g
 
 | File | What it holds |
 |---|---|
+| `flight.go` | FlightNodes and the following dimensions define the shared aircraft path for the server and walkthrough. |
 | `layout.go` | The playable extent (west, east, south and north edges) and the height of the walkable roofs. |
 
 ## maps/justincon_2026/video

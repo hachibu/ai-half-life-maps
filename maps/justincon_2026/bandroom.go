@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"math"
 
 	"halflifemaps/maps/justincon_2026/layout"
@@ -14,8 +13,7 @@ import (
 // A carpeted stage along the west wall under the band's banner holds a drum kit, a wall of synthesisers with a keyboard,
 // a guitar amp and a bass amp, a mic and four blocky band members; the PA stands at the stage front, a sofa faces it, a
 // merch table stands by the door and the far wall is foam-panelled. Use the PLAY button on the PA to start the band's song
-// (an invented synth-pop loop); an amp hums all the time and the stage lights flicker. The switch by the door turns the
-// stage lights off and on. References (look only, nothing copied) are in the PR description.
+// (an invented synth-pop loop). An amp hums under steady stage and house lighting.
 
 const (
 	bandStageX1 = -120.0 // the stage's front edge (house-local)
@@ -191,16 +189,15 @@ func (g *gen) bandRoom() {
 
 	// the PLAY button on the PA, and the song
 	k.s(texBandPlay, -92, -186, z(34), -90, -174, z(42), "e", &g.scratch, texMetal)
-	g.bent("func_button", g.takeScratch(), "target", "band_music", "spawnflags", 1+32, "wait", -1, "sounds", 0)
+	g.bent("func_button", g.takeScratch(), "target", "band_music", "spawnflags", 1+32, "sounds", 0)
 	px, py := layout.L2W(k.h, -150, -10)
 	g.point("ambient_generic", px, py, z(60), "targetname", "band_music", "message", "justincon_2026/bandtune.wav",
 		"health", 8, "spawnflags", 2+16, "pitch", 100, "pitchstart", 100)
 	g.point("ambient_generic", px, py, z(30), "message", "justincon_2026/bandhum.wav",
 		"health", 2, "spawnflags", 2, "pitch", 100, "pitchstart", 100)
 
-	// lights: a coloured stage, flickering, on the switch by the door; a warm fill that stays on
-	k.s(anim(0, texLSwitch), 56, -208, z(50), 62, -206, z(62), "n", &g.scratch, texTrim)
-	g.bent("func_button", g.takeScratch(), "target", "lights_band", "spawnflags", 1+32, "wait", -1, "sounds", 0)
+	// Stage lighting stays steady in both switch positions. The aisle has a separate fill.
+	g.roomSwitch(k, 56)
 	for _, l := range []struct {
 		x, y, f float64
 		rgb     [3]int
@@ -210,13 +207,9 @@ func (g *gen) bandRoom() {
 		{-140, 90, 120, [3]int{255, 170, 60}},
 		{-140, -70, 120, [3]int{140, 90, 255}},
 	} {
-		lx, ly := layout.L2W(k.h, l.x, l.y)
-		g.point("light", mapkit.Round(lx), mapkit.Round(ly), z(l.f), "_light", fmt.Sprintf("%d %d %d 220", l.rgb[0], l.rgb[1], l.rgb[2]),
-			"targetname", "lights_band")
+		g.roomLight(k, l.x, l.y, z(l.f), l.rgb, 220)
 	}
 	k.light(60, -20, z(120), [3]int{255, 225, 190}, 140)
 	k.light(180, 60, z(120), [3]int{255, 120, 90}, 100)
-	// a lamp over the keyboard that flickers (a fixed lightstyle: it ignores the switch)
-	fx, fy := layout.L2W(k.h, -150, 80)
-	g.point("light", mapkit.Round(fx), mapkit.Round(fy), z(100), "_light", "255 170 60 160", "style", 10)
+	k.light(-150, 80, z(100), [3]int{255, 170, 60}, 160)
 }

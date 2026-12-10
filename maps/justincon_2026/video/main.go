@@ -41,8 +41,8 @@ const (
 	tBreaker, tPower   = intro + 5.0, intro + 43.5
 	tDoor0             = tPower + 1.5
 	doorRise           = 104.0
-	doorTime           = 104.0 / 110.0
-	doorWait           = 14.0
+	doorTime           = 1.0 // the server door travels 104 units at 104 units per second
+	doorWait           = 20.0
 	tAlarm0, tAlarm1   = tPower + 0.6, tPower + 16.0
 	chunkFrames        = 220
 )
@@ -82,7 +82,7 @@ var segA = []key{
 	{43.0, mapkit.V3{-450, -150, -400}, mapkit.V3{-560, -384, -410}},
 	{46.5, mapkit.V3{-560, -300, -400}, mapkit.V3{-560, -560, -420}},
 	{48.5, mapkit.V3{-560, -405, -400}, mapkit.V3{-560, -560, -405}},
-	{50.0, mapkit.V3{-590, -440, -400}, mapkit.V3{-690, -500, -420}},
+	{50.0, mapkit.V3{-568, -510, -391}, mapkit.V3{-482, -406, -432}},
 	{51.5, mapkit.V3{-560, -420, -395}, mapkit.V3{-560, -250, -400}},
 	{52.5, mapkit.V3{-560, -320, -395}, mapkit.V3{-200, -200, -400}},
 	{53.6, mapkit.V3{-250, -200, -390}, mapkit.V3{255, -330, -400}},
@@ -144,15 +144,15 @@ var segD = []key{
 	{131.5, mapkit.V3{100, 700, 520}, mapkit.V3{0, 0, 0}},
 }
 
-// segPlane opens the walkthrough: the jump plane's cabin (where the plane starts its loop: the preview renderer
-// doesn't move trains), out of the door, and the slow low-gravity float down over the town towards the long
-// street, where the tour (segA) picks up.
+// segPlane follows the center aisle through the open rear cargo ramp. The plane pulls ahead as the camera
+// floats down toward the west street, where the ground tour picks up.
 var segPlane = []key{
-	{0.0, mapkit.V3{250, -450, 880}, mapkit.V3{-200, -520, 850}},
-	{2.0, mapkit.V3{0, -480, 876}, mapkit.V3{-80, -540, 860}},
-	{3.5, mapkit.V3{-80, -510, 876}, mapkit.V3{-80, -880, 600}},
-	{5.0, mapkit.V3{-80, -620, 840}, mapkit.V3{-250, -980, 300}},
-	{8.0, mapkit.V3{-220, -500, 620}, mapkit.V3{-900, -100, 120}},
+	{0.0, mapkit.V3{125, -467, 878}, mapkit.V3{-350, -480, 847}},
+	{2.0, mapkit.V3{-148, -478, 880}, mapkit.V3{-445, -487, 819}},
+	{3.3, mapkit.V3{-285, -480, 879}, mapkit.V3{-580, -471, 774}},
+	{4.4, mapkit.V3{-326, -480, 846}, mapkit.V3{-715, -430, 592}},
+	{5.5, mapkit.V3{-355, -474, 790}, mapkit.V3{-800, -350, 370}},
+	{8.0, mapkit.V3{-406, -450, 610}, mapkit.V3{-1000, -100, 120}},
 	{11.0, mapkit.V3{-480, -450, 330}, mapkit.V3{-1600, 0, 100}},
 	{13.0, mapkit.V3{-650, -500, 170}, mapkit.V3{-2000, 0, 90}},
 }
@@ -300,17 +300,14 @@ var dur = func() float64 { return segBandRoom[len(segBandRoom)-1].t + intro }()
 
 // The plane flies its loop once you've jumped (as in the game: a func_tracktrain on an oval of 24 path_tracks,
 // plane.go): it waits at the start while the camera's in the cabin, then sets off at its start speed. Its yaw
-// follows the track between its wheels (240 units apart).
-const (
-	trackA, trackB, planeAlt = 800.0, 480.0, 872.0
-	planeSpeed, planeGo      = 140.0, 3.2
-)
+// uses the same forward look-ahead as the moving train.
+const planeGo = 3.2
 
 var track = func() []mapkit.V3 {
 	var p []mapkit.V3
-	for k := range 25 {
-		a := -math.Pi/2 + 2*math.Pi*float64(k%24)/24
-		p = append(p, mapkit.V3{trackA * math.Cos(a), trackB * math.Sin(a), planeAlt})
+	for k := range layout.FlightNodes + 1 {
+		x, y := layout.FlightTrackPoint(k % layout.FlightNodes)
+		p = append(p, mapkit.V3{x, y, layout.FlightAltitude})
 	}
 	return p
 }()
@@ -318,11 +315,11 @@ var track = func() []mapkit.V3 {
 // along is the point s units along the loop.
 func along(s float64) mapkit.V3 {
 	per := 0.0
-	for i := range 24 {
+	for i := range layout.FlightNodes {
 		per += track[i+1].Sub(track[i]).Norm()
 	}
 	s = math.Mod(math.Mod(s, per)+per, per)
-	for i := range 24 {
+	for i := range layout.FlightNodes {
 		l := track[i+1].Sub(track[i]).Norm()
 		if s <= l {
 			return track[i].Add(track[i+1].Sub(track[i]).Mul(s / l))
@@ -334,8 +331,8 @@ func along(s float64) mapkit.V3 {
 
 // planeAt is the plane's origin and yaw at time t.
 func planeAt(t float64) (mapkit.V3, float64) {
-	s := planeSpeed * max(0, t-planeGo)
-	d := along(s + 120).Sub(along(s - 120))           // between the wheels (along wraps round the loop)
+	s := layout.FlightSpeed * max(0, t-planeGo)
+	d := along(s + layout.FlightLookahead).Sub(along(s))
 	return along(s), math.Atan2(d[1], d[0]) + math.Pi // the engine turns a tracktrain's model half a turn (plane.go: turnBrush)
 }
 
@@ -492,8 +489,8 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 	if door < 0 {
 		return errNoDoor
 	}
-	breaker := newMessage("A breaker was switched on.  (Flip all 3 to restore power)", 0.7, paint.Col{255, 220, 90})
-	power := newMessage("POWER RESTORED!  The JustinCon server room is open.", 0.25, paint.Col{255, 90, 200})
+	breaker := newMessage("Breaker online. Find all three to restore power.", 0.7, paint.Col{255, 220, 90})
+	power := newMessage("POWER RESTORED!  The server room armory opens for 20 seconds.", 0.25, paint.Col{255, 90, 200})
 	tmp := out[:len(out)-4] + ".part.mp4"
 	args := []string{
 		"-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -711,9 +708,9 @@ func audio(p paths) error {
 // restore, the server room, Old Ember Bar-B-Q, Rewind Video and Taco Tower, the secret arcade level, and the way into
 // the LAN hall (west landing to the north-west arcade, then cabinets and pinball). Times are the film's.
 var reel = []video.Clip{
-	{From: 0, To: 9, Speed: 1.5},          // out of the nose-first plane and the float down
+	{From: 0, To: 9, Speed: 1.5},          // walk out of the rear cargo ramp and float down
 	{From: 55, To: 59, Speed: 1},          // POWER RESTORED
-	{From: 59.5, To: 63.5, Speed: 1},      // the server room and its exit button
+	{From: 59.5, To: 63.5, Speed: 1},      // the server room and its HALL EXIT pad
 	{From: 181.3, To: 188, Speed: 1.25},   // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
 	{From: 103.5, To: 107.4, Speed: 1.25}, // Rewind Video: the aisles and the new releases
 	{From: 124.5, To: 128.8, Speed: 1.25}, // inside Taco Tower: the menu board and the counter

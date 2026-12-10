@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 
 	"halflifemaps/tools/mapkit"
+	tx "halflifemaps/tools/mapkit/textures"
 )
 
 // The pines on the distant hills are studio models, not brushes: forty three-tier brush pines in open ground cost
@@ -15,12 +16,11 @@ import (
 // hillPineScales are the sizes the models come in; a pine takes the nearest.
 var hillPineScales = []float64{1, 1.3, 1.6}
 
-// The pine texture is 64 x 16 texels in bands: needles (32 shades, dark to bright) and bark (8 shades). Shading is
-// baked in per vertex like the snowmen's (smMesh.tri).
+// Bark uses the first texture strip. The three evergreen panels carry directional shade and snow on the needles.
 const hpNeedles, hpBark = 0, 32
 
 func hillPineTexture() mapkit.MDLTexture {
-	t := mapkit.MDLTexture{Name: "hillpine.bmp", W: 64, H: 16, Pix: make([]byte, 64*16)}
+	t := mapkit.MDLTexture{Name: "hillpine.bmp", W: 256, H: 64, Pix: make([]byte, 256*64), Flags: mapkit.MDLFullbright}
 	band := func(base, n int, dark, bright [3]float64) {
 		for i := range n {
 			k := float64(i) / float64(n-1)
@@ -29,11 +29,23 @@ func hillPineTexture() mapkit.MDLTexture {
 			}
 		}
 	}
-	band(hpNeedles, 32, [3]float64{14, 36, 30}, [3]float64{90, 126, 112}) // snow-dusted, storm-grey green
+	band(hpNeedles, 32, [3]float64{14, 38, 24}, [3]float64{40, 80, 50}) // same needles as the in-town PINE texture
 	band(hpBark, 8, [3]float64{40, 28, 20}, [3]float64{100, 76, 54})
-	for y := range 16 {
+	r := tx.Seeded("snow on hill pine needles")
+	for i, color := range [][3]uint8{{114, 129, 140}, {162, 173, 186}, {210, 217, 232}} {
+		t.Pal[40+i] = color
+	}
+	for y := range t.H {
 		for x := range 64 {
-			t.Pix[y*64+x] = byte(x)
+			t.Pix[y*t.W+x] = byte(x)
+			shade, snow := r.IntN(12), r.Float64() < 0.14
+			for face := range 3 {
+				color := hpNeedles + 4 + face*8 + shade
+				if snow && x > 1 && x < 62 && y > 1 && y < 62 {
+					color = 40 + face
+				}
+				t.Pix[y*t.W+(face+1)*64+x] = byte(color)
+			}
 		}
 	}
 	return t
@@ -68,7 +80,12 @@ func hillPineModel(s float64) *mapkit.StudioModel {
 			b := mapkit.V3{r * math.Cos(a1), r * math.Sin(a1), z0}
 			mid := (a0 + a1) / 2
 			n := mapkit.V3{math.Cos(mid) * (apex - z0), math.Sin(mid) * (apex - z0), r}.Unit()
-			m.tri(a, b, top, n, hpNeedles)
+			sector := 1 + int(math.Round(2*max(0, n.Dot(smLight))))
+			u := sector * 64
+			va := mapkit.MDLVert{Pos: a, S: u, T: 63}
+			vb := mapkit.MDLVert{Pos: b, S: u + 63, T: 63}
+			vt := mapkit.MDLVert{Pos: top, S: u + 32, T: 0}
+			m.cur = append(m.cur, mapkit.MDLStrip{va, vb, vt}, mapkit.MDLStrip{va, vt, vb})
 		}
 		m.piece()
 	}
