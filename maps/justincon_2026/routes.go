@@ -117,5 +117,7 @@ func routes() []mapkit.Route {
 				housePath(h.Name, 0, 95, 0, 168, 176, 168, 176, 95)))
 		}
 	}
+	rs = append(rs, rooftopLandingRoutes()...)
+	rs = append(rs, rinkBenchRoutes()...)
 	return rs
 }

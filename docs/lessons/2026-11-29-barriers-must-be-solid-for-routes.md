@@ -21,3 +21,7 @@ can't know that a non-solid brush was meant to be a wall.
 - Railings, counters, fridges, dividers: solid (the world or `func_detail`), never decoration, so routes see them.
 - Keep at least 48 units clear on the way to stairs and doors, not just the 32-unit player width.
 - When a route turns a corner near furniture, give it a waypoint at the corner so it doesn't cut through.
+
+For low cover beside a fixed teleport destination, check sightlines as well as movement. On JustinCon’s blue roof,
+the vent should stop the line from the bridge crossbow to a crouching player at the landing. Trace the same line
+at standing height, then walk both exits with a player hull.

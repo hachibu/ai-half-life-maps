@@ -28,6 +28,7 @@ import (
 	"sync"
 
 	"halflifemaps/maps/justincon_2026/layout"
+	"halflifemaps/tools/bspfile"
 	"halflifemaps/tools/mapkit"
 	"halflifemaps/tools/mapkit/paint"
 	tx "halflifemaps/tools/mapkit/textures"
@@ -36,15 +37,18 @@ import (
 )
 
 const (
-	fps, width, height = 30, 854, 480
-	intro              = 13.0 // the opening drop from the jump plane; the tour after it starts here
-	tBreaker, tPower   = intro + 5.0, intro + 43.5
-	tDoor0             = tPower + 1.5
-	doorRise           = 104.0
-	doorTime           = 1.0 // the server door travels 104 units at 104 units per second
-	doorWait           = 20.0
-	tAlarm0, tAlarm1   = tPower + 0.6, tPower + 16.0
-	chunkFrames        = 220
+	fps, width, height   = 30, 854, 480
+	intro                = 13.0 // the opening drop from the jump plane; the tour after it starts here
+	tBreaker, tPower     = intro + 5.0, intro + 43.5
+	tDoor0               = tPower + 1.5
+	doorRise             = 104.0
+	doorTime             = 1.0 // the server door travels 104 units at 104 units per second
+	doorWait             = 20.0
+	tArmoryOpen          = tDoor0 + doorTime
+	tGarage              = tPower - 1
+	tBoardFrom, tBoardTo = tPower - 2, tArmoryOpen + 1
+	tAlarm0, tAlarm1     = tPower + 0.6, tPower + 16.0
+	chunkFrames          = 220
 )
 
 type key struct {
@@ -346,6 +350,10 @@ func catmull(p0, p1, p2, p3 mapkit.V3, u float64) mapkit.V3 {
 
 // cam is the camera's eye and target at time t: a Catmull-Rom path through the keys, eased a little.
 func cam(t float64) (eye, target mapkit.V3) {
+	// Cut to the stage as teammates bring the last two breakers online.
+	if t >= tBoardFrom && t < tBoardTo {
+		return mapkit.V3{12, -110, -335}, mapkit.V3{0, -378, -339}
+	}
 	k := segs[0]
 	for _, sg := range segs[1:] {
 		if t >= sg[0].t {
@@ -399,22 +407,40 @@ func rz(a float64) [3][3]float64 {
 
 // message is an on-screen game_text: its text layer and glow, drawn once and blended in while it shows.
 type message struct {
-	lay, glow *paint.Arr
+	lay, glow      *paint.Arr
+	x0, x1, y0, y1 int // dark caption backing keeps letters legible over the neon
 }
 
-func newMessage(msg string, y float64, c paint.Col) message {
+func mapMessage(m *bspfile.BSP, name string, y float64, c paint.Col) (message, error) {
+	var msg string
+	for _, ent := range m.Entities {
+		if ent.Get("classname") == "game_text" && ent.Get("targetname") == name {
+			msg = ent.Get("message")
+			break
+		}
+	}
+	if msg == "" {
+		return message{}, fmt.Errorf("%w: %s", errMissingText, name)
+	}
 	lay := paint.NewCanvas(width, height, paint.Col{})
-	lay.Text(width/2, float64(int(height*y)), msg, c, tx.Bold(22), "mm")
-	return message{lay.Arr(), lay.Blur(3).Arr()}
+	size := 22.0
+	size *= min(1, (width-40)/tx.Bold(size).Length(msg))
+	face := tx.Bold(size)
+	cy := int(height * y)
+	lay.Text(width/2, float64(cy), msg, c, face, "mm")
+	padX, padY := int(face.Length(msg)/2)+8, int(size/2)+6
+	return message{lay.Arr(), lay.Blur(3).Arr(), width/2 - padX, width/2 + padX, cy - padY, cy + padY}, nil
 }
 
 func (m message) draw(img []byte, alpha float64) {
 	if alpha <= 0 {
 		return
 	}
-	for i := range img {
-		v := float64(img[i]) + (m.glow.P[i]*0.8+m.lay.P[i])*alpha
-		img[i] = uint8(min(max(v, 0), 255))
+	for y := m.y0; y < m.y1; y++ {
+		for i := (width*y + m.x0) * 3; i < (width*y+m.x1)*3; i++ {
+			v := float64(img[i])*(1-0.65*alpha) + (m.glow.P[i]*0.8+m.lay.P[i])*alpha
+			img[i] = uint8(min(max(v, 0), 255))
+		}
 	}
 }
 
@@ -490,8 +516,18 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 	if door < 0 {
 		return errNoDoor
 	}
-	breaker := newMessage("Breaker online. Find all three to restore power.", 0.7, paint.Col{255, 220, 90})
-	power := newMessage("POWER RESTORED!  The server room armory opens for 20 seconds.", 0.25, paint.Col{255, 90, 200})
+	panels, err := matchBoard(r)
+	if err != nil {
+		return err
+	}
+	breaker, err := mapMessage(r.M, "breaker_credit", 0.91, paint.Col{255, 220, 90})
+	if err != nil {
+		return err
+	}
+	power, err := mapMessage(r.M, "msg_power", 0.09, paint.Col{255, 90, 200})
+	if err != nil {
+		return err
+	}
 	tmp := out[:len(out)-4] + ".part.mp4"
 	args := []string{
 		"-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -525,10 +561,13 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 		for _, f := range fans {
 			dyn[f.mi] = renderer.Transform{R: rz(f.speed * t * math.Pi / 180), T: r.MOrigin[f.mi]}
 		}
+		for _, p := range panels {
+			r.M.TexInfo[p.ti].Miptex = p.frame(t)
+		}
 		img := r.Frame(eye, tgt, t, width, height, 80, dyn)
 		video.AutoExpose(img) // the blackout and the night shots are lifted to a readable level
-		breaker.draw(img, fade(t, tBreaker, 2.6))
-		power.draw(img, fade(t, tPower, 4.5))
+		breaker.draw(img, max(fade(t, tBreaker, 3), fade(t, tGarage, 3), fade(t, tPower, 3)))
+		power.draw(img, fade(t, tArmoryOpen, 5))
 		fl := 0.0
 		for _, sg := range segs[1:] { // the teleport flash, and one at each later cut
 			fl = max(fl, 1-math.Abs(t-sg[0].t)/0.35)
@@ -554,7 +593,10 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 	return os.Rename(tmp, out)
 }
 
-var errNoDoor = errors.New("no server_door in the map")
+var (
+	errNoDoor      = errors.New("no server_door in the map")
+	errMissingText = errors.New("missing walkthrough game_text")
+)
 
 func render(p paths) error {
 	nfr := int(dur * fps)
@@ -709,14 +751,14 @@ func audio(p paths) error {
 // restore, the server room, Old Ember Bar-B-Q, Rewind Video and Taco Tower, the secret arcade level, and the way into
 // the LAN hall (west landing to the north-west arcade, then cabinets and pinball). Times are the film's.
 var reel = []video.Clip{
-	{From: 0, To: 9, Speed: 1.5},          // walk out of the rear cargo ramp and float down
-	{From: 55, To: 59, Speed: 1},          // POWER RESTORED
-	{From: 59.5, To: 63.5, Speed: 1},      // the server room and its HALL EXIT pad
-	{From: 181.3, To: 188, Speed: 1.25},   // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
-	{From: 103.5, To: 107.4, Speed: 1.25}, // Rewind Video: the aisles and the new releases
-	{From: 124.5, To: 128.8, Speed: 1.25}, // inside Taco Tower: the menu board and the counter
-	{From: 162.2, To: 167.3, Speed: 1.25}, // the arcade cabinet and the secret level
-	{From: 192, To: 204.5, Speed: 1.25},   // west landing to the north-west arcade, cabinets, pinball and neon carpet
+	{From: 0, To: 9, Speed: 1.5},               // walk out of the rear cargo ramp and float down
+	{From: tBoardFrom, To: tBoardTo, Speed: 1}, // the final breaker and server-armory status on the stage board
+	{From: 61, To: 63.5, Speed: 1},             // the server room and its HALL EXIT pad
+	{From: 181.3, To: 188, Speed: 1.25},        // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
+	{From: 103.5, To: 107.4, Speed: 1.25},      // Rewind Video: the aisles and the new releases
+	{From: 124.5, To: 128.8, Speed: 1.25},      // inside Taco Tower: the menu board and the counter
+	{From: 162.2, To: 167.3, Speed: 1.25},      // the arcade cabinet and the secret level
+	{From: 192, To: 204.5, Speed: 1.25},        // west landing to the north-west arcade, cabinets, pinball and neon carpet
 }
 
 // jukeGain is the jukebox music's level: up while the camera's at Taco Tower's jukebox (segJuke).
