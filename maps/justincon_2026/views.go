@@ -15,13 +15,14 @@ func views() []mapkit.View {
 		v("tacoInside", -2290, -425, 72, -2460, -570, 60),
 		v("jumpPlane", 700, -1380, 700, 0, -480, 870), v("planeCabin", 280, -450, 880, -200, -520, 850),
 		v("planeDoor", 80, -450, 875, 80, -880, 500), v("jumpSign", 16, -460, 898, 16, -536, 898),
+		v("cargoRamp", 560, -620, 851, 267, -480, 856),
 		v("propeller", -330, -160, 935, -163, -250, 905), v("boardingPad", 0, 140, 70, 0, 370, 60),
 		v("flakGun", -690, 90, 95, -800, 0, 55), v("sledHill", -2440, 70, 130, -2900, -70, 140),
 		v("zipLine", 150, 200, 110, 384, 846, 200),
 		v("tvRoom", -1302, 946, 60, -1117, 946, 56),
 		v("jukebox", -2420, -440, 70, -2533, -476, 40), v("backRoom", -2090, 580, 70, -1890, 650, 50),
 		v("arcade", 664, 240, -404, 814, 241, -404), v("secretLevel", 1380, 1080, -1240, 1650, 1260, -1266),
-		v("icyCorner", 770, 390, 90, 1024, 576, 0), v("lanNames", -590, 10, -404, -490, -100, -432),
+		v("dryRoadCorner", 770, 390, 90, 1024, 576, 0), v("lanNames", -590, 10, -404, -490, -100, -432),
 		v("livingRoom", 1152, 920, 66, 922, 966, 24), v("kitchen", 1222, 880, 76, 1350, 990, 22),
 		v("rewindVideo", -1790, 70, 100, -2000, 270, 110), v("rewindInside", -1960, 230, 76, -2080, 370, 50),
 		v("rewindCounter", -1936, 345, 72, -1912, 240, 38), v("comicsCounter", -2330, 330, 70, -2160, 290, 50),
@@ -32,12 +33,12 @@ func views() []mapkit.View {
 		v("serverroom", -560, -250, -400, -560, -560, -420), v("farend", -1400, 0, 80, -3000, 0, 120),
 		// 8-unit stairs
 		v("basementStairs", 234, 1224, -120, 584, 1224, -30), v("hallStairs", -690, 360, -390, -792, 40, -190),
-		v("kitchenStairs", 484, 996, 60, 606, 1184, 0), v("serverDoor", -510, -130, -400, -510, -384, -415), v("serverExitButton", -560, -500, -405, -470, -388, -400),
+		v("kitchenStairs", 484, 996, 60, 606, 1184, 0), v("serverDoor", -510, -130, -400, -510, -384, -415), v("serverExitPad", -568, -516, -391, -482, -406, -430),
 		v("stageSteps", 0, -60, -415, 0, -280, -455), v("roofStairs", -1620, 820, 100, -1440, 1110, 50),
 		// snowfall against the sky and the north row, from the park
 		v("snowfall", -300, 250, 40, 300, 900, 260),
 		// eye height: the loop road up to the north-west corner, and a LAN desk from its chair
-		v("streetCorner", -1100, -150, 64, -960, 700, 0), v("lanDesk", -480, 236, -400, -480, 186, -432),
+		v("fuseReset", 125, 683, 63, 12, 720, 62), v("streetCorner", -1100, -150, 64, -960, 700, 0), v("lanDesk", -480, 236, -400, -480, 186, -432),
 		// house and car exteriors up close: a parked car, and a house corner's eaves, trim and windows
 		v("parkedCar", -330, 560, 64, -480, 650, 40), v("houseCorner", -720, 690, 64, -600, 860, 120),
 		// the whole street from the east end: about 4900 units, past the game's default 4096 draw distance
@@ -48,5 +49,14 @@ func views() []mapkit.View {
 		v("tacoDining", -2400, -410, 80, -2400, -690, 60), v("tacoSideDoor", -2380, -568, 70, -2570, -568, 60),
 		v("lanRearPickups", -650, -285, -378, -80, -232, -450), v("rinkEgon", -40, -96, 52, -192, -144, 12),
 		v("arcadeSpawn", -1296, 928, bf+64, -1152, 833, bf+48),
+		v("arcadeStreetSpawn", -1320, 764, 65, -1000, 834, 81),
+		v("bluePorchSpawn", 180, 812, 65, 384, 831, 76),
+		v("bandRoomSpawn", 1404, -90, bf+65, 1404, 100, bf+55),
+		v("bluePassageSpawn", 512, 520, -255, 512, 320, -266),
+		v("southwestSkyDrop", -550, -300, 748, 0, 0, 10),
+		v("northeastSkyDrop", 550, 300, 748, 0, 0, 10),
+		v("arcadeSideMP5", -1516, 814, 66, -1440, 872, 10),
+		v("bandSofaShotgun", 1504, -190, -116, 1404, -204, -166),
+		v("emberSideHealth", -1312, 504, 68, -1232, 512, 12),
 	}, featureViews()...)
 }

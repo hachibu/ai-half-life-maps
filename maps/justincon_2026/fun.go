@@ -12,7 +12,7 @@ import (
 
 // The fun pack: things to play with all over town. A flak gun in the park to shoot at the plane (a mounted gun
 // can't ride the plane: GoldSrc can't attach one entity to another), a sled hill at the west end of the street,
-// a zip line from the blue house's roof into the park, icy corners on the loop road, Christmas lights on every
+// a zip line from the blue house's roof into the park, Christmas lights on every
 // house (shoot the fuse box to kill them), TVs and light switches in every house, shop windows that set off an
 // alarm when broken, a jukebox in Taco Tower, a back room behind Rewind Video, a secret arcade cabinet in the
 // hall (use it three times) that sends you to a secret level, and ambient sounds round the town.
@@ -45,7 +45,6 @@ func (g *gen) fun() {
 	g.flakGun()
 	g.sledHill()
 	g.zipLine()
-	g.icyCorners()
 	g.fuseBox()
 	g.jukebox()
 	g.backRoom()
@@ -75,23 +74,19 @@ func (g *gen) flakGun() {
 
 // ---------------------------------------------------------------- west street: the sled hill
 
-// sledHill is at the far west end of the street: a ladder up a snow tower, a steep icy face (too steep to stand
-// on, so you slide), a slick run-out and a kicker that throws you down the street.
+// At the west end, gravity carries riders down a steep bank of packed snow directly onto the kicker.
 func (g *gen) sledHill() {
 	const y0, y1 = -114.0, -26.0 // the south half of the street: the north half stays a walkway
 	const tx0, tx1, top = -2980.0, -2930.0, 256.0
-	const foot, kick0, kick1, kickH = -2750.0, -2560.0, -2500.0, 36.0
+	const foot, kick1, kickH = -2750.0, -2690.0, 36.0
 	sign := func(face string) mapkit.Tex { return g.FitBox(texSledTop, face, tx0, y0, tx1, y1, top-90, top-10) }
 	g.w = append(g.w,
 		g.box(tx0, y0, 0, tx1, y1, top, texRoofsnow, mapkit.Sides{
 			W: g.FitBox(texRungs, "w", tx0, (y0+y1)/2-24, tx1, (y0+y1)/2+24, 0, top), N: sign("n"), S: sign("s"),
 		}),
-		g.Hull([]mapkit.V3{{tx1, y0, top}, {tx1, y1, top}, {tx1, y0, 0}, {tx1, y1, 0}, {foot, y0, 0}, {foot, y1, 0}}, texIce, ""),
-		g.Hull([]mapkit.V3{{kick0, y0, 0}, {kick0, y1, 0}, {kick1, y0, 0}, {kick1, y1, 0}, {kick1, y0, kickH}, {kick1, y1, kickH}}, texIce, ""),
+		g.Hull([]mapkit.V3{{tx1, y0, top}, {tx1, y1, top}, {tx1, y0, 0}, {tx1, y1, 0}, {foot, y0, 0}, {foot, y1, 0}}, texRoofsnow, ""),
+		g.Hull([]mapkit.V3{{foot, y0, 0}, {foot, y1, 0}, {kick1, y0, 0}, {kick1, y1, 0}, {kick1, y0, kickH}, {kick1, y1, kickH}}, texRoofsnow, ""),
 	)
-	g.decor = append(g.decor, g.box(foot, y0, 1, kick0, y1, 2, texIce)) // the icy run-out
-	g.bent("func_friction", []string{g.box(foot, y0, 0, kick1, y1, 40, "AAATRIGGER")}, "modifier", 5)
-	g.bent("func_friction", []string{g.box(kick1, y0-64, 0, kick1+500, y1+64, 40, "AAATRIGGER")}, "modifier", 100) // where the kicker lands you
 	g.bent("func_ladder", []string{g.box(tx0-10, (y0+y1)/2-20, 0, tx0, (y0+y1)/2+20, top+8, "AAATRIGGER")})
 }
 
@@ -103,7 +98,11 @@ func (g *gen) sledHill() {
 func (g *gen) zipLine() {
 	a, b := mapkit.V3{384, 846, 222}, mapkit.V3{220, 300, 182}
 	g.decor = append(g.decor, g.box(380, 846, roof, 388, 854, a[2]+8, texMetal),
-		g.sign(texZipSign, 372, 844, roof+50, 396, 846, roof+70, "s"),
+		// At the top of the post, the north face greets players arriving from the stage.
+		g.box(332, 846, a[2]+8, 436, 854, a[2]+34, texMetal, mapkit.Sides{
+			N: g.FitBox(texRinkZip, "n", 332, 846, 436, 854, a[2]+8, a[2]+34),
+			S: g.FitBox(texZipSign, "s", 332, 846, 436, 854, a[2]+8, a[2]+34),
+		}),
 		g.Beam(a, b, 1.5, texTire))
 	g.w = append(g.w, g.box(b[0]-4, b[1]-4, 0, b[0]+4, b[1]+4, b[2]+8, texMetal))
 	d := b.Sub(a)
@@ -121,27 +120,6 @@ func (g *gen) zipLine() {
 	pitch := math.Atan2(-d[2], math.Hypot(d[0], d[1])) * 180 / math.Pi // positive pitch points down
 	g.bent("trigger_push", []string{g.Hull(pts, "AAATRIGGER", "")}, "speed", 440, "angles", fmt.Sprintf("%.1f %.1f 0", pitch, yaw))
 	g.bent("trigger_gravity", []string{g.Hull(pts, "AAATRIGGER", "")}, "gravity", 0.05)
-}
-
-// ---------------------------------------------------------------- the loop road: icy corners
-
-// icyCorners: black ice on the loop road's four corners (a slick sheen, 15% friction).
-func (g *gen) icyCorners() {
-	var exits []string // normal-friction strips, one entity for all corners
-	for _, sx := range []float64{-1, 1} {
-		for _, sy := range []float64{-1, 1} {
-			x0, x1 := min(sx*park[2], sx*road[2]), max(sx*park[2], sx*road[2])
-			y0, y1 := min(sy*park[3], sy*road[3]), max(sy*park[3], sy*road[3])
-			g.decor = append(g.decor, g.box(x0, y0, 1, x1, y1, 1.5, texIce))
-			g.bent("func_friction", []string{g.box(x0, y0, 0, x1, y1, 40, "AAATRIGGER")}, "modifier", 15)
-			// players leave a corner along the road, over its two edges that face the park: put normal friction there
-			ix, iy := sx*park[2], sy*park[3]
-			exits = append(exits,
-				g.box(min(ix, ix-sx*64), y0, max(ix, ix-sx*64), y1, 0, 40, "AAATRIGGER"),
-				g.box(x0, min(iy, iy-sy*64), x1, max(iy, iy-sy*64), 0, 40, "AAATRIGGER"))
-		}
-	}
-	g.bent("func_friction", exits, "modifier", 100)
 }
 
 // ---------------------------------------------------------------- houses: lights, switches, TVs
@@ -166,15 +144,19 @@ func (g *gen) xmasLights(k houseKit) {
 func (g *gen) fuseBox() {
 	g.bent("func_breakable", []string{g.Sign(texFuse, 4, 712, 60, 16, 728, 86, "e", texMetal)},
 		"material", 2, "health", 15, "target", "xlights")
+	// This service switch survives a broken fuse. USE_ON always restores the outdoor circuit.
+	g.bent("func_button", []string{g.Sign("XRESET", 4, 704, 43, 16, 736, 55, "e", texMetal)},
+		"target", "restore_xlights", "spawnflags", 1, "wait", 1, "sounds", 0)
+	g.point("trigger_relay", 0, 720, 48, "targetname", "restore_xlights", "target", "xlights", "triggerstate", 1)
 }
 
 // houseFun adds house h's light switch (by the front door: it toggles the house's lights, named lights_<house>)
 // and makes its TV a button that switches it off and on (each house shows one of the channels).
 func (g *gen) houseFun(k houseKit, tvChannel int) {
 	k.s(anim(0, texLSwitch), 56, -208, 50, 62, -206, 62, "n", &g.scratch, texTrim)
-	g.bent("func_button", g.takeScratch(), "target", "lights_"+k.h.Name, "spawnflags", 1+32, "wait", -1, "sounds", 0)
+	g.bent("func_button", g.takeScratch(), "target", "lights_"+k.h.Name, "spawnflags", 1+32, "sounds", 0)
 	k.s(anim(0, "TV_"+tvChannels[tvChannel%len(tvChannels)]), 30, -140, 36, 40, -80, 76, "w", &g.scratch, "TVBLACK")
-	g.bent("func_button", g.takeScratch(), "spawnflags", 1+32, "wait", -1, "sounds", 0)
+	g.bent("func_button", g.takeScratch(), "spawnflags", 1+32, "sounds", 0)
 }
 
 // takeScratch returns the brushes collected in g.scratch and empties it.
@@ -216,7 +198,7 @@ func (g *gen) shopAlarms() {
 func (g *gen) jukebox() {
 	const x0, x1, y0, y1 = -2544.0, -2522.0, -492.0, -460.0
 	g.bent("func_button", []string{g.Sign(anim(0, texJuke), x0, y0, 0, x1, y1, 64, "e", texPurple)},
-		"target", "juke_music", "spawnflags", 1+32, "wait", -1, "sounds", 0)
+		"target", "juke_music", "spawnflags", 1+32, "sounds", 0)
 	g.point("ambient_generic", x1, (y0+y1)/2, 40, "targetname", "juke_music", "message", "justincon_2026/jukebox.wav",
 		"health", 7, "spawnflags", 4+16, "pitch", 100, "pitchstart", 100)
 }
@@ -346,6 +328,7 @@ func funTextures(add func(string, tx.Draw)) {
 		add("+ATV_"+ch, tx.Solid(64, 48, col{8, 8, 10}))
 	}
 	add(texFuse, fuseBoxTex)
+	add("XRESET", plate("RESET", col{240, 255, 235}, col{26, 82, 44}, 24))
 	add(texSledTop, sledSign)
 	add(texRungs, rungs)
 	add(texCurtain, curtain)

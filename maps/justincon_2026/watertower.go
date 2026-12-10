@@ -10,9 +10,9 @@ import (
 
 // The water tower stands in the north-east corner, outside the road loop, modelled on a real multi-column elevated
 // tank: a double-ellipsoidal bowl on a riser pipe and four braced legs, a balcony with a handrail round the bowl's
-// foot, an overflow pipe down one side, a caged ladder, a roof vent and hatch. It sits 480 units up, so from the
+// foot, an overflow pipe down one side, a caged lower ladder, a second climb to the roof, a vent and a hatch. It sits 480 units up, so from the
 // balcony the whole loop, the park and the house roofs are in view: the map's sniper's perch, with a crossbow and
-// its bolts waiting there.
+// one bolt pack on the balcony and two reserve packs under the tower.
 //
 // What you see is one studio model (no leafs; the map is nearly out of them) and what you touch is a set of
 // invisible func_wall boxes, plus the ladder's climbing volume.
@@ -24,12 +24,18 @@ const (
 	wtLeg     = 150.0          // the legs stand at +-wtLeg from the centre
 	wtDeck    = 168.0          // the balcony reaches +-wtDeck
 	wtDeckTop = 480.0
-	wtBowl    = 560.0 // the bowl's lowest point (the riser enters it here)
-	wtLadderY = -wtDeck - 3
+	wtBowl    = 560.0  // the bowl's lowest point (the riser enters it here)
+	wtGap     = 42.0   // a clear 84-unit opening between the two south handrails
+	wtLowerY  = -146.0 // inner edge of the notch at the balcony entrance
+	wtUpperX  = 100.0
+	wtUpperY  = -100.0
+	wtRoofTop = wtBowl + 202
+	wtGrab    = 42.0 // handrails extend above the walk-off level
 )
 
-// ringHull is a convex solid: an n-sided ring of radius r0 at z0 and (for r1 > 0) r1 at z1; with r1 = 0 a point at z1.
-func (g *gen) ringHull(cx, cy, r0, r1, z0, z1 float64, n int, tex string) string {
+// tankRing builds a solid section of the water tower: an n-sided ring of radius r0 at z0 and (for r1 > 0) r1 at z1; with r1 = 0 a point at z1.
+func (g *gen) tankRing(r0, r1, z0, z1 float64, n int) string {
+	const cx, cy = wtX, wtY
 	var pts []mapkit.V3
 	for k := range n {
 		a := 2 * math.Pi * float64(k) / float64(n)
@@ -41,7 +47,7 @@ func (g *gen) ringHull(cx, cy, r0, r1, z0, z1 float64, n int, tex string) string
 	if r1 <= 0 {
 		pts = append(pts, mapkit.V3{cx, cy, z1})
 	}
-	return g.Hull(pts, tex, "")
+	return g.Hull(pts, texMetal, "")
 }
 
 // revolve turns a profile of (radius, z) points about the z axis in n steps.
@@ -78,6 +84,18 @@ func (m *smMesh) railRun(x0, y0, x1, y1 float64) {
 	}
 }
 
+// towerLadder draws the rails in front of the backing, with grab extensions on both sides of the walk-off.
+func (m *smMesh) towerLadder(x, edge, bottom, top float64) {
+	y := edge - 12
+	for _, dx := range []float64{-16, 16} {
+		m.rod(mapkit.V3{x + dx, y, bottom + 3}, mapkit.V3{x + dx, y, top + wtGrab}, 3, sbGrey)
+	}
+	for z := bottom + 12; z <= top; z += 12 {
+		m.rod(mapkit.V3{x - 16, y, z}, mapkit.V3{x + 16, y, z}, 2.4, sbGrey)
+	}
+	m.piece()
+}
+
 // buildWaterTower is the tower, centred on the origin, its feet at z = 0.
 func buildWaterTower(m *smMesh) {
 	v := func(x, y, z float64) mapkit.V3 { return mapkit.V3{x, y, z} }
@@ -103,11 +121,13 @@ func buildWaterTower(m *smMesh) {
 	}
 	m.piece()
 	// the balcony: grating deck, rails (open above the ladder) and the four struts up to the bowl
-	m.sbox(-wtDeck, wtDeck, -wtDeck, wtDeck, wtDeckTop-8, wtDeckTop, sbGrey)
+	m.sbox(-wtDeck, wtDeck, wtLowerY, wtDeck, wtDeckTop-8, wtDeckTop, sbGrey)
+	m.sbox(-wtDeck, -wtGap, -wtDeck, wtLowerY, wtDeckTop-8, wtDeckTop, sbGrey)
+	m.sbox(wtGap, wtDeck, -wtDeck, wtLowerY, wtDeckTop-8, wtDeckTop, sbGrey)
 	m.piece()
 	const e = wtDeck - 4
-	m.railRun(-e, -e, -34, -e)
-	m.railRun(34, -e, e, -e)
+	m.railRun(-e, -e, -wtGap, -e)
+	m.railRun(wtGap, -e, e, -e)
 	m.railRun(e, -e, e, e)
 	m.railRun(e, e, -e, e)
 	m.railRun(-e, e, -e, -e)
@@ -122,23 +142,24 @@ func buildWaterTower(m *smMesh) {
 	m.revolve([][2]float64{{122, wtBowl + 74}, {124, wtBowl + 100}}, 16, sbStripe)
 	m.revolve([][2]float64{{124, wtBowl + 100}, {120, wtBowl + 134}, {104, wtBowl + 162}, {74, wtBowl + 184}, {36, wtBowl + 197}, {0, wtBowl + 202}}, 16, sbTank)
 	m.piece()
-	top := wtBowl + 202
+	top := wtRoofTop
 	m.revolve([][2]float64{{7, top}, {7, top + 20}, {17, top + 20}, {17, top + 23}, {0, top + 31}}, 8, sbGrey) // the vent
-	m.sbox(40, 56, -8, 8, top-17, top-12, sbGrey)                                                              // the roof hatch
-	m.sbox(-2, 2, -2, 2, top+31, top+46, sbRed)                                                                // the aircraft light
+	// The level hatch platform meets the crown beside the vent and reaches the end of the upper climb.
+	m.sbox(30, wtUpperX+34, wtUpperY, 26, top-6, top, sbGrey)
+	m.sbox(40, 56, -8, 8, top, top+3, sbGrey)
+	for _, x := range []float64{wtUpperX - 26, wtUpperX + 26} {
+		m.rod(v(x*0.65, -60, top-56), v(x, wtUpperY+8, top-6), 4, sbGrey)
+	}
+	m.sbox(-2, 2, -2, 2, top+31, top+46, sbRed) // the aircraft light
 	// the overflow pipe: out of the bowl, down the east side to a splash pad
 	m.rod(v(108, 0, wtBowl+46), v(wtDeck+9, 0, wtBowl+46), 7, sbGrey)
 	m.rod(v(wtDeck+9, 0, wtBowl+49), v(wtDeck+9, 0, 6), 7, sbGrey)
 	m.sbox(wtDeck-24, wtDeck+44, -22, 22, 0, 4, sbWhite)
 	m.piece()
-	// the ladder up the south side, and its safety cage
-	for _, x := range []float64{-9, 9} {
-		m.rod(v(x, wtLadderY, 4), v(x, wtLadderY, wtDeckTop+36), 3, sbGrey)
-	}
-	for z := 14.0; z < wtDeckTop+30; z += 12 {
-		m.rod(v(-9, wtLadderY, z), v(9, wtLadderY, z), 2.4, sbGrey)
-	}
-	m.piece()
+	// A caged ladder reaches the balcony, then an offset ladder climbs from its deck to the hatch platform.
+	m.towerLadder(0, wtLowerY, 0, wtDeckTop)
+	m.towerLadder(wtUpperX, wtUpperY, wtDeckTop, wtRoofTop)
+	const wtLadderY = wtLowerY - 12
 	hoop := func(z float64) {
 		const n = 6
 		for i := range n {
@@ -177,18 +198,33 @@ func (g *gen) waterTower() {
 	}
 	const rail = 40.0
 	solid = append(solid,
-		g.box(cx-wtDeck, cy-wtDeck, wtDeckTop-8, cx+wtDeck, cy+wtDeck, wtDeckTop, texMetal),
-		g.box(cx-wtDeck, cy-wtDeck, wtDeckTop, cx-34, cy-wtDeck+4, wtDeckTop+rail, texMetal),
-		g.box(cx+34, cy-wtDeck, wtDeckTop, cx+wtDeck, cy-wtDeck+4, wtDeckTop+rail, texMetal),
+		g.box(cx-wtDeck, cy+wtLowerY, wtDeckTop-8, cx+wtDeck, cy+wtDeck, wtDeckTop, texMetal),
+		g.box(cx-wtDeck, cy-wtDeck, wtDeckTop-8, cx-wtGap, cy+wtLowerY, wtDeckTop, texMetal),
+		g.box(cx+wtGap, cy-wtDeck, wtDeckTop-8, cx+wtDeck, cy+wtLowerY, wtDeckTop, texMetal),
+		g.box(cx-wtDeck, cy-wtDeck, wtDeckTop, cx-wtGap, cy-wtDeck+4, wtDeckTop+rail, texMetal),
+		g.box(cx+wtGap, cy-wtDeck, wtDeckTop, cx+wtDeck, cy-wtDeck+4, wtDeckTop+rail, texMetal),
 		g.box(cx-wtDeck, cy+wtDeck-4, wtDeckTop, cx+wtDeck, cy+wtDeck, wtDeckTop+rail, texMetal),
 		g.box(cx-wtDeck, cy-wtDeck+4, wtDeckTop, cx-wtDeck+4, cy+wtDeck-4, wtDeckTop+rail, texMetal),
 		g.box(cx+wtDeck-4, cy-wtDeck+4, wtDeckTop, cx+wtDeck, cy+wtDeck-4, wtDeckTop+rail, texMetal),
-		g.ringHull(cx, cy, 26, 26, 0, wtBowl, 8, texMetal),
-		g.ringHull(cx, cy, 112, 112, wtBowl, wtBowl+190, 10, texMetal),
-		g.box(cx-24, cy-wtDeck-10, 0, cx+24, cy-wtDeck, wtDeckTop, texMetal),
+		g.tankRing(26, 26, 0, wtBowl, 8),
+		g.tankRing(26, 112, wtBowl, wtBowl+42, 12),
+		g.tankRing(112, 122, wtBowl+42, wtBowl+74, 12),
+		g.tankRing(122, 120, wtBowl+74, wtBowl+134, 12),
+		g.tankRing(120, 104, wtBowl+134, wtBowl+162, 12),
+		g.tankRing(104, 74, wtBowl+162, wtBowl+184, 12),
+		g.tankRing(74, 36, wtBowl+184, wtBowl+197, 12),
+		g.tankRing(36, 0, wtBowl+197, wtRoofTop, 12),
+		g.box(cx+30, cy+wtUpperY, wtRoofTop-6, cx+wtUpperX+34, cy+26, wtRoofTop, texMetal),
 	)
+	// A standing player can climb past the deck lip and walk straight onto each landing.
+	// Keep the brush thinner than the player hull radius so PM_LadderMove can trace to its front face.
+	// End the climbing volume just below the walk-off. Players standing on the landing then regain walking movement.
+	for _, run := range [][4]float64{{cx, cy + wtLowerY, 0, wtDeckTop}, {cx + wtUpperX, cy + wtUpperY, wtDeckTop, wtRoofTop}} {
+		x, y, bottom, top := run[0], run[1], run[2], run[3]
+		solid = append(solid, g.box(x-21, y-8, bottom, x+21, y, top, texMetal))
+		g.bent("func_ladder", []string{g.box(x-21, y-20, bottom, x+21, y-8, top-6, "AAATRIGGER")})
+	}
 	g.bent("func_wall", solid, "rendermode", 2, "renderamt", 0)
-	g.bent("func_ladder", []string{g.box(cx-20, cy-wtDeck-20, 0, cx+20, cy-wtDeck-10, wtDeckTop+8, "AAATRIGGER")})
 	for _, f := range []string{"n", "e", "w"} { // the name on three sides of the blue band (the ladder is on the south)
 		var x0, y0, x1, y1 float64
 		switch f {
@@ -204,8 +240,8 @@ func (g *gen) waterTower() {
 	// the sniper's kit
 	g.item("weapon_crossbow", cx+135, cy+135, wtDeckTop+10)
 	g.item("ammo_crossbow", cx-135, cy+135, wtDeckTop+10)
-	g.item("ammo_crossbow", cx+135, cy-135, wtDeckTop+10)
-	g.item("ammo_crossbow", cx-135, cy-135, wtDeckTop+10)
+	g.item("ammo_crossbow", cx+88, cy-92, 10)
+	g.item("ammo_crossbow", cx-94, cy+76, 10)
 }
 
 func init() {
@@ -220,6 +256,8 @@ func init() {
 			view("waterTower", 1250, 760, 330, 1700, 1240, 420),
 			view("towerDeck", 1620, 1120, 540, 1000, 500, 200),
 			view("towerLadder", 1700, 1000, 120, 1700, 1070, 260),
+			view("towerRoofClimb", 1828, 1006, 624, 1800, 1128, 710),
+			view("towerHatch", 1816, 1096, 829, 1732, 1236, 759),
 			view("towerBowl", 1700, 1000, 560, 1700, 1240, 680),
 		},
 	})

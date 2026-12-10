@@ -1,5 +1,5 @@
 ---
-title: Put every func_friction (or other trigger) zone of one kind in a single entity; each separate entity costs leafs
+title: Budget friction triggers and verify every way off a slippery surface
 area: geometry
 tags: [justincon_2026]
 source: three PRs (#155, #157, #158) that each passed pr-compile-maps and together put main at 8198 of 8192 leafs
@@ -17,5 +17,8 @@ trigger box splits the world more than one entity holding the same boxes.
 
 ## Rule
 
-Give all zones with the same keyvalues one `func_friction` entity with several brushes (this freed 29 leafs), and
-keep the repo's "branches must be up to date" rule on so `pr-compile-maps` runs on the merged result.
+Count the extra leaves after compiling. Combining brushes with the same keyvalues can help when they form
+one continuous zone. Keep the reset volumes around a rink individually bounded so their combined bounding box
+cannot cover the ice. Stock multiplayer movement can carry the previous friction setting onto dry ground.
+Check both ends, both sides, corners, and jumps over the boards with standing and crouched player hulls.
+Keep the branch up to date so the compile check sees the combined geometry.

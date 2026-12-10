@@ -138,9 +138,8 @@ func (m *smMesh) rod(a, b mapkit.V3, w float64, base int) {
 	}
 }
 
-// arc is a half-round window of radius r centred at (0, y, zc): glass, a white frame ring out to r+4 and three
-// muntins.
-func (m *smMesh) arc(y, zc, r float64) {
+// fanRelief is a carved sunburst on the porch pediment, with a raised rim and radiating ribs.
+func (m *smMesh) fanRelief(y, zc, r float64) {
 	const n = 12
 	pt := func(i int, rr, yy float64) mapkit.V3 {
 		th := math.Pi * float64(i) / n
@@ -148,10 +147,9 @@ func (m *smMesh) arc(y, zc, r float64) {
 	}
 	front := mapkit.V3{0, -1, 0}
 	for i := range n {
-		m.tri(mapkit.V3{0, y, zc}, pt(i, r, y), pt(i+1, r, y), front, sbGlass)
 		m.quad(pt(i, r, y-0.8), pt(i, r+4, y-0.8), pt(i+1, r+4, y-0.8), pt(i+1, r, y-0.8), front, sbWhite)
 	}
-	for _, th := range []float64{math.Pi / 4, math.Pi / 2, 3 * math.Pi / 4} {
+	for _, th := range []float64{math.Pi / 6, math.Pi / 3, math.Pi / 2, 2 * math.Pi / 3, 5 * math.Pi / 6} {
 		m.rod(mapkit.V3{0, y - 1, zc}, mapkit.V3{r * math.Cos(th), y - 1, zc + r*math.Sin(th)}, 1.6, sbWhite)
 	}
 	m.sbox(-r-4, r+4, y-2, y, zc-2.5, zc, sbWhite) // the sill
@@ -167,7 +165,7 @@ func gableAt(zb, zt, hw float64) func(m *smMesh) {
 		inner := hw - (5+5*k)/s
 		m.tri(mapkit.V3{-hw, -6, zb}, mapkit.V3{hw, -6, zb}, mapkit.V3{0, -6, zt}, front, sbWhite)
 		m.tri(mapkit.V3{-inner, -7, zb + 5}, mapkit.V3{inner, -7, zb + 5}, mapkit.V3{0, -7, zt - 5*k}, front, sbCream)
-		m.arc(-8, zb+10, 17)
+		m.fanRelief(-8, zb+10, 17)
 		m.sbox(-hw-2, hw+2, -8, 0, zb-1, zb+1, sbWhite) // the cornice along its foot
 	}
 }
@@ -181,14 +179,10 @@ func gableFor(tall bool) func(m *smMesh) {
 	return gableAt(144, 206, 76)
 }
 
-// buildBay is a three-sided bay window by the living room: a white seat and roof, glass on three faces.
+// buildBay frames the living room's breakable glass. The seat, roof and corner mullions leave the sightline open.
 func buildBay(m *smMesh) {
 	const x0, x1, xa, xb, out, z0, z1 = -198.0, -106.0, -184.0, -120.0, -16.0, 38.0, 102.0
 	v := func(x, y, z float64) mapkit.V3 { return mapkit.V3{x, y, z} }
-	for _, e := range [][4]float64{{x0, 0, xa, out}, {xa, out, xb, out}, {xb, out, x1, 0}} {
-		n := mapkit.V3{e[3] - e[1], e[0] - e[2], 0}.Unit() // outward
-		m.quad(v(e[0], e[1], z0), v(e[2], e[3], z0), v(e[2], e[3], z1), v(e[0], e[1], z1), n, sbGlass)
-	}
 	for _, p := range [][2]float64{{x0, 0}, {xa, out}, {xb, out}, {x1, 0}} { // mullions
 		m.rod(v(p[0], p[1]-0.5, z0), v(p[0], p[1]-0.5, z1), 3, sbWhite)
 	}

@@ -9,11 +9,9 @@ import (
 	tx "halflifemaps/tools/mapkit/textures"
 )
 
-// The arcade room: the north-west corner house's basement (N0), a 90s arcade. A row of eight upright cabinets under a neon
-// ARCADE sign down the west wall and three more in the north-west corner, four pinball machines and a claw machine and a
-// prize counter down the east wall, an air hockey table in the middle, all on a loud neon-pattern carpet, in magenta and
-// cyan light (a switch by the door; a neon sign flickers) with a hum of bleeps and coins. Like the band room it is one
-// studio model with a few invisible clip boxes. References (look only, nothing copied) are in the PR description.
+// The northwest basement arcade has a bank of upright machines on the west wall
+// and another beside the air hockey table. Their painted screens and marquees
+// are fitted to the same placement coordinates as the cabinet models.
 
 const (
 	texArcCarpet = "ARC_CARPET"
@@ -30,7 +28,9 @@ func init() {
 		build:    (*gen).arcadeRoom,
 		views: []mapkit.View{
 			n0View("arcadeDoor", 0, -250, 70, -90, 20, 40),
-			n0View("arcadeCabinets", 40, -120, 64, -226, 10, 44),
+			n0View("arcadeCabinets", -123, -130, 58, -220, -102, 48),
+			n0View("arcadeFighter", -149, -165, 59, -218, -167, 53),
+			n0View("arcadeIsland", 44, -115, 66, -27, -22, 44),
 			n0View("arcadePinball", 100, 20, 60, 215, -130, 36),
 			n0View("arcadeHockey", 0, 100, 70, 85, 0, 20),
 			n0View("arcadePrizes", 90, 10, 60, 228, 90, 30),
@@ -61,6 +61,7 @@ func arcadeTextures(add func(string, tx.Draw)) {
 	add(texArcNeon, arcRoomNeon)
 	add(texArcScores, arcRoomScores)
 	add(texArcPrizes, arcRoomPrizes)
+	registerCabinetArt(add)
 }
 
 // arcRoomCarpet is the loud 90s carpet: squiggles, triangles and rings on navy.
@@ -267,17 +268,30 @@ func kiosk(m *smMesh, ox, oy float64, dir int) {
 	m.piece()
 }
 
+type arcadeUpright struct {
+	x, y float64
+	body int
+}
+
+var arcadeUprights = []arcadeUpright{
+	{-240, -170, aRed},
+	{-240, -136, aBlue},
+	{-240, -102, aPurple},
+	{-240, -68, aBlack},
+	{-240, -34, aYellow},
+	{-240, 0, aBlue},
+	{-240, 34, aRed},
+	{-240, 68, aPurple},
+	{-52, -52, aPurple},
+	{-52, -18, aRed},
+	{-52, 16, aBlue},
+}
+
 func arcadeModel() *mapkit.StudioModel {
 	// house-local (x, y, z) to the world: N0 faces south, so local and world axes agree
 	m := &smMesh{turn: func(p mapkit.V3) mapkit.V3 { return p }}
-	body := []int{aRed, aBlue, aPurple, aBlack, aYellow, aBlue, aRed, aPurple}
-	scr := []int{aGreenScr, aCyanScr, aPinkScr, aOrangeScr}
-	mq := []int{aPinkScr, aCyanScr, aOrangeScr, aGreenScr}
-	for i := range 8 { // the west wall: backs to the wall, fronts to +x
-		cabinet(m, -240, -170+34*float64(i), 0, body[i], scr[i%4], mq[(i+1)%4])
-	}
-	for i := range 3 { // the north-west corner: backs to the north wall, fronts to -y
-		cabinet(m, -216+34*float64(i), 208, 3, body[(i+3)%8], scr[(i+2)%4], mq[i%4])
+	for _, machine := range arcadeUprights {
+		cabinet(m, machine.x, machine.y, 0, machine.body, aBlack, aBlack)
 	}
 	for i := range 4 { // pinball down the east wall, backboxes to the wall
 		pinball(m, 240, -172+34*float64(i), 1, []int{aField, aRink, aPlush1, aGold}[i], []int{aPinkScr, aOrangeScr, aCyanScr, aGreenScr}[i])
@@ -308,14 +322,17 @@ func (g *gen) arcadeRoom() {
 	// the model, and the clip boxes round what is solid in it
 	g.point("env_sprite", mapkit.Round(k.h.CX), mapkit.Round(k.h.CY), bf, "model", "models/justincon_2026/arcade.mdl",
 		"spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
-	clip(-240, -186, -210, 84, 76) // the west wall's cabinets
-	clip(-232, 180, -132, 208, 76) // the corner's
+	clip(-240, -184, -206, 82, 76) // the west wall's cabinets
+	clip(-52, -66, -18, 30, 76)    // freestanding cabinet bank between the two playing lanes
 	clip(190, -186, 240, -56, 76)  // the pinball machines
 	clip(204, 10, 240, 46, 74)     // the claw machine
 	clip(214, 64, 240, 116, 56)    // the prize counter
 	clip(60, -40, 110, 50, 36)     // the air hockey table
 
-	// light, flicker and sound
+	// Fitted art stays visible in the BSP previews and on the modeled machines in game.
+	g.arcadeFaces(k)
+
+	// The switch controls steady coloured lights. Cabinet screens stay readable in the dark.
 	g.roomSwitch(k, 56)
 	for _, l := range []struct {
 		x, y, f float64
@@ -328,7 +345,6 @@ func (g *gen) arcadeRoom() {
 	} {
 		g.roomLight(k, l.x, l.y, z(l.f), l.rgb, 230)
 	}
-	fx, fy := layout.L2W(k.h, -200, -20)
-	g.point("light", mapkit.Round(fx), mapkit.Round(fy), z(100), "_light", "255 60 190 200", "style", 10) // the neon sign flickers
+	k.light(-200, -20, z(100), [3]int{255, 60, 190}, 155)
 	g.roomSound(k, 0, 0, z(50), "arcade", 5)
 }

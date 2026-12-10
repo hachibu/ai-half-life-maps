@@ -249,14 +249,14 @@ func (k houseKit) fitTop(x0, y0, z0, x1, y1, z1 float64, tex string) {
 		mapkit.Sides{Top: k.g.Fit(tex, wx0, wx1, wy0, wy1)}))
 }
 
-// s adds a house-local sign facing the house-local direction facing.
-// box is a house-local box as a brush (for the glass list and other entity brushes).
-func (k houseKit) box(x0, y0, z0, x1, y1, z1 float64, tex string) string {
+// pane is a breakable window brush in house-local coordinates.
+func (k houseKit) pane(x0, y0, z0, x1, y1, z1 float64) string {
 	ax, ay := layout.L2W(k.h, x0, y0)
 	bx, by := layout.L2W(k.h, x1, y1)
-	return k.g.box(min(ax, bx), min(ay, by), z0, max(ax, bx), max(ay, by), z1, tex)
+	return k.g.box(min(ax, bx), min(ay, by), z0, max(ax, bx), max(ay, by), z1, "GLASS")
 }
 
+// s adds a house-local sign facing the house-local direction facing.
 func (k houseKit) s(tex string, x0, y0, z0, x1, y1, z1 float64, facing string, dest *[]string, back string) {
 	ax, ay := layout.L2W(k.h, x0, y0)
 	bx, by := layout.L2W(k.h, x1, y1)
@@ -362,9 +362,14 @@ func (g *gen) houseWalls(k houseKit) {
 		{-250, -120, -246, -24, 40, 100},
 		{246, -120, 250, -24, 40, 100},
 	} {
-		ax, ay := layout.L2W(k.h, p[0], p[1])
-		bx, by := layout.L2W(k.h, p[2], p[3])
-		g.glass = append(g.glass, g.box(ax, ay, p[4], bx, by, p[5], "GLASS"))
+		g.glass = append(g.glass, k.pane(p[0], p[1], p[4], p[2], p[3], p[5]))
+	}
+	if isTudor(k.h) {
+		sill := tudorGableSill
+		if k.h.TwoStory {
+			sill = tudorTallGableSill
+		}
+		g.glass = append(g.glass, k.pane(-gablePaneHalfWidth, -230, sill, gablePaneHalfWidth, -229, sill+gablePaneHeight))
 	}
 	if k.h.TwoStory { // the ceiling is the upper floor, with the stairwell cut out of it; the chimney runs up through
 		for _, r := range [][4]float64{{-256, -224, 256, 128}, {-256, 208, 256, 224}, {-256, 128, -240, 208}, {-40, 128, 256, 208}} {

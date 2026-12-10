@@ -12,13 +12,17 @@ import (
 )
 
 // Period houses: every house is a Tudor (half-timbered stucco, a steep timbered cross-gable, a bay) or a Colonial
-// (brick or lap siding, a columned portico with a pediment and fanlight), instead of a plain tract house. The look
+// (brick or lap siding, a columned portico with a pediment and carved sunburst), instead of a plain tract house. The look
 // is textures and studio models, which cost no leafs (the map has few left); the brick foundations replace the
 // concrete band the houses had.
 
 const (
-	texTudor     = "TUDOR_WALL"
-	texTudorBase = "TUDOR_BRICK"
+	texTudor           = "TUDOR_WALL"
+	texTudorBase       = "TUDOR_BRICK"
+	gablePaneHalfWidth = 20.0
+	gablePaneHeight    = 22.0
+	tudorGableSill     = roof + 7
+	tudorTallGableSill = roof + 9
 )
 
 // houseStyle is each house's style: true for Tudor, false for Colonial.
@@ -82,7 +86,15 @@ func tudorGable(zb, zt, hw float64) func(m *smMesh) {
 	return func(m *smMesh) {
 		front := mapkit.V3{0, -1, 0}
 		const depth = 60.0
-		m.tri(mapkit.V3{-hw, -7, zb}, mapkit.V3{hw, -7, zb}, mapkit.V3{0, -7, zt}, front, sbCream)
+		// Build the stucco around the glass opening, including its sloped shoulders.
+		const ww = gablePaneHalfWidth
+		z0, z1 := zb+7, zb+7+gablePaneHeight
+		at := func(x, z float64) mapkit.V3 { return mapkit.V3{x, -7, z} }
+		width := func(z float64) float64 { return hw * (zt - z) / (zt - zb) }
+		m.quad(at(-hw, zb), at(hw, zb), at(width(z0), z0), at(-width(z0), z0), front, sbCream)
+		m.quad(at(-width(z0), z0), at(-ww, z0), at(-ww, z1), at(-width(z1), z1), front, sbCream)
+		m.quad(at(ww, z0), at(width(z0), z0), at(width(z1), z1), at(ww, z1), front, sbCream)
+		m.tri(at(-width(z1), z1), at(width(z1), z1), at(0, zt), front, sbCream)
 		// slate slopes back to the wall, with a rafter board along each edge
 		for _, s := range []float64{-1, 1} {
 			n := mapkit.V3{s * (zt - zb), 0, hw}.Unit()
@@ -93,29 +105,27 @@ func tudorGable(zb, zt, hw float64) func(m *smMesh) {
 		m.sbox(-hw-4, hw+4, -10, -4, zb-4, zb+2, sbWood) // the sill beam
 		tie := zb + (zt-zb)*0.36
 		m.sbox(-hw*0.62, hw*0.62, -9.5, -6.5, tie-3, tie+3, sbWood) // the tie beam
-		m.sbox(-3, 3, -9.5, -6.5, zb, zt-6, sbWood)                 // the king post
+		m.sbox(-3, 3, -9.5, -6.5, z1+3, zt-6, sbWood)               // the king post
 		m.beam(-hw*0.62, tie, -hw+6, zb+4, -8.5, 4)                 // braces down to the sill
 		m.beam(hw*0.62, tie, hw-6, zb+4, -8.5, 4)
 		m.beam(-hw*0.3, tie+3, 0, zt-30, -8.5, 3.5) // and up to the king post
 		m.beam(hw*0.3, tie+3, 0, zt-30, -8.5, 3.5)
-		// the window: a framed pane with a diamond lattice
-		zc := zb + (tie-zb)*0.5
-		const ww, wh = 24.0, 17.0
-		m.quad(mapkit.V3{-ww, -8, zc - wh}, mapkit.V3{ww, -8, zc - wh}, mapkit.V3{ww, -8, zc + wh}, mapkit.V3{-ww, -8, zc + wh}, front, sbGlass)
-		for i := -2; i <= 2; i++ {
-			x := float64(i) * ww / 2.5
-			m.beam(x-8, zc-wh, x+8, zc+wh, -8.8, 1.6)
-			m.beam(x+8, zc-wh, x-8, zc+wh, -8.8, 1.6)
+		// Two diamonds of slender lead came. The glass itself is a breakable brush.
+		for _, mid := range []float64{-ww / 2, ww / 2} {
+			m.beam(mid-ww/2, (z0+z1)/2, mid, z1, -8.8, 1.4)
+			m.beam(mid, z1, mid+ww/2, (z0+z1)/2, -8.8, 1.4)
+			m.beam(mid-ww/2, (z0+z1)/2, mid, z0, -8.8, 1.4)
+			m.beam(mid, z0, mid+ww/2, (z0+z1)/2, -8.8, 1.4)
 		}
-		m.sbox(-ww-3, ww+3, -10, -8, zc+wh, zc+wh+3, sbWood)
-		m.sbox(-ww-3, ww+3, -10, -8, zc-wh-3, zc-wh, sbWood)
-		m.sbox(-ww-3, -ww, -10, -8, zc-wh, zc+wh, sbWood)
-		m.sbox(ww, ww+3, -10, -8, zc-wh, zc+wh, sbWood)
+		m.sbox(-ww-3, ww+3, -10, -8, z1, z1+3, sbWood)
+		m.sbox(-ww-3, ww+3, -10, -8, z0-3, z0, sbWood)
+		m.sbox(-ww-3, -ww, -10, -8, z0, z1, sbWood)
+		m.sbox(ww, ww+3, -10, -8, z0, z1, sbWood)
 	}
 }
 
 // colonialPortico is a pedimented portico over the front door: four square-section columns with bases and capitals
-// (two at the porch posts, two at the wall), an entablature with a dentil row, a slate pediment with a fanlight
+// (two at the porch posts, two at the wall), an entablature with a dentil row, a slate pediment with a carved sunburst
 // in its tympanum. zb is the porch roof's top and the pediment's foot.
 func colonialPortico(zb, rise float64) func(m *smMesh) {
 	return func(m *smMesh) {
@@ -141,7 +151,7 @@ func colonialPortico(zb, rise float64) func(m *smMesh) {
 		s := rise / hw
 		in := hw - (6+6*k)/s
 		m.tri(mapkit.V3{-in, -out - 0.8, z0 + 6}, mapkit.V3{in, -out - 0.8, z0 + 6}, mapkit.V3{0, -out - 0.8, z0 + rise - 6*k}, front, sbCream)
-		m.arc(-out-1.6, z0+7, math.Min(15, rise*0.4))
+		m.fanRelief(-out-1.6, z0+7, math.Min(15, rise*0.4))
 		for _, sg := range []float64{-1, 1} { // slate slopes back to the wall
 			n := mapkit.V3{sg * rise, 0, hw}.Unit()
 			m.quad(mapkit.V3{sg * hw, -out, z0}, mapkit.V3{sg * hw, -2, z0}, mapkit.V3{0, -2, z0 + rise}, mapkit.V3{0, -out, z0 + rise}, n, sbGrey)
@@ -208,6 +218,9 @@ func init() {
 		models: writePeriodModels,
 		build:  (*gen).buildPeriod,
 		views: []mapkit.View{
+			view("tudorBayIn", -210, -720, 62, -242, -1035, 55),
+			view("tudorBayOut", -230, -977, 68, -221, -635, 62),
+			view("arcadeHouseBay", -1315, 765, 66, -1320, 965, 56),
 			view("tudorFront", -1152, 640, 150, -1152, 840, 140),
 			view("colonialFront", -384, 640, 100, -384, 840, 90),
 			view("tudorTall", -384, -600, 150, -384, -840, 160),

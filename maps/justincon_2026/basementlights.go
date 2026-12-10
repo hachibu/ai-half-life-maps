@@ -11,7 +11,7 @@ func (g *gen) roomLight(k houseKit, x, y, z float64, rgb [3]int, i int) {
 // roomSwitch puts the room's light switch on the basement's front wall, beside the door at local x.
 func (g *gen) roomSwitch(k houseKit, x float64) {
 	k.s(anim(0, texLSwitch), x, -208, bf+50, x+6, -206, bf+62, "n", &g.scratch, texTrim)
-	g.bent("func_button", g.takeScratch(), "target", "bsmt_"+k.h.Name, "spawnflags", 1+32, "wait", -1, "sounds", 0)
+	g.bent("func_button", g.takeScratch(), "target", "bsmt_"+k.h.Name, "spawnflags", 1+32, "sounds", 0)
 }
 
 // roomSound is a quiet looping sound at local (x, y) in the room; volume 1 to 10, a small radius so the next room doesn't hear it.

@@ -24,8 +24,8 @@ func (g *gen) entranceSigns() {
 		k := houseKit{g, h}
 		switch {
 		case h.Name == "N0":
-			// Hang in the flat front window, just outside its crossbars.
-			k.s(texArcNeon, 108, -222, 70, 196, -219, 92, "s", &g.decor, texMetal)
+			// Hang the entrance sign above the window, clear of its glazing.
+			k.s(texArcNeon, 108, -228, 105, 196, -225, 127, "s", &g.decor, texMetal)
 		case h.Name == "E":
 			k.s(texBandPoster, 48, -275, 52, 80, -272, 100, "s", &g.decor, texTrim)
 			k.light(64, -302, 105, [3]int{255, 216, 168}, 105)
@@ -43,7 +43,7 @@ func init() {
 		},
 		build: (*gen).entranceSigns,
 		views: []mapkit.View{
-			view("arcadeWindow", -1042, 676, 70, -1000, 834, 81),
+			view("arcadeWindow", -1042, 676, 70, -1000, 828, 116),
 			view("bandFlyer", 1088, -104, 64, 1229, -64, 76),
 			view("lanInvite", 294, 653, 64, 320, 781, 76),
 		},
