@@ -25,6 +25,8 @@ func (g *gen) planeTrack() {
 			kv = append(kv, "message", "board_n_dispatch")
 		}
 		g.point("path_track", x, y, planeAlt, kv...)
+		// The non-solid rotor train follows the same positions without firing the boarding gates.
+		g.point("path_track", x, y, planeAlt, "targetname", fmt.Sprintf("rotor_p%d", k), "target", fmt.Sprintf("rotor_p%d", (k+1)%layout.FlightNodes))
 	}
 }
 
@@ -51,7 +53,10 @@ func (g *gen) boardingStation(name string, side float64, yaw int) {
 		g.decor = append(g.decor, g.box(x-r, y-r, 0, x+r, y+r, 2, texTelepad, mapkit.Sides{Top: pad}))
 		dst := fmt.Sprintf("%s_arrival%d", name, i+1)
 		g.bent("trigger_teleport", []string{g.box(x-r+4, y-r+4, 2, x+r-4, y+r-4, 72, "AAATRIGGER")}, "target", dst, "master", name)
-		g.point("info_teleport_destination", x, side*layout.FlightOffset, plZ0+2, "targetname", dst, "angles", fmt.Sprintf("0 %d 0", yaw))
+		// The two arrivals fit side by side along the aisle. Drop above the
+		// start of the cockpit ramp with headroom beneath the closed canopy.
+		arrivalX := float64(2*i-1) * 19
+		g.point("info_teleport_destination", arrivalX, side*layout.FlightOffset, plZ0+30, "targetname", dst, "angles", fmt.Sprintf("0 %d 0", yaw))
 	}
 	g.point("multi_manager", 0, y, 40, "targetname", name+"_dispatch", name, 0, name+"_light", 0)
 	g.point("multisource", 0, y, 44, "targetname", name)

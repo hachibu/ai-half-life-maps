@@ -70,6 +70,7 @@ type gen struct {
 	*mapkit.Maker
 	w, decor, glass []string
 	scratch         []string   // brushes on their way into a brush entity (houseKit helpers write to a list)
+	tvScreens       []string   // dark screen faces during a neighborhood power cut
 	shopGlass       []shopPane // shop windows: breakable, and they ring the shop's alarm
 	terrain         []string   // the hills around the town: scenery behind the clip walls (func_illusionary)
 	snowModels      []crossingSnowCell
@@ -184,6 +185,7 @@ func generate(out string) error {
 	g.tunnelDressing()
 	g.hall()
 	g.restoreThePower()
+	g.neighborhoodGrid()
 	g.fun()
 	g.hills()
 	if err := g.weather(); err != nil {
@@ -219,7 +221,7 @@ func (g *gen) write(out string) error {
 	// to corner.
 	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "skyname", name,
 		"message", "JustinCon 2026", "MaxRange", 12288)
-	text := world + mapkit.DetailEntity(detail) + strings.Join(g.bents, "") + strings.Join(g.ents, "") + tl
+	text := world + mapkit.DetailEntity(detail) + strings.Join(g.bents, "") + strings.Join(g.ents, "") + switchedTexlights(tl)
 	if err := mapkit.WriteMapFile(filepath.Join(out, name+".map"), text); err != nil {
 		return err
 	}

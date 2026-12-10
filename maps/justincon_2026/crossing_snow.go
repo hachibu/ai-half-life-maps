@@ -90,9 +90,12 @@ func crossingMotion(data []byte, rng *rand.Rand, seq int) []snowBounds {
 	return result
 }
 
-func touchesSnowShelter(b snowBounds, origin mapkit.V3, masks []shelter) bool {
+func touchesSnowShelter(b snowBounds, origin mapkit.V3, masks snowCover) bool {
 	lo, hi := b.lo.Add(origin), b.hi.Add(origin)
-	for _, s := range masks {
+	if hi[2] < masks.bottom-4 {
+		return false
+	}
+	for _, s := range masks.regions {
 		if hi[0] >= s.r[0]-4 && lo[0] <= s.r[2]+4 && hi[1] >= s.r[1]-4 &&
 			lo[1] <= s.r[3]+4 && lo[2] <= s.top+4 {
 			return true
@@ -101,7 +104,7 @@ func touchesSnowShelter(b snowBounds, origin mapkit.V3, masks []shelter) bool {
 	return false
 }
 
-func placeCrossingFlake(data []byte, off int, motion snowBounds, origin mapkit.V3, dx, dy float64, rng *rand.Rand, masks []shelter) snowBounds {
+func placeCrossingFlake(data []byte, off int, motion snowBounds, origin mapkit.V3, dx, dy, bottom, top float64, rng *rand.Rand, masks snowCover) snowBounds {
 	var shape [5]mapkit.V3
 	var center mapkit.V3
 	for i := range shape {
@@ -122,7 +125,7 @@ func placeCrossingFlake(data []byte, off int, motion snowBounds, origin mapkit.V
 	middle := mapkit.V3{
 		(rng.Float64() - 0.5) * dx,
 		(rng.Float64() - 0.5) * dy,
-		3 + (swept.hi[2]-swept.lo[2])/2 + rng.Float64()*(631-(swept.hi[2]-swept.lo[2])) - origin[2],
+		bottom + (swept.hi[2]-swept.lo[2])/2 + rng.Float64()*(top-bottom-(swept.hi[2]-swept.lo[2])) - origin[2],
 	}
 	shift := middle.Sub(swept.lo.Add(swept.hi).Mul(0.5))
 	swept.lo, swept.hi = swept.lo.Add(shift), swept.hi.Add(shift)
@@ -138,7 +141,7 @@ func placeCrossingFlake(data []byte, off int, motion snowBounds, origin mapkit.V
 	return swept
 }
 
-func crossingCell(name string, origin mapkit.V3, dx, dy float64, seed uint64, masks []shelter) []byte {
+func crossingCell(name string, origin mapkit.V3, dx, dy, bottom, top float64, seed uint64, masks snowCover) []byte {
 	data := bytes.Clone(crossingRig)
 	clear(data[8:72])
 	copy(data[8:72], name)
@@ -154,7 +157,7 @@ func crossingCell(name string, origin mapkit.V3, dx, dy float64, seed uint64, ma
 			model := first + j*112
 			count, bones, vertex := snowI32(data, model+80), snowI32(data, model+84), snowI32(data, model+88)
 			for k := 0; k < count; k += 5 {
-				sweep := placeCrossingFlake(data, vertex+12*k, motion[data[bones+k]], origin, dx, dy, rng, masks)
+				sweep := placeCrossingFlake(data, vertex+12*k, motion[data[bones+k]], origin, dx, dy, bottom, top, rng, masks)
 				bounds.add(sweep.lo)
 				bounds.add(sweep.hi)
 			}

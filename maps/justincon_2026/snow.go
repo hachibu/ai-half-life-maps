@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 
@@ -74,6 +75,35 @@ func shelters() []shelter {
 	return out
 }
 
+// The upper snow layer crosses the flight path. Cover the enclosed cabin as
+// it sweeps each segment, leaving falling snow outside the windows and above
+// the roof. The lower street layer uses only the buildings as before.
+type snowCover struct {
+	bottom  float64
+	regions []shelter
+}
+
+func flightCabinCover() snowCover {
+	cover := snowCover{bottom: plZ0}
+	for k := range layout.FlightNodes {
+		x, y := layout.FlightTrackPoint(k)
+		x1, y1 := layout.FlightTrackPoint((k + 1) % layout.FlightNodes)
+		dx, dy := x1-x, y1-y
+		length := math.Hypot(dx, dy)
+		// Closely spaced rectangles follow the hull instead of masking the
+		// entire oval bounding box. Include the hull's turn at each waypoint.
+		const radius = plY + 22
+		for step := range 9 {
+			f := float64(step) / 8
+			for along := plX0 + 16; along <= cockpitRoofEdge; along += 24 {
+				cx, cy := x+dx*(f+along/length), y+dy*(f+along/length)
+				cover.regions = append(cover.regions, shelter{[4]float64{cx - radius, cy - radius, cx + radius, cy + radius}, plZ1})
+			}
+		}
+	}
+	return cover
+}
+
 // Each cell is based on Prairie Crossing's original animated studio model. The
 // flake positions and roof masks are re-built specifically for this street plan.
 type crossingSnowCell struct {
@@ -85,7 +115,8 @@ func (g *gen) weatherSnow() error {
 	if err := checkCrossingRig(); err != nil {
 		return err
 	}
-	masks := shelters()
+	streets := snowCover{regions: shelters()}
+	flight := flightCabinCover()
 	const (
 		cols, rows = 8, 4
 		dx, dy     = (xe - xw) / cols, (yn - ys) / rows
@@ -94,11 +125,14 @@ func (g *gen) weatherSnow() error {
 		for row := range uint64(rows) {
 			origin := mapkit.V3{xw + (float64(col)+0.5)*dx, ys + (float64(row)+0.5)*dy, 496}
 			modelName := fmt.Sprintf("c%d%d.mdl", col, row)
-			cell := crossingCell(modelName, origin, dx, dy, 410111+59*col+row, masks)
-			g.snowModels = append(g.snowModels, crossingSnowCell{modelName, cell})
-			g.point("env_sprite", origin[0], origin[1], origin[2], "model", snowDir+"/"+modelName,
-				"targetname", "pcs_flakes", "framerate", 1, "rendermode", 5, "renderamt", 184,
-				"rendercolor", "237 246 255", "spawnflags", 1)
+			seed := 410111 + 59*col + row
+			g.placeSnowCell(modelName, origin, dx, dy, 3, 634, seed, streets)
+			// Keep the street flakes at their original density. The second band covers
+			// the entire park flight path, including the forward view from the roof.
+			if origin[0]+dx/2 > -1660 && origin[0]-dx/2 < 1660 {
+				origin[2] = 890
+				g.placeSnowCell(fmt.Sprintf("air%d%d.mdl", col, row), origin, dx, dy, 626, hillSky-6, seed+12000, flight)
+			}
 		}
 	}
 	// Prairie Crossing's fade-up / hold / fade-down cycle. env_render retains
@@ -117,6 +151,14 @@ func (g *gen) weatherSnow() error {
 	return nil
 }
 
+func (g *gen) placeSnowCell(model string, origin mapkit.V3, dx, dy, bottom, top float64, seed uint64, masks snowCover) {
+	data := crossingCell(model, origin, dx, dy, bottom, top, seed, masks)
+	g.snowModels = append(g.snowModels, crossingSnowCell{model, data})
+	g.point("env_sprite", origin[0], origin[1], origin[2], "model", snowDir+"/"+model,
+		"targetname", "pcs_flakes", "framerate", 1, "rendermode", 5, "renderamt", 184,
+		"rendercolor", "237 246 255", "spawnflags", 1)
+}
+
 func (g *gen) writeSnow(valve string) error {
 	for _, cell := range g.snowModels {
 		if err := os.WriteFile(filepath.Join(valve, snowDir, cell.name), cell.data, 0o644); err != nil {
@@ -125,13 +167,15 @@ func (g *gen) writeSnow(valve string) error {
 	}
 	// Packaging includes every asset under valve/. Clear the previous generator's
 	// numbered flake models when rebuilding in place, keeping snowmen and props.
-	oldModels, err := filepath.Glob(filepath.Join(valve, snowDir, "snow[0-9][0-9].mdl"))
-	if err != nil {
-		return err
-	}
-	for _, path := range oldModels {
-		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+	for _, pattern := range []string{"snow[0-9][0-9].mdl", "hillpine_[0-9][0-9].mdl"} {
+		oldModels, err := filepath.Glob(filepath.Join(valve, snowDir, pattern))
+		if err != nil {
 			return err
+		}
+		for _, path := range oldModels {
+			if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+				return err
+			}
 		}
 	}
 	return nil

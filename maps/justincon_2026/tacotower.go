@@ -93,7 +93,7 @@ func (g *gen) ttShell() {
 	// lights inside and out
 	for _, y := range []float64{-450, -560, -690} {
 		for _, x := range []float64{-2480, -2320} {
-			g.light(x, y, ttH-20, [3]int{255, 220, 170}, 160)
+			g.gridLight(x, y, ttH-20, [3]int{255, 220, 170}, 160)
 		}
 	}
 	g.light(-2400, ttY1+60, 110, [3]int{255, 200, 120}, 140)
@@ -124,7 +124,7 @@ func (g *gen) ttTower() {
 	g.decor = append(g.decor, g.cyl((x0+x1)/2, (y0+y1)/2, 12, 182, 204, texBell), g.cyl((x0+x1)/2, (y0+y1)/2, 6, 204, 210, texBell))
 	g.decor = append(g.decor, g.sign(texTacoSign, x0+2, y1, ttH+18, x1-2, y1+2, 166, "n"),
 		g.sign(texTacoSign, x1, y0+2, ttH+18, x1+2, y1-2, 166, "e"))
-	g.light((x0+x1)/2, (y0+y1)/2, 195, [3]int{255, 210, 120}, 90)
+	g.gridLight((x0+x1)/2, (y0+y1)/2, 195, [3]int{255, 210, 120}, 90)
 }
 
 // ttInside: counter under the menu boards, soda fountain, booths.

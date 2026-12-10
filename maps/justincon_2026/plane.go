@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math"
 	"regexp"
 	"strconv"
 
@@ -12,11 +11,9 @@ import (
 	tx "halflifemaps/tools/mapkit/textures"
 )
 
-// The jump plane: a twin-engine transport flying a loop over the town, above the falling snow (snowTop). It is a
+// The jump plane: a twin-engine transport flying a loop over the town, through the upper snow layer. It is a
 // func_tracktrain following an oval of path_tracks, turning with it; its propellers spin (an animated texture).
-// Spawn points and weapon pickups can't ride a moving entity, so the plane's weapons are placed on its floor at
-// the start of its loop (they ride along until taken; a respawned one appears there and drops into the park), and
-// two spawn points under the loop let players steer toward the rink as they float down.
+// Two airborne spawn points under the loop let players steer toward the rink.
 // Below the loop gravity is low (planeGlide): jumpers float down and land unhurt.
 
 // The cabin's inside: floor, ceiling and walls; the fuselage runs along x over the park.
@@ -49,23 +46,17 @@ func (g *gen) jumpPlane() {
 	}
 	g.bent("func_tracktrain", parts, "targetname", "plane", "target", "plane_p0", "speed", planeSpeed+40,
 		"startspeed", planeSpeed, "wheels", layout.FlightLookahead, "height", 0, "spawnflags", 3, "volume", 0, "bank", 0)
+	g.planeRotors()
 	g.planeTrack()
 	g.boarding()
-	g.planeCargo()
+	g.planeLights()
 	g.planeGlide()
 	g.skyDrops()
 }
 
-// planeCargo is lots of weapons and ammo on the cabin floor at the plane's start, and its lights (lighting is
-// baked where the plane starts).
-func (g *gen) planeCargo() {
+// Aircraft lighting is baked at the train’s starting position.
+func (g *gen) planeLights() {
 	y := planeY
-	for i, x := range []float64{-270, -230, -190, -150, -10, 20, 50, 80, 110, 140, 170, 200, 230, 260} {
-		g.weapon(x, y+float64(i%2*2-1)*16, plZ0+8)
-	}
-	for _, x := range []float64{-250, -170, 0, 65, 125, 185, 245} {
-		g.ammo(x, y, plZ0+8)
-	}
 	g.light(80, y, plZ1-14, [3]int{255, 90, 70}, 120) // red jump light (by the doors, which the turn puts at x 40..120)
 	g.light(150, y, plZ1-14, [3]int{220, 225, 235}, 110)
 	g.light(-220, y, plZ1-14, [3]int{220, 225, 235}, 90)
@@ -144,7 +135,7 @@ func (g *gen) planeGlide() {
 	g.bent("trigger_gravity", reset, "gravity", 1)
 }
 
-// planeInside: benches along both walls, cargo straps, weapons and ammo down the middle, a JUMP sign and the red
+// planeInside: benches along both walls, cargo straps, an open centre aisle, a JUMP sign and the red
 // and green jump lights by the doors, spawns.
 func (g *gen) planeInside() {
 	for _, sy := range []float64{-1, 1} {
@@ -224,43 +215,9 @@ func boardSign() *paint.Canvas {
 	return im
 }
 
-// propFrame is one frame of a spinning propeller as the eye sees it: a pale motion-blur disc, three blades
-// smeared into soft dark wedges (darkest at their leading edge), a faint tip ring and the hub. Frame i turns the
-// blades by 30 degrees (a quarter of the 120 between blades), so the loop is seamless and reads as a fast spin.
-func propFrame(i int) tx.Draw {
-	return func() *paint.Canvas {
-		const n, c = 64, 31.5
-		im := paint.NewCanvas(n, n, col{50, 54, 60})
-		a0 := float64(i) * 30 * math.Pi / 180
-		for y := range n {
-			for x := range n {
-				dx, dy := float64(x)-c, float64(y)-c
-				r := math.Hypot(dx, dy)
-				if r > c {
-					continue
-				}
-				v := 112.0 - 25*r/c // the blur disc, a little darker out to the tips
-				for k := range 3 {
-					d := math.Mod(a0+float64(k)*2*math.Pi/3-math.Atan2(dy, dx)+4*math.Pi, 2*math.Pi) // behind the blade
-					if d < 0.9 {                                                                     // the smear trails behind each blade
-						v -= 75 * (1 - d/0.9) * min(1, r/8)
-					}
-				}
-				if r > c-3 {
-					v -= 25 // the tip ring
-				}
-				im.Set(x, y, col{v, v + 3, v + 8})
-			}
-		}
-		im.Ellipse(c-6, c-6, c+6, c+6, col{45, 45, 50})
-		im.Ellipse(c-2.5, c-2.5, c+2.5, c+2.5, col{150, 150, 158})
-		return im
-	}
-}
-
 // planeTextures registers the plane's textures.
 func planeTextures(add func(string, tx.Draw)) {
-	for i := range 4 {
+	for i := range rotorFrames {
 		add(fmt.Sprintf("+%dPROP", i), propFrame(i))
 	}
 	add("ORIGIN", tx.Solid(16, 16, col{255, 128, 0}))
@@ -274,13 +231,6 @@ func planeTextures(add func(string, tx.Draw)) {
 		im.Rect(0, 57, 64, 64, col{184, 52, 36})
 		im.Rect(0, 66, 64, 69, col{48, 75, 91})
 		im.Rect(0, 89, 64, 128, col{66, 92, 106})
-		return im
-	})
-	add(texPlaneWindshield, func() *paint.Canvas {
-		im := paint.NewCanvas(64, 64, col{33, 70, 89})
-		im.Polygon([]float64{0, 0, 36, 0, 5, 64, 0, 64}, col{56, 102, 120})
-		im.Polygon([]float64{55, 0, 64, 0, 32, 64, 23, 64}, col{72, 117, 132})
-		im.Rect(0, 0, 3, 64, col{130, 146, 148})
 		return im
 	})
 	add(texPlaneWall, planeWall)

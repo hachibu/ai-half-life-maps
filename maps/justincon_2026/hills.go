@@ -97,7 +97,7 @@ func (g *gen) hills() {
 			}
 		}
 	}
-	// pines on the hills (studio models, hillpines.go)
+	// Individually lit, non-solid pines on the hills.
 	r := tx.Seeded("hill pines")
 	for range 40 {
 		x := xw - hillRing + r.Float64()*(xe-xw+2*hillRing)
@@ -106,7 +106,7 @@ func (g *gen) hills() {
 		if z < 60 || z > 600 {
 			continue
 		}
-		g.hillPine(x, y, z, 1+0.6*r.Float64()) // a studio model: brush pines cost about 17 leafs each
+		g.hillPine(x, y, z, 1+0.6*r.Float64())
 	}
 	// fence across the west end, and player clip all around the playable area up to the sky
 	g.w = append(g.w, g.box(xw+32, ys+40, 0, xw+40, yn-40, 96, texWoodfence))

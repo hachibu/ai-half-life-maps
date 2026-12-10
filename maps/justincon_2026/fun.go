@@ -155,8 +155,21 @@ func (g *gen) fuseBox() {
 func (g *gen) houseFun(k houseKit, tvChannel int) {
 	k.s(anim(0, texLSwitch), 56, -208, 50, 62, -206, 62, "n", &g.scratch, texTrim)
 	g.bent("func_button", g.takeScratch(), "target", "lights_"+k.h.Name, "spawnflags", 1+32, "sounds", 0)
-	k.s(anim(0, "TV_"+tvChannels[tvChannel%len(tvChannels)]), 30, -140, 36, 40, -80, 76, "w", &g.scratch, "TVBLACK")
-	g.bent("func_button", g.takeScratch(), "spawnflags", 1+32, "sounds", 0)
+	screen := anim(0, "TV_"+tvChannels[tvChannel%len(tvChannels)])
+	var keys []any
+	if k.h.Name == "N0" || k.h.Blue {
+		screen = "TVBLACK"
+		tv := "battleaxe_tv_" + k.h.Name
+		px, py := k.world(29, -110)
+		g.point("env_sprite", px, py, 56, "model", battleaxeChannel, "targetname", tv, "angles", "0 0 0",
+			"spawnflags", 1, "rendermode", 5, "renderamt", 255, "framerate", 10)
+		keys = append(keys, "target", tv)
+	}
+	k.s(screen, 30, -140, 36, 40, -80, 76, "w", &g.scratch, "TVBLACK")
+	g.bent("func_button", g.takeScratch(), append(keys, "spawnflags", 1+32, "sounds", 0)...)
+	// A black screen in front of each CRT blanks it during an outage. Its own
+	// switch and programme keep their state when the power returns.
+	k.s("TVBLACK", 26, -140, 36, 28, -80, 76, "w", &g.tvScreens, "TVBLACK")
 }
 
 // takeScratch returns the brushes collected in g.scratch and empties it.
@@ -230,7 +243,7 @@ func (g *gen) backRoom() {
 		g.box(rvBackX1, brY1, 0, rvBackX1+4, brY1+4, 100, texBlock),
 		g.box(rvBackX0-4, brY1, 96, rvBackX1+4, brY1+4, 100, texBlock))
 	g.bent("func_illusionary", []string{g.Sign(texCurtain, rvBackX0, rvY1-10, 0, rvBackX1, rvY1-8, brDoorH, "s", texCurtain)})
-	g.light((brX0+brX1)/2, (brY0+brY1)/2, rvH-20, [3]int{255, 90, 110}, 90)
+	g.gridLight((brX0+brX1)/2, (brY0+brY1)/2, rvH-20, [3]int{255, 90, 110}, 90)
 }
 
 // ---------------------------------------------------------------- the hall: the arcade cabinet and the secret level
@@ -282,8 +295,8 @@ func (g *gen) secretLevel() {
 	}
 	g.decor = append(g.decor, g.box(x1-70, slY-30, slZ0, x1-10, slY+30, slZ0+1, texTelepad))
 	g.bent("trigger_teleport", []string{g.box(x1-66, slY-26, slZ0+1, x1-14, slY+26, slZ0+60, "AAATRIGGER")}, "target", "secret_out")
-	g.light(slX, slY, slZ1-20, [3]int{255, 80, 220}, 200)
-	g.light(slX, slY, slZ0+30, [3]int{80, 220, 255}, 120)
+	g.gridLight(slX, slY, slZ1-20, [3]int{255, 80, 220}, 200)
+	g.gridLight(slX, slY, slZ0+30, [3]int{80, 220, 255}, 120)
 }
 
 // ---------------------------------------------------------------- ambient sounds

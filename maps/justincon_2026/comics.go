@@ -56,7 +56,7 @@ func (g *gen) shopShell() {
 	for _, y := range []float64{296, 456} {
 		for _, x := range []float64{-2480, -2352, -2224} {
 			g.decor = append(g.decor, g.box(x-40, y-26, shopH-3, x+40, y+26, shopH, texLamp))
-			g.light(x, y, shopH-24, [3]int{235, 245, 255}, 150)
+			g.gridLight(x, y, shopH-24, [3]int{235, 245, 255}, 150)
 		}
 	}
 }
