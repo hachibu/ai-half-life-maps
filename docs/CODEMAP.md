@@ -54,6 +54,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `basementlights.go` | roomLight is one of the room's switchable lights (z is absolute). |
 | `battleaxetv.go` |  |
 | `boarding.go` | The path nodes on either side of each pad toggle that station once on arrival and once on departure. |
+| `breakerboard.go` | Ordered from the left of the north-facing scoreboard as seen from the hall. |
 | `cabinet_art.go` | Each 128×96 tile contains one machine's original marquee and gameplay art. |
 | `cargoramp.go` | Only the upper part of the original tail sections remains over the opening. |
 | `cars.go` | car is a parked car centred at (x, y), its length along x (alongX) or y. |
@@ -77,7 +78,9 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `plane.go` | The cabin's inside: floor, ceiling and walls; the fuselage runs along x over the park. |
 | `propmodel.go` | Bands of the props' texture (8 shades each, dark to bright; band 0 is unused). |
 | `rewind.go` | rewindTextures registers Rewind Video's textures. |
+| `rinkbench.go` | The seat and 44-unit backrest are solid to players and gunfire. |
 | `rinkloop.go` | Signs along the stage teleport, rooftop zip line and return path through the blue house. |
+| `rooftoplanding.go` | On the blue side of the eastern bridge, away from the fixed teleport arrival. |
 | `rotors.go` | Animate the whole blade silhouette across its swept area. |
 | `routes.go` | routes are the walks that must stay passable (make test MAP=justincon_2026 walks them). |
 | `snow.go` | Prairie Crossing's animated flakes brighten and dim over a 32-second gust cycle. |
@@ -109,6 +112,7 @@ Command video renders JustinCon's walkthrough: it opens with a jump from the pla
 
 | File | What it holds |
 |---|---|
+| `board.go` | matchBoard finds the two steady states of each stage display from its compiled brush face. |
 | `main.go` | segA: street -> breaker 3 -> transformer -> blue house -> reveal -> hall -> server room -> teleport pad. |
 
 ## maps/venicecanal

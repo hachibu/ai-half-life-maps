@@ -92,7 +92,8 @@ func (g *gen) outdoors() {
 		{-392, 192, -32, 200},
 		{32, 192, 392, 200},
 		{-392, -192, -384, 192},
-		{384, -192, 392, 192},
+		{384, -192, 392, -eastGateHalf},
+		{384, eastGateHalf, 392, 192},
 	} {
 		g.w = append(g.w, g.box(b[0], b[1], 0, b[2], b[3], 28, texRinkboard))
 	}
@@ -312,24 +313,18 @@ func (g *gen) restoreThePower() {
 		g.box(-2956, 184, 50, -2944, 216, 90, texMetal, mapkit.Sides{E: g.FitBox(texBreaker, "e", -2956, 184, -2944, 216, 50, 90)}),
 	}
 	g.w = append(g.w, g.box(-2964, 196, 0, -2956, 204, 200, texMetal)) // utility pole for breaker 3
-	// Each counter fires only when its value first reaches one. All three stay
-	// credited until reset, even if the player presses one breaker again.
-	for i, name := range []string{"garage_credit", "arcade_credit", "street_credit"} {
-		g.bent("func_button", []string{breakers[i]}, "target", name, "wait", 1, "spawnflags", 1, "sounds", 21)
-		g.point("game_counter", -1152, 0, -120, "targetname", name, "target", "breaker_credit", "health", 1)
-		g.point("game_counter_set", -1152, 0, -120, "targetname", "breaker_reset", "target", name, "frags", 0)
-	}
-	// Both entities receive each unique credit directly, even for simultaneous presses.
+	g.breakerBoard(breakers)
 	g.point("game_counter", -1152, 0, -110, "targetname", "breaker_credit", "target", "power_mm", "health", 3, "spawnflags", 2)
 	g.point("game_text", -1152, 0, -100, "targetname", "breaker_credit", "message", "Breaker online. Find all three: north garage, arcade passage bend and west street pole.",
 		"x", -1, "y", 0.7, "effect", 0, "color", "255 220 90", "color2", "255 255 255", "fadein", 0.05, "fadeout", 0.5, "holdtime", 3,
 		"channel", 2, "spawnflags", 1)
-	g.point("multi_manager", -1152, 0, -90, "targetname", "power_mm", "msg_power", 0, "boom", 0.2, "shake", 0.2, "alarm_snd", 0.6,
-		"server_door", 1.5, "armory_live", 2.5, "alarm_snd#2", 16, "armory_live#2", 2.5+armoryWindow, "breaker_reset", 45)
+	g.point("multi_manager", -1152, 0, -90, "targetname", "power_mm", "msg_power", armoryOpenDelay, "boom", 0.2, "shake", 0.2, "alarm_snd", 0.6,
+		"server_door", 1.5, "armory_live", armoryOpenDelay, "board_armory", armoryOpenDelay, "alarm_snd#2", 16,
+		"armory_live#2", armoryOpenDelay+armoryWindow, "board_armory#2", armoryOpenDelay+armoryWindow, "breaker_reset", 45)
 	// Only this manager toggles the master, once at each edge of the window.
 	// A blocked door may reverse in GoldSrc; that must never extend the reward.
 	g.point("multisource", -560, -500, -432, "targetname", "armory_live")
-	g.point("game_text", -1152, 0, -80, "targetname", "msg_power", "message", "POWER RESTORED!  The server room armory opens for 20 seconds.",
+	g.point("game_text", -1152, 0, -80, "targetname", "msg_power", "message", "ARMORY OPEN - 20 SECONDS. Press ARMORY in the server room for a loadout.",
 		"x", -1, "y", 0.25, "effect", 0, "color", "255 90 200", "color2", "60 230 255", "fadein", 0.05, "fadeout", 0.6, "holdtime", 5,
 		"channel", 1, "spawnflags", 1)
 	// the transformer in the park blows when power comes back
@@ -549,7 +544,7 @@ func (g *gen) weaponsAndSpawns() {
 		item{weaponCrossbow, 768, -1056, roof + 10}, item{weaponRPG, -1152, -1150, roof + 10},
 		item{weaponGauss, 1440, 352, roof + 10})
 	g.item(weaponEgon, -192, -144, 2+10) // on the ice, inside the south boards
-	g.item(weaponCrossbow, 384, 1200, roof+10)
+	g.item(weaponCrossbow, roofCrossbowX, roofCrossbowY, roof+10)
 	g.item(weaponRPG, -384, -1200, roof+10)
 	for _, h := range layout.Houses {
 		x, y := layout.L2W(h, 140, 30) // kitchen side (past the dining table), across the room from the house's weapon

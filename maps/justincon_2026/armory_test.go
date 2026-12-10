@@ -49,11 +49,15 @@ func requireArmoryEntities(t *testing.T, es []bspfile.Entity, count int, kv ...s
 
 func TestArmoryRequiresThreeDifferentBreakers(t *testing.T) {
 	es := armoryEntities()
-	for _, credit := range []string{"garage_credit", "arcade_credit", "street_credit"} {
+	for _, key := range []string{"garage", "arcade", "street"} {
+		credit, posted, badge := key+"_credit", key+"_posted", "board_"+key
 		requireArmoryEntities(t, es, 1, "classname", "func_button", "target", credit)
 		// A game_counter hits its limit on equality, so subsequent presses at a
 		// credited breaker contribute nothing until the game_counter_set resets it.
-		requireArmoryEntities(t, es, 1, "classname", "game_counter", "targetname", credit, "health", "1", "target", "breaker_credit", "spawnflags", "")
+		requireArmoryEntities(t, es, 1, "classname", "game_counter", "targetname", credit, "health", "1", "target", posted, "spawnflags", "")
+		requireArmoryEntities(t, es, 1, "classname", "multi_manager", "targetname", posted, "breaker_credit", "0", badge, "0")
+		requireArmoryEntities(t, es, 1, "classname", "func_wall", "targetname", badge)
+		requireArmoryEntities(t, es, 1, "classname", "trigger_relay", "targetname", "breaker_reset", "target", badge, "triggerstate", "0")
 		requireArmoryEntities(t, es, 1, "classname", "game_counter_set", "targetname", "breaker_reset", "target", credit, "frags", "0")
 	}
 	requireArmoryEntities(t, es, 1, "classname", "game_counter", "targetname", "breaker_credit", "target", "power_mm", "health", "3", "spawnflags", "2")
@@ -62,7 +66,8 @@ func TestArmoryRequiresThreeDifferentBreakers(t *testing.T) {
 func TestArmoryWindowAndExit(t *testing.T) {
 	es := armoryEntities()
 	requireArmoryEntities(t, es, 1, "classname", "multi_manager", "targetname", "power_mm", "server_door", "1.5",
-		"armory_live", "2.5", "armory_live#2", "22.5", "breaker_reset", "45")
+		"armory_live", "2.5", "armory_live#2", "22.5", "board_armory", "2.5", "board_armory#2", "22.5", "msg_power", "2.5", "breaker_reset", "45")
+	requireArmoryEntities(t, es, 1, "classname", "func_wall", "targetname", "board_armory")
 	requireArmoryEntities(t, es, 1, "classname", "func_door", "targetname", "server_door", "wait", "20")
 	requireArmoryEntities(t, es, 0, "target", "server_door") // no inside switch can open the door for a player outside
 	requireArmoryEntities(t, es, 1, "classname", "multisource", "targetname", "armory_live")
