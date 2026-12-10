@@ -21,29 +21,7 @@ func (g *gen) planeEngine(sy float64) {
 		}
 	}
 	g.decor = append(g.decor, g.Hull(nac, texPlaneSkin, ""))
-	// Three swept blades leave actual sky between them. The animated highlight runs across
-	// their faces and the small central spinner, instead of painting an opaque disc over the wing.
 	const hubZ = plZ1 - 6
-	for blade := range 3 {
-		a := 2 * math.Pi * float64(blade) / 3
-		section := func(r, t float64) mapkit.V2 {
-			return mapkit.V2{ey + r*math.Cos(a) - t*math.Sin(a), hubZ + r*math.Sin(a) + t*math.Cos(a)}
-		}
-		profile := []mapkit.V2{section(9, -4), section(40, -7), section(57, -1), section(61, 7), section(52, 9), section(15, 8)}
-		var bladePts []mapkit.V3
-		for _, p := range profile {
-			bladePts = append(bladePts, mapkit.V3{162, p[0], p[1]}, mapkit.V3{166, p[0], p[1]})
-		}
-		var faces []mapkit.Face
-		for _, p := range mapkit.HullPlanes(bladePts) {
-			t := mapkit.T(texTire)
-			if math.Abs(p.N[0]) > .99 {
-				t = mapkit.T(texProp).WithAxes(mapkit.V3{0, 1, 0}, mapkit.V3{0, 0, -1}).WithScale(2, 2).WithOU(-(ey - 64) / 2).WithOV((hubZ + 64) / 2)
-			}
-			faces = append(faces, mapkit.Face{N: p.N, D: p.D, Tex: t})
-		}
-		g.decor = append(g.decor, g.Brush(faces))
-	}
 	var spinner []mapkit.V3
 	for k := range 8 {
 		a := math.Pi * float64(k) / 4
@@ -83,7 +61,11 @@ func (g *gen) planeCabin() {
 	// A flat walking surface inside, with a curved cap on the aircraft's belly and crown.
 	for _, dir := range []float64{-1, 1} {
 		var pts []mapkit.V3
-		for _, x := range []float64{plX0, plX1} {
+		end := plX1
+		if dir > 0 {
+			end = cockpitRoofEdge
+		}
+		for _, x := range []float64{plX0, end} {
 			for _, dz := range []float64{52, 66, 76} {
 				z := planeAlt + dir*dz
 				w := fuselageWidth(z)
@@ -140,13 +122,12 @@ func (g *gen) planeCabin() {
 }
 
 const (
-	texPlaneBelly      = "AIR_BELLY"
-	texPlaneSide       = "AIR_SIDE"
-	texPlaneTail       = "AIR_RUDDER"
-	texPlaneWindshield = "AIR_COCKPIT"
+	texPlaneBelly = "AIR_BELLY"
+	texPlaneSide  = "AIR_SIDE"
+	texPlaneTail  = "AIR_RUDDER"
 )
 
-// The cockpit closes the front end of the cabin. At the back, a raised tail spine
+// The forward cockpit opens onto the roof. At the back, a raised tail spine
 // clears the full-width cargo opening above the lowered ramp.
 func (g *gen) planeOutside() {
 	type station struct{ x, w, h, center float64 }
@@ -156,7 +137,7 @@ func (g *gen) planeOutside() {
 	} {
 		for i := 1; i < len(stations); i++ {
 			a, b := stations[i-1], stations[i]
-			ring := aircraftRing
+			ring := cockpitNoseRing
 			if a.x < 0 {
 				ring = cargoTailRing
 			}
@@ -167,8 +148,8 @@ func (g *gen) planeOutside() {
 				if p.N[2] < -0.45 {
 					t = texPlaneBelly
 				}
-				if a.x == 334 && p.N[2] > 0.14 && p.N[2] < 0.92 {
-					t = texPlaneWindshield
+				if a.x > 0 && p.N[2] > 0.98 {
+					t = texPlaneFloor
 				}
 				if p.N[0]*a.x < -math.Abs(a.x)*0.999 && i == 1 {
 					t = texPlaneWall
@@ -179,6 +160,7 @@ func (g *gen) planeOutside() {
 		}
 	}
 	g.cargoRamp()
+	g.cockpitAccess()
 	for _, sy := range []float64{-1, 1} {
 		root := wingSection(sy*48, 164, -87, plZ1-4)
 		knee := wingSection(sy*345, 110, -87, plZ1+5)

@@ -268,13 +268,13 @@ func (k houseKit) world(x, y float64) (float64, float64) { return layout.L2W(k.h
 
 func (k houseKit) light(x, y, z float64, rgb [3]int, i int) {
 	px, py := layout.L2W(k.h, x, y)
-	k.g.light(px, py, z, rgb, i)
+	k.g.gridLight(px, py, z, rgb, i)
 }
 
 // lightNamed is one of the house's switchable lights (lights_<house>).
 func (k houseKit) lightNamed(x, y, z float64, rgb [3]int, i int) {
 	px, py := layout.L2W(k.h, x, y)
-	k.g.lightNamed(px, py, z, rgb, i, "lights_"+k.h.Name)
+	k.g.lightNamed(px, py, z, rgb, i, "lights_"+k.h.Name+"_lamps")
 }
 
 func (g *gen) house(h layout.House) {

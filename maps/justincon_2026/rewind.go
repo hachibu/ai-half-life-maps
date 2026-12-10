@@ -82,7 +82,7 @@ func (g *gen) rewindVideo() {
 	for _, y := range []float64{300, 460} {
 		for _, x := range []float64{-2050, -1930} {
 			g.decor = append(g.decor, g.box(x-30, y-20, rvH-3, x+30, y+20, rvH, texLamp))
-			g.light(x, y, rvH-24, [3]int{235, 240, 255}, 140)
+			g.gridLight(x, y, rvH-24, [3]int{235, 240, 255}, 140)
 		}
 	}
 }

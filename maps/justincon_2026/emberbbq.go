@@ -143,7 +143,7 @@ func (g *gen) emberCounter() {
 		g.sign(texEmberMenu, -1700, emY1-emT-6, 64, -1380, emY1-emT, 128, "s"),
 		g.box(-1796, 700, 76, -1694, emY1-emT, 82, texMetal), // the smoker's hood
 	)
-	g.light(-1570, 560, 112, [3]int{255, 60, 40}, 120) // the neon's red glow
+	g.gridLight(-1570, 560, 112, [3]int{255, 60, 40}, 120) // the neon's red glow
 }
 
 // emberDining is the booths along both side walls, two tables with stools in the middle and the jukebox.
@@ -186,12 +186,12 @@ func (g *gen) emberLights() {
 	for _, x := range []float64{-1700, -1504, -1310} {
 		for _, y := range []float64{330, 480} {
 			g.decor = append(g.decor, g.box(x-36, y-18, emH-3, x+36, y+18, emH, texLamp))
-			g.light(x, y, emH-24, [3]int{255, 240, 215}, 150)
+			g.gridLight(x, y, emH-24, [3]int{255, 240, 215}, 150)
 		}
 	}
 	for _, x := range []float64{-1650, -1380} {
 		g.decor = append(g.decor, g.box(x-30, 640-18, emH-3, x+30, 640+18, emH, texLamp))
-		g.light(x, 650, emH-24, [3]int{255, 235, 205}, 140)
+		g.gridLight(x, 650, emH-24, [3]int{255, 235, 205}, 140)
 	}
 }
 

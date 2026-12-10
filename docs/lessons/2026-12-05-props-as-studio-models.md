@@ -28,3 +28,5 @@ its own tree and clipnodes. A studio model shown by an env_sprite costs no leafs
   texture (`mapkit.MDLFullbright`) makes bulbs and lantern glass glow at night; give every triangle one palette
   index, because the game interpolates the index across a triangle. For a blinking string, give each colour its own
   bone and park the colour that is off far below the world in that frame.
+
+On scenery hills outside the fence, a studio model can sample darkness below its origin. JustinCon uses five-sided non-solid brush pines there, with a baked minimum on the needles. Check the shaded sides in a compiled view and count the added leafs.

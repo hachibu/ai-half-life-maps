@@ -5,7 +5,7 @@ import "fmt"
 // roomLight is one of the room's switchable lights (z is absolute).
 func (g *gen) roomLight(k houseKit, x, y, z float64, rgb [3]int, i int) {
 	px, py := k.world(x, y)
-	g.lightNamed(px, py, z, rgb, i, "bsmt_"+k.h.Name)
+	g.lightNamed(px, py, z, rgb, i, "bsmt_"+k.h.Name+"_lamps")
 }
 
 // roomSwitch puts the room's light switch on the basement's front wall, beside the door at local x.

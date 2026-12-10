@@ -68,7 +68,12 @@ func checkArrival(t *testing.T, dst bspfile.Entity, node int) float64 {
 	}
 	for _, j := range []int{node, (node + 1) % layout.FlightNodes} {
 		px, py := layout.FlightTrackPoint(j)
-		if math.Abs(x-px)+layout.FlightSpeed*.1+16 >= plX1 || math.Abs(y-py)+16 >= plY-22 {
+		reach := math.Abs(x-px) + layout.FlightSpeed*.1 + 16
+		rampHeight := plZ0 + max(0, reach-cockpitRampStart)*64/(plX1-cockpitRampStart)
+		if z < rampHeight {
+			t.Fatalf("arrival at %g intersects the cockpit ramp at %g during node %d", z, rampHeight, j)
+		}
+		if reach >= plX1 || math.Abs(y-py)+16 >= plY-22 {
 			t.Fatalf("hull at (%g,%g) outside cabin aisle at node %d", x, y, j)
 		}
 	}
@@ -112,6 +117,26 @@ func TestPlaneBoardingWindows(t *testing.T) {
 			}
 			if open {
 				es.checkBoarders(t, gate, i)
+			}
+		}
+	}
+}
+
+func TestPlaneHasNoLoosePickups(t *testing.T) {
+	sizes := make(map[string][2]int)
+	for _, texture := range textureList() {
+		sizes[texture.Name] = [2]int{64, 64}
+	}
+	g := &gen{Maker: &mapkit.Maker{Scale: scale, Sizes: sizes}}
+	g.jumpPlane()
+	if len(g.items) != 0 {
+		t.Errorf("aircraft placed loose pickups: %v", g.items)
+	}
+	for _, block := range g.ents {
+		for _, e := range bspfile.ParseEntities(block) {
+			class := e.Get("classname")
+			if strings.HasPrefix(class, "weapon_") || strings.HasPrefix(class, "ammo_") || strings.HasPrefix(class, "item_") {
+				t.Errorf("unexpected %s in the aircraft", class)
 			}
 		}
 	}

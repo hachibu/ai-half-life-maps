@@ -634,7 +634,6 @@ func textureList() []mapkit.Texture {
 	// interactive elements
 	add(texServerrack, tx.Base(texServerrack))
 	add(texBreaker, breaker)
-	add("TRANSFORMER", transformer)
 	add(texTelepad, telepad)
 	add("VENT", vent)
 	add(texServerdoor, serverdoor)

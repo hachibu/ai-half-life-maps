@@ -52,10 +52,12 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `bandroom.go` | Textures. |
 | `bandsound.go` | bandTune is 8 bars at 124 bpm in A minor (Am F C G, two bars each, about 15.5 s a loop): a kick on every beat, a snare on 2 and 4, offbeat hats, a ... |
 | `basementlights.go` | roomLight is one of the room's switchable lights (z is absolute). |
+| `battleaxetv.go` |  |
 | `boarding.go` | The path nodes on either side of each pad toggle that station once on arrival and once on departure. |
 | `cabinet_art.go` | Each 128×96 tile contains one machine's original marquee and gameplay art. |
 | `cargoramp.go` | Only the upper part of the original tail sections remains over the opening. |
 | `cars.go` | car is a parked car centred at (x, y), its length along x (alongX) or y. |
+| `cockpit.go` | Cut the upper half off the forward nose shell. |
 | `comics.go` | The shop's walls (outer faces) and height. |
 | `crossing_snow.go` | crossingRig is Prairie Crossing's original animated flake model. |
 | `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
@@ -64,8 +66,9 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `feature.go` | A feature is one self-contained addition to the map (snowmen, street furniture, ...): it lives in its own file and registers what it needs from ini... |
 | `fun.go` | Animated and toggling textures (+0.. |
 | `funsound.go` | jukeboxTune is 16 bars of a 50s-style shuffle at 120 bpm (8 s a loop... |
+| `grid.go` | Use the same calibrated RGB values as the ordinary texture lights. |
 | `hall.go` | pods are the LAN hall's eight four-seat pods. |
-| `hillpines.go` | hillPineScales are the sizes the models come in; a pine takes the nearest. |
+| `hillpines.go` | Scenery models sample lighting below their origin. |
 | `hills.go` | hillHeight is the terrain height at (x, y): 0 at the edge of the playable area, rising into rolling hills that reach 450 to 750 units at the outer ... |
 | `houses.go` | roofAccess are the ways up to the roofs that run past a house wall (x0, y0, x1, y1, world): the exterior stairs and the snowbank (roofs()) and the ... |
 | `main.go` | Layout constants (the street plan itself is in package layout). |
@@ -75,6 +78,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `propmodel.go` | Bands of the props' texture (8 shades each, dark to bright; band 0 is unused). |
 | `rewind.go` | rewindTextures registers Rewind Video's textures. |
 | `rinkloop.go` | Signs along the stage teleport, rooftop zip line and return path through the blue house. |
+| `rotors.go` | Animate the whole blade silhouette across its swept area. |
 | `routes.go` | routes are the walks that must stay passable (make test MAP=justincon_2026 walks them). |
 | `snow.go` | Prairie Crossing's animated flakes brighten and dim over a 32-second gust cycle. |
 | `snowmodel.go` | The snowman model's texture is 64 x 16 texels in bands: packed snow (32 shades, dark to bright), then coal, scarf, carrot and stick (8 shades each). |

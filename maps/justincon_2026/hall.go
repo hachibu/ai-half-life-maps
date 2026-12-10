@@ -24,10 +24,10 @@ func (g *gen) cyl(cx, cy, r, z0, z1 float64, tex string) string {
 	return g.Hull(pts, tex, "")
 }
 
-func (g *gen) tree(x, y, s float64) { g.treeAt(&g.w, x, y, 0, s, "PINE", texBark) }
+func (g *gen) tree(x, y, s float64) { g.treeAt(&g.w, x, y, 0, s, "PINE", texBark, 8) }
 
 // treeAt adds a pine standing at height z to dest, its needles and trunk in the given textures.
-func (g *gen) treeAt(dest *[]string, x, y, z, s float64, needles, bark string) {
+func (g *gen) treeAt(dest *[]string, x, y, z, s float64, needles, bark string, sides int) {
 	bot := z
 	if z != 0 { // on a slope: sink the trunk so it never floats
 		bot = z - 24
@@ -35,8 +35,8 @@ func (g *gen) treeAt(dest *[]string, x, y, z, s float64, needles, bark string) {
 	*dest = append(*dest, g.box(x-8, y-8, bot, x+8, y+8, z+40*s, bark))
 	for _, t := range [][3]float64{{36, 70, 190}, {120, 52, 260}, {190, 34, 320}} {
 		var pts []mapkit.V3
-		for k := range 8 {
-			a := 2 * math.Pi * float64(k) / 8
+		for k := range sides {
+			a := 2 * math.Pi * float64(k) / float64(sides)
 			pts = append(pts, mapkit.V3{x + t[1]*s*math.Cos(a), y + t[1]*s*math.Sin(a), z + t[0]*s})
 		}
 		*dest = append(*dest, g.Hull(append(pts, mapkit.V3{x, y, z + t[2]*s}), needles, ""))
@@ -45,7 +45,7 @@ func (g *gen) treeAt(dest *[]string, x, y, z, s float64, needles, bark string) {
 
 // xmasTree is a pine hung with baubles and lights (in its texture) with a star on top, lit.
 func (g *gen) xmasTree(x, y, s float64) {
-	g.treeAt(&g.w, x, y, 0, s, texPineXmas, texBark)
+	g.treeAt(&g.w, x, y, 0, s, texPineXmas, texBark, 8)
 	top := 320 * s
 	var star []mapkit.V3
 	for k := range 10 {
@@ -171,11 +171,11 @@ func (g *gen) tunnelDressing() {
 			c = [3]int{100, 210, 255}
 		}
 		g.decor = append(g.decor, g.box(x-6, y-6, bc-4, x+6, y+6, bc, texMetal, mapkit.Sides{Bottom: mapkit.T(texLamp)}))
-		g.light(x, y, bc-24, c, 130)
+		g.gridLight(x, y, bc-24, c, 130)
 	}
 
-	g.light(512, 740, -100, [3]int{180, 150, 255}, 70)
-	g.light(512, 500, -230, [3]int{255, 90, 200}, 80)
+	g.gridLight(512, 740, -100, [3]int{180, 150, 255}, 70)
+	g.gridLight(512, 500, -230, [3]int{255, 90, 200}, 80)
 }
 
 // ------------------------------------------------------------------ the JustinCon hall
@@ -235,12 +235,12 @@ func (g *gen) hall() {
 	if g.handleSlots[0]+g.handleSlots[1] != 12 {
 		panic("the LAN pods should show all 12 player handles")
 	}
-	g.light(0, -320, -150, [3]int{255, 120, 220}, 260)
-	g.light(0, -200, -380, [3]int{120, 200, 255}, 160)
-	g.light(0, 20, -120, [3]int{230, 220, 255}, 200)
-	g.light(-700, -250, -260, [3]int{255, 110, 90}, 160)
-	g.light(700, 250, -260, [3]int{150, 90, 255}, 160)
-	g.light(px0+48, 300, -250, [3]int{255, 255, 255}, 90)
+	g.gridLight(0, -320, -150, [3]int{255, 120, 220}, 260)
+	g.gridLight(0, -200, -380, [3]int{120, 200, 255}, 160)
+	g.gridLight(0, 20, -120, [3]int{230, 220, 255}, 200)
+	g.gridLight(-700, -250, -260, [3]int{255, 110, 90}, 160)
+	g.gridLight(700, 250, -260, [3]int{150, 90, 255}, 160)
+	g.gridLight(px0+48, 300, -250, [3]int{255, 255, 255}, 90)
 	for _, p := range [][2]float64{{-600, 150}, {-250, 0}, {250, 0}, {600, -150}, {0, 250}, {0, -250}} {
 		g.point("ambient_generic", p[0], p[1], -400, "message", "justincon_2026/fans_loop.wav", "health", 7, "spawnflags", 2, "pitch", 100, "pitchstart", 100)
 	}
@@ -299,7 +299,7 @@ func (g *gen) pod(pi int, px, py float64) {
 	case math.Abs(px) <= 300:
 		rgb = [3]int{160, 110, 255}
 	}
-	g.light(px, py, -200, rgb, 230)
+	g.gridLight(px, py, -200, rgb, 230)
 }
 
 // ------------------------------------------------------------------ interactive: "Restore the Power"
@@ -333,8 +333,8 @@ func (g *gen) restoreThePower() {
 		"x", -1, "y", 0.25, "effect", 0, "color", "255 90 200", "color2", "60 230 255", "fadein", 0.05, "fadeout", 0.6, "holdtime", 5,
 		"channel", 1, "spawnflags", 1)
 	// the transformer in the park blows when power comes back
-	g.w = append(g.w, g.box(-870, 380, 0, -800, 440, 72, "TRANSFORMER", mapkit.Sides{Top: mapkit.T(texMetal)}))
-	g.point("env_explosion", -835, 410, 84, "targetname", "boom", "iMagnitude", 150, "spawnflags", 2)
+	// The shootable cabinet itself is built by neighborhoodGrid.
+	g.point("env_explosion", -835, 410, 84, "targetname", "boom", "iMagnitude", 150, "spawnflags", 3)
 	g.point("env_shake", 0, 0, 0, "targetname", "shake", "amplitude", 8, "frequency", 30, "duration", 2.5, "radius", 5000, "spawnflags", 1)
 	for _, p := range [][3]float64{{0, 0, -300}, {-835, 410, 100}, {-560, -470, -400}} {
 		g.point("ambient_generic", p[0], p[1], p[2], "targetname", "alarm_snd", "message", "justincon_2026/alarm.wav", "health", 9,
@@ -353,14 +353,14 @@ func (g *gen) restoreThePower() {
 		g.box(220, -360, hf+32, 290, -300, hf+33, texTelepad))
 	g.bent("trigger_teleport", []string{g.box(222, -358, hf+33, 288, -302, hf+90, "AAATRIGGER")}, "target", "tele_roof")
 	g.point("info_teleport_destination", 384, 1150, roof, "targetname", "tele_roof", "angles", "0 270 0")
-	g.light(255, -330, -380, [3]int{255, 120, 230}, 90)
+	g.gridLight(255, -330, -380, [3]int{255, 120, 230}, 90)
 	// breakable north-garage door + crates that drop weapons
 	g.bent("func_breakable", []string{g.garageDoor()}, "material", 2, "health", 150, "gibmodel", "", "explodemagnitude", 0)
 	for _, c := range [][3]int{{1400, 520, 14}, {1460, 640, 8}, {1520, 520, 2}} {
 		cx, cy := float64(c[0]), float64(c[1])
 		g.bent("func_breakable", []string{g.box(cx-20, cy-20, 1, cx+20, cy+20, 41, "CRATE")}, "material", 1, "health", 30, "spawnobject", c[2])
 	}
-	g.light(1440, 576, 110, [3]int{255, 230, 190}, 110)
+	g.gridLight(1440, 576, 110, [3]int{255, 230, 190}, 110)
 	// steam-vent updraft behind S2 house: jump in to ride up to the roof
 	g.w = append(g.w, g.box(344, -1356, 0, 424, -1284, 6, "VENT"))
 	g.bent("trigger_push", []string{g.box(352, -1348, 6, 416, -1286, 176, "AAATRIGGER")}, "angles", "0 -1 0", "speed", 1100)
@@ -427,8 +427,8 @@ func (g *gen) serverRoom() {
 	g.item(weaponGauss, -600, -460, hf+10)
 	g.item(weaponEgon, -520, -460, hf+10)
 	g.item("item_battery", -560, -420, hf+10)
-	g.light(-560, -470, -360, [3]int{255, 70, 70}, 120)
-	g.light(-560, -420, -380, [3]int{200, 200, 255}, 60)
+	g.gridLight(-560, -470, -360, [3]int{255, 70, 70}, 120)
+	g.gridLight(-560, -420, -380, [3]int{200, 200, 255}, 60)
 }
 
 // ------------------------------------------------------------------ weather + wind
@@ -501,6 +501,9 @@ func (g *gen) ammo(x, y, z float64) {
 }
 
 func (g *gen) weaponsAndSpawns() {
+	// Preserve the LAN rotation independently of the shops: 25 starts on the
+	// MP5 (slot 1 of 12), followed after eight pods by AR grenades (slot 6 of 9).
+	g.weaponN = 25
 	// North-row weapons sit in the centre aisle, south-row weapons behind the chairs.
 	for _, p := range pods {
 		g.weapon(p[0], p[1]-128, hf+10)

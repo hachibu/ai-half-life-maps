@@ -18,7 +18,7 @@ func TestReusableControls(t *testing.T) {
 		sizes[texture.Name] = [2]int{64, 64}
 	}
 	g := &gen{Maker: &mapkit.Maker{Scale: scale, Sizes: sizes}}
-	want := map[string]int{"": len(layout.Houses), "band_music": 1, "juke_music": 1}
+	want := map[string]int{"": len(layout.Houses) - 2, "battleaxe_tv_N0": 1, "battleaxe_tv_N2": 1, "band_music": 1, "juke_music": 1}
 	for _, h := range layout.Houses {
 		g.house(h)
 		want["lights_"+h.Name] = 1
@@ -44,5 +44,27 @@ func TestReusableControls(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("reusable controls by target: got %v, want %v", got, want)
+	}
+}
+
+// GoldSrc's env_global mode 3 toggles a stored preference. Mode 2 permanently
+// kills it, which only becomes apparent after a second switch press and outage.
+func TestBlackoutRetainsReusableRoomSwitches(t *testing.T) {
+	g := &gen{Maker: &mapkit.Maker{Scale: scale}}
+	g.neighborhoodGrid()
+	prefs := 0
+	for _, block := range g.ents {
+		for _, e := range bspfile.ParseEntities(block) {
+			if e.Get("classname") != "env_global" || e.Get("globalstate") == "jc_mains" {
+				continue
+			}
+			prefs++
+			if e.Get("triggermode") != "3" || e.Get("initialstate") != "1" || e.Get("spawnflags") != "1" {
+				t.Errorf("switch %q does not retain a reusable, initially on state", e.Get("targetname"))
+			}
+		}
+	}
+	if prefs != 12 {
+		t.Errorf("wanted 9 house and 3 basement switches, found %d", prefs)
 	}
 }

@@ -468,7 +468,8 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 	if err != nil {
 		return err
 	}
-	door, plane := -1, -1
+	door := -1
+	var aircraft []int
 	type fan struct {
 		mi    int
 		speed float64
@@ -478,8 +479,8 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 		if kv["targetname"] == "server_door" {
 			door = mi
 		}
-		if kv["targetname"] == "plane" {
-			plane = mi
+		if kv["targetname"] == "plane" || kv["targetname"] == "plane_rotors" {
+			aircraft = append(aircraft, mi)
 		}
 		if kv["classname"] == "func_rotating" {
 			sp, _ := strconv.ParseFloat(kv["speed"], 64)
@@ -517,7 +518,7 @@ func renderChunk(p paths, ci, f0, f1 int, out string) error {
 		t := float64(fr) / fps
 		eye, tgt := cam(t)
 		dyn := map[int]renderer.Transform{door: {R: renderer.Identity, T: [3]float64{0, 0, doorH(t)}}}
-		if plane >= 0 {
+		for _, plane := range aircraft {
 			at, yaw := planeAt(t)
 			dyn[plane] = renderer.Transform{R: rz(yaw), T: at}
 		}
