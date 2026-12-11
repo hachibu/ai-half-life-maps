@@ -210,7 +210,7 @@ const pocketMax = 0.15
 // neighbours' neighbours are too, is a room's core; connected cores are one room, and every other node joins the
 // room it is nearest to (a doorway or narrow corridor ends up split between the rooms it joins). Grid points
 // left without a core nearby (ledges, narrow catwalks) form regions of their own.
-func (r *Report) regions() (cid []int, n int, adj []map[int][2]float64) {
+func (r *Report) regions() (cid []int, n int, adj []map[int][2]float64, multi map[[2]int]bool) {
 	g := r.G
 	nb := r.neighbours()
 	clr := clearance(nb)
@@ -245,7 +245,8 @@ func (r *Report) regions() (cid []int, n int, adj []map[int][2]float64) {
 			fill(i, func(int) bool { return true })
 		}
 	}
-	return cid, n, r.links(cid, n, nb)
+	adj, multi = r.links(cid, n, nb)
+	return cid, n, adj, multi
 }
 
 // neighbours is each node's neighbours either way along the grid's moves, jumps left out: a jump mostly crosses
@@ -315,24 +316,36 @@ func grow(cid []int, nb [][]int) {
 	}
 }
 
-// links are the links between regions, each with where it is (the first crossing found).
-func (r *Report) links(cid []int, n int, nb [][]int) []map[int][2]float64 {
+// doorGap is how far apart two crossings between the same pair of regions must be to count as two ways through
+// (two doors) rather than one wide doorway.
+const doorGap = 192
+
+// links are the links between regions, each with where it is (the first crossing found), and the pairs of regions
+// joined by two or more separate doorways (crossings doorGap or more apart): those are never one way in.
+func (r *Report) links(cid []int, n int, nb [][]int) ([]map[int][2]float64, map[[2]int]bool) {
 	g := r.G
 	adj := make([]map[int][2]float64, n)
 	for i := range adj {
 		adj[i] = map[int][2]float64{}
 	}
+	multi := map[[2]int]bool{}
 	for i, js := range nb {
 		for _, j := range js {
-			if a, b := cid[i], cid[j]; a != b {
-				if _, ok := adj[a][b]; !ok {
-					m := [2]float64{(g.Nodes[i].X + g.Nodes[j].X) / 2, (g.Nodes[i].Y + g.Nodes[j].Y) / 2}
-					adj[a][b], adj[b][a] = m, m
-				}
+			a, b := cid[i], cid[j]
+			if a == b {
+				continue
+			}
+			m := [2]float64{(g.Nodes[i].X + g.Nodes[j].X) / 2, (g.Nodes[i].Y + g.Nodes[j].Y) / 2}
+			first, ok := adj[a][b]
+			switch {
+			case !ok:
+				adj[a][b], adj[b][a] = m, m
+			case math.Hypot(m[0]-first[0], m[1]-first[1]) >= doorGap:
+				multi[[2]int{a, b}], multi[[2]int{b, a}] = true, true
 			}
 		}
 	}
-	return adj
+	return adj, multi
 }
 
 func (r *Report) deadEnds() {
@@ -340,7 +353,7 @@ func (r *Report) deadEnds() {
 	if len(g.Nodes) == 0 {
 		return
 	}
-	cid, nr, adj := r.regions()
+	cid, nr, adj, multi := r.regions()
 	weight := make([]int, nr)
 	members := make([][]int, nr)
 	for i, c := range cid {
@@ -387,7 +400,7 @@ func (r *Report) deadEnds() {
 			dfs(u, v)
 			sub[v] += sub[u]
 			low[v] = min(low[v], low[u])
-			if low[u] > tin[v] {
+			if low[u] > tin[v] && !multi[[2]int{v, u}] { // separate doors between the same two rooms are two ways in
 				bridges = append(bridges, bridge{v, u})
 			}
 		}

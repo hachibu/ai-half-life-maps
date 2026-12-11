@@ -129,3 +129,36 @@ func TestTiers(t *testing.T) {
 		}
 	}
 }
+
+// twoDoors is twoRooms with a second doorway at y 440..504, about 220 units from the first.
+type twoDoors struct{ twoRooms }
+
+func inDoor(y0, y1 float64) bool {
+	return y0 >= 224 && y1 <= 288 || y0 >= 440 && y1 <= 504
+}
+
+func (r twoDoors) Opaque(p [3]float64) bool {
+	x, y := p[0], p[1]
+	if x > 496 && x < 528 && y > 0 && y < 512 && p[2] > 0 && p[2] < 256 {
+		return !inDoor(y, y)
+	}
+	return r.twoRooms.Opaque(p)
+}
+
+func (r twoDoors) PlayerFree(p [3]float64) bool {
+	x, y := p[0], p[1]
+	if x+16 > 496 && x-16 < 528 {
+		q := p
+		q[0] = 100 // the same height checks, away from the wall
+		return r.twoRooms.PlayerFree(q) && inDoor(y-16, y+16)
+	}
+	return r.twoRooms.PlayerFree(p)
+}
+
+func TestTwoDoorsAreNotAChokePoint(t *testing.T) {
+	spawns := []Thing{{spawnClass, [3]float64{100, 100, 37}}, {spawnClass, [3]float64{900, 400, 37}}}
+	r := Analyze("twodoors", twoDoors{}, spawns, nil, nil, 100000)
+	if len(r.Chokes) != 0 {
+		t.Errorf("two doors 216 units apart make %d choke points, want none: %+v", len(r.Chokes), r.Chokes)
+	}
+}
