@@ -10,7 +10,7 @@ import (
 
 // Snowmen are studio models, not brushes: round brushes out in the open split the world's BSP into hundreds of
 // leafs each, and the map is near its leaf limit. Each one stands inside an invisible func_breakable box; breaking
-// the box (shoot it, crowbar it) throws gibs and switches the model off.
+// the box (shoot it, crowbar it) throws clumps of snow (snowgib.mdl) and switches the model off.
 
 // The snowman model's texture is 64 x 16 texels in bands: packed snow (32 shades, dark to bright), then coal,
 // scarf, carrot and stick (8 shades each). The model's normals all point up, so shading is baked in: each vertex
@@ -213,7 +213,7 @@ func (g *gen) snowmenEnts() {
 		g.point("env_sprite", s.x, s.y, 0, "targetname", name, "model", "models/justincon_2026/snowman_"+s.facing+".mdl",
 			"spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
 		g.bent("func_breakable", []string{g.box(s.x-26, s.y-26, 0, s.x+26, s.y+26, 150, "SNOWMAN")},
-			"material", 4, "health", 60, "target", name, "rendermode", 2, "renderamt", 0)
+			"material", 4, "gibmodel", snowGib, "health", 60, "target", name, "rendermode", 2, "renderamt", 0)
 	}
 }
 
@@ -224,8 +224,29 @@ func init() {
 	})
 }
 
-// writeSnowmen saves the models (one per facing used).
+// snowGib is what a broken snowman throws: Half-Life's breakables only come with glass, wood, metal, flesh,
+// cinder-block, tile, computer and rock gibs, so a snowman (material 4, for the crunch) brings its own. The game
+// throws many copies of the model at random spins, so one clump is enough.
+const snowGib = "models/justincon_2026/snowgib.mdl"
+
+// snowGibModel is a fist-sized clump of packed snow: a lump with two smaller lumps stuck to it.
+func snowGibModel() *mapkit.StudioModel {
+	m := &smMesh{turn: func(p mapkit.V3) mapkit.V3 { return p }}
+	m.ball(mapkit.V3{0, 0, 0}, 5)
+	m.ball2(mapkit.V3{4, 2, 2}, 3.5, smSnow)
+	m.ball2(mapkit.V3{-3, -3, -1}, 3, smSnow)
+	m.piece()
+	zero := []mapkit.V3{{}, {}}
+	return &mapkit.StudioModel{
+		Name: "snowgib.mdl", FPS: 1, Frames: 2, Bones: [][]mapkit.V3{zero}, Tex: snowmanTexture(), Parts: m.parts,
+	}
+}
+
+// writeSnowmen saves the models (one per facing used) and the snow gib.
 func writeSnowmen(valve string) error {
+	if err := snowGibModel().WriteMDL(filepath.Join(valve, snowGib)); err != nil {
+		return err
+	}
 	done := map[string]bool{}
 	for _, s := range snowmen {
 		if done[s.facing] {

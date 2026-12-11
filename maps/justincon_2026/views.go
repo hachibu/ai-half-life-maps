@@ -22,7 +22,7 @@ func views() []mapkit.View {
 		v("gridCabinet", -1016, 294, 98, -835, 410, 40),
 		v("battleaxeTV", -1193, 946, 64, -1123, 946, 56),
 		v("propeller", -330, -160, 935, -163, -250, 905), v("boardingPad", 0, 140, 70, 0, 370, 60),
-		v("flakGun", -690, 90, 95, -800, 0, 55), v("westStreetEnd", -2630, -8, 68, -2984, -68, 36),
+		v("flakGun", -690, 90, 95, -800, 0, 62), v("westStreetEnd", -2630, -8, 68, -2984, -68, 36),
 		v("tacoGraffiti", -2060, -426, 71, -2240, -515, 67),
 		v("zipLine", 150, 200, 110, 384, 846, 200),
 		v("tvRoom", -1302, 946, 60, -1117, 946, 56),
@@ -40,7 +40,7 @@ func views() []mapkit.View {
 		v("fieldGauss", fieldGaussX+420, fieldGaussY-420, 110, fieldGaussX, fieldGaussY, 10), // the gauss under its lamp
 		v("fieldEgon", fieldEgonX+420, fieldEgonY+420, 110, fieldEgonX, fieldEgonY, 10),      // the egon under its lamp
 		// 8-unit stairs
-		v("basementStairs", 234, 1224, -120, 584, 1224, -30), v("hallStairs", -690, 360, -390, -792, 40, -190),
+		v("basementStairs", 234, 1224, -120, 584, 1224, -30), v("hallStairs", -690, 360, -390, -792, 40, -190), v("crescentDoor", 690, -360, -390, 792, -40, -190),
 		v("kitchenStairs", 484, 996, 60, 606, 1184, 0), v("serverDoor", -510, -130, -400, -510, -384, -415), v("serverExitPad", -568, -516, -391, -482, -406, -430),
 		v("stageSteps", 0, -60, -415, 0, -280, -455), v("roofStairs", -1620, 820, 100, -1440, 1110, 50),
 		// snowfall against the sky and the north row, from the park
