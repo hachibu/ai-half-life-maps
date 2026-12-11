@@ -48,6 +48,7 @@ func holes() []hole {
 		hs = append(hs, hole{px0, 832 - 12*fj, px1, 844 - 12*fj, bf - 8*fj, zh, texStep, texTunnelwall})
 	}
 	hs = append(hs, hole{rhX0, rhY0, rhX1, rhY1, hc, 0, texTunnelwall, ""}) // the thin-ice pool (rinkhole.go)
+	hs = append(hs, lanDropHole())                                          // the drop into the LAN hall (landrop.go)
 	return append(hs, hole{px0, 384, px1, 616, -320, -192, texTunnelfloor, texTunnelwall})
 }
 
