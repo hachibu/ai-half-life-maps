@@ -116,9 +116,7 @@ const (
 	texRinkboard     = "RINKBOARD"
 	texRoofsnow      = "OUT_SND2"
 	texShutter       = "SHUTTER"   // painted louvred window shutters
-	texHillsnow      = "OUT_DIRT1" // snow on the hills around the town (seen from afar: coarse scale)
-	texPineFar       = "PINEFAR"   // the hillside pines' needles and bark: drawn like PINE and BARK, coarse scale
-	texBarkFar       = "BARKFAR"   //
+	texHillsnow      = "OUT_DIRT1" // snow on the hills around the town (seen from afar: coarse scale)   // the hillside pines' needles and bark: drawn like PINE and BARK, coarse scale   //
 	texNull          = "NULL"      // tool texture: faces nobody sees (not drawn, not lit)
 	texClip          = "CLIP"      // tool texture: invisible, blocks players
 	texCarlamp       = "CARLAMP"   // headlight lens

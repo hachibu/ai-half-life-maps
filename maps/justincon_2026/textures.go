@@ -582,11 +582,9 @@ func textureList() []mapkit.Texture {
 	}
 	add(texGaragedoor, garagedoor)
 	add(texBark, bark)
-	add(texBarkFar, bark)
 	add("PINE", pine)
 	add(texPineXmas, pineXmas)
 	add(texStar, tx.Solid(16, 16, col{255, 215, 60}))
-	add(texPineFar, pine)
 	add("SNOWMAN", noiseTex(32, 32, 2, 0.3, 0.7, col{215, 220, 232}, col{245, 247, 252}))
 	add(texCoal, noiseTex(16, 16, 1, 1, 0, col{10, 10, 12}, col{40, 40, 44}))
 	add("CARROT", noiseTex(16, 16, 1, 1, 0, col{200, 90, 20}, col{240, 130, 40}))
