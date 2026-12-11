@@ -12,8 +12,8 @@ release then had no walkthrough reel for it, and the human had to ask for one in
 
 ## Why
 
-Nothing fails when a map has no video: the release workflow only builds one when `maps/<map>/video/` exists
-(`hashFiles(...) != ''`), and the template and checklist for a new map never mention it. The walkthrough is one of the
+Nothing fails when a map has no video (releases don't render videos; `make video` builds one only when
+`maps/<map>/video/` exists), and the template and checklist for a new map never mention it. The walkthrough is one of the
 things players get with every map, so a missing one is easy to miss and only a human notices.
 
 ## Rule

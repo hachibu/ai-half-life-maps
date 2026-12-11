@@ -24,7 +24,7 @@ the layout changed. For changes players don't fight around (decoration, sound), 
 
 ## Screenshots
 
-<!-- CI does not post screenshots on pull requests (it only checks that the map compiles); main renders them after merge.
+<!-- CI does not post screenshots on pull requests (it only checks that the map compiles), and releases render none.
 Run `make baseline`, edit, `make views`, `make compare` and paste build/compare_<map>.png here.
 
 Every change a player can see needs at least one shot aimed at it. Add a view to your zone's Views

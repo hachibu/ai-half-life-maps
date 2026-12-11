@@ -4,11 +4,11 @@ package main
 //
 // Main README: the block between <!-- maps:start --> and <!-- maps:end --> gets a table of every map (from
 // maps/*/map.toml: title, description, `hero` view, `order` (a number; lowest first, default last), and `gallery`,
-// a comma-separated list of extra views to show small; default the first three after the hero), with links to
-// its walkthrough video (maps with a video/ program) and its playable zip in the latest release.
+// a comma-separated list of extra views to show small; default the first three after the hero), with a link to
+// its playable zip in the latest release.
 // Map READMEs: the block between <!-- screenshots:start --> and <!-- screenshots:end --> (appended if missing)
-// gets every view the map program lists (`go run ./maps/<map> views`). Images are the screenshots CI renders for main on every release (the
-// `previews` branch, main/<map>/<view>.jpg), so they stay current without committing images. Their URLs carry a
+// gets every view the map program lists (`go run ./maps/<map> views`). Images are the screenshots stored on the
+// `previews` branch (main/<map>/<view>.jpg), so README images aren't committed. Releases no longer refresh them. Their URLs carry a
 // version (`?v=<previews commit>`) so browsers fetch new images after `make readme V=<commit>`; without V the
 // version already in README.md is kept.
 
@@ -38,7 +38,6 @@ var reImgVersion = regexp.MustCompile(`/previews/main/[^"?]+\.jpg\?v=([\w.-]+)`)
 
 type mapMeta struct {
 	dir, title, description, hero string
-	video                         bool
 	order                         int
 	views, gallery                []string
 }
@@ -133,7 +132,6 @@ func loadMaps(root string) ([]mapMeta, error) {
 			m.hero = vs[0]
 		}
 		m.gallery = galleryViews(kv["gallery"], m.hero, vs)
-		m.video = exists(filepath.Join(d, "video"))
 		for _, v := range append([]string{m.hero}, m.gallery...) {
 			if !slices.Contains(vs, v) {
 				return nil, fmt.Errorf("%w: %s in maps/%s/map.toml", errNoView, v, name)
@@ -191,15 +189,11 @@ func releaseURL(repo, file string) string {
 }
 
 // mapRow is one map's table row (HTML, so the cell can hold a heading): its hero shot, then title, description,
-// watch and download links, and its gallery as thumbnails.
+// download link, and its gallery as thumbnails.
 func mapRow(repo, version string, m mapMeta) []string {
 	esc := html.EscapeString
-	links := []string{}
-	if m.video {
-		links = append(links, fmt.Sprintf(`▶ <b><a href="%s">Watch the walkthrough</a></b>`, releaseURL(repo, m.dir+"_demo.mp4")))
-	}
-	links = append(links, fmt.Sprintf(`⬇ <b><a href="%s">Download</a></b>`, releaseURL(repo, m.dir+".zip")),
-		fmt.Sprintf(`<a href="maps/%s/">More screenshots</a>`, m.dir))
+	links := []string{fmt.Sprintf(`⬇ <b><a href="%s">Download</a></b>`, releaseURL(repo, m.dir+".zip")),
+		fmt.Sprintf(`<a href="maps/%s/">More screenshots</a>`, m.dir)}
 	var thumbs []string
 	for _, v := range m.gallery {
 		thumbs = append(thumbs, fmt.Sprintf(`<a href="maps/%s/"><img src="%s" alt="%s" width="130"></a>`,

@@ -1,11 +1,9 @@
 name: main-publish-release
 
 # On every push to main: build and test every map
-# (reusing a cached compile when the map's fingerprint matches), render the walkthrough video of every map that has
-# one (maps/<map>/video/; reused from cache when the map's code and the tools are unchanged), publish the playable zips and the
-# videos (one <map>_demo.mp4 each: 30 to 40 s of highlights, under Discord's 10 MB upload limit) as a GitHub release, and store screenshots on the `previews`
-# branch as the "before" for pull requests. READMEs link releases/latest/download/<map>_demo.mp4. GitHub
-# emails the owner if it fails.
+# (reusing a cached compile when the map's fingerprint matches) and publish the playable zips as a GitHub release.
+# Releases render no walkthrough videos or screenshots: `make video MAP=<map>` and `make views MAP=<map>` make them
+# locally. GitHub emails the owner if it fails.
 on:
   push:
     branches: [main]
@@ -39,8 +37,7 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.mod
       # A map whose fingerprint (`make buildkey`) matches a compile cached on main isn't lit again (PR caches are
-      # private to the PR, so the merged map itself is still compiled once here). A video is rendered again only when
-      # the map's code, the tools or the Makefile changed. Tests and screenshots always run.
+      # private to the PR, so the merged map itself is still compiled once here). Tests always run.
       - name: Fingerprint ${{ matrix.map }}
         id: key
         run: echo "key=compiled-${{ matrix.map }}-$(make -s buildkey MAP=${{ matrix.map }})" | tee -a "$GITHUB_OUTPUT"
@@ -72,35 +69,10 @@ jobs:
         if: steps.compiled.outputs.cache-hit == 'true'
         run: make build/bin/ci && build/bin/ci package ${{ matrix.map }}
       - run: make test MAP=${{ matrix.map }}
-      - run: make views MAP=${{ matrix.map }}
-      - name: Reuse the walkthrough video if nothing it depends on changed
-        id: video
-        if: hashFiles(format('maps/{0}/video/*', matrix.map)) != ''
-        uses: actions/cache/restore@v4
-        with:
-          path: build/${{ matrix.map }}/${{ matrix.map }}_demo.mp4
-          key: video-${{ matrix.map }}-${{ hashFiles(format('maps/{0}/**', matrix.map), format('!maps/{0}/README.md', matrix.map), 'tools/**', 'go.mod', 'Makefile') }}
-      - name: Walkthrough video, Discord size (maps with video/; a failed video doesn't hold up the release)
-        id: render
-        if: hashFiles(format('maps/{0}/video/*', matrix.map)) != '' && steps.video.outputs.cache-hit != 'true'
-        continue-on-error: true
-        timeout-minutes: 40
-        run: |
-          command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
-          make video MAP=${{ matrix.map }}
-      - name: Save the walkthrough video
-        if: steps.render.outcome == 'success'
-        uses: actions/cache/save@v4
-        with:
-          path: build/${{ matrix.map }}/${{ matrix.map }}_demo.mp4
-          key: video-${{ matrix.map }}-${{ hashFiles(format('maps/{0}/**', matrix.map), format('!maps/{0}/README.md', matrix.map), 'tools/**', 'go.mod', 'Makefile') }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.map }}
-          path: |
-            build/${{ matrix.map }}/${{ matrix.map }}.zip
-            build/${{ matrix.map }}/${{ matrix.map }}_demo.mp4
-            build/${{ matrix.map }}/previews/
+          path: build/${{ matrix.map }}/${{ matrix.map }}.zip
 
   publish:
     needs: build
@@ -125,13 +97,12 @@ jobs:
           # the tag again each time, and a failure prints what GitHub answers so the cause can be found.
           SUBJECT=$(git log -1 --format=%s)
           TITLE="$(date -u '+%b %-d, %Y') · $SUBJECT"          # "Nov 26, 2026 · <the merged change>"
-          VIDEOS=$(ls dist/*/*_demo.mp4 2>/dev/null || true)     # missing if a video failed to render
           for ATTEMPT in 1 2 3; do
             DAY="v$(date -u +%Y.%m.%d)"
             N=$(git ls-remote --tags origin "refs/tags/$DAY" "refs/tags/$DAY.*" | wc -l)
             TAG="$DAY"; [ "$N" -gt 0 ] && TAG="$DAY.$((N + 1))"
             echo "release $TAG (attempt $ATTEMPT): $TITLE"
-            if gh release create "$TAG" dist/*/*.zip $VIDEOS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            if gh release create "$TAG" dist/*/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "$TITLE" --generate-notes; then exit 0; fi
             echo "::group::what GitHub answers (attempt $ATTEMPT)"
             gh api -i "repos/$GITHUB_REPOSITORY/releases?per_page=1" 2>&1 | grep -iE '^(HTTP|x-accepted|x-github-request-id|x-ratelimit|retry-after)' || true
@@ -141,26 +112,3 @@ jobs:
           done
           exit 1
 
-  screenshots:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: go.mod
-      - name: Build the CI helpers (tools/cmd/ci)
-        run: go build -o build/bin/ci ./tools/cmd/ci
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-      - name: Store main's screenshots on the previews branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch origin previews:previews; then git worktree add pv previews; else git worktree add --orphan -b previews pv; fi
-          build/bin/ci previews store artifacts pv main
-          cd pv && git add -A
-          git diff --cached --quiet || git commit -qm "Screenshots of main at ${GITHUB_SHA::7}"
-          for i in 1 2 3 4 5; do git push origin HEAD:previews && break; sleep $((i * 3)); git pull --rebase -q origin previews; done
