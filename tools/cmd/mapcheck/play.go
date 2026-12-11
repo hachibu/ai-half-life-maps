@@ -16,8 +16,8 @@ import (
 // use about 25,000).
 const maxPlayNodes = 400_000
 
-// playReport prints the gameplay report and, given a path, draws the plan. It never fails the build: its
-// "look at" list is for a designer to weigh.
+// playReport prints the gameplay report and, given a path, draws the plan. Its "look at" list is for a designer
+// to weigh; its hard rules exit 1 when broken (after the report and plan are written).
 func playReport(m *bspfile.BSP, bspPath string, args []string) {
 	var spawns, pickups []play.Thing
 	for _, e := range m.Entities {
@@ -47,6 +47,31 @@ func playReport(m *bspfile.BSP, bspPath string, args []string) {
 		}
 		fmt.Println("\nplan:", args[0])
 	}
+	failed, err := r.PrintRules(os.Stdout, rules(name))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	if failed {
+		os.Exit(1)
+	}
+}
+
+// rules reads the map's hard-rule allowances from maps/<name>/map.toml (run from the repo root, as make does).
+// A missing file or key means no allowance.
+func rules(name string) play.Rules {
+	var r play.Rules
+	b, err := os.ReadFile(filepath.Join("maps", name, "map.toml"))
+	if err != nil {
+		return r
+	}
+	for line := range strings.SplitSeq(string(b), "\n") {
+		k, v, ok := strings.Cut(line, "=")
+		if ok && strings.TrimSpace(k) == "play_spawn_pairs_in_sight" {
+			r.SpawnPairsInSight, _ = strconv.Atoi(strings.Trim(strings.TrimSpace(v), `"`))
+		}
+	}
+	return r
 }
 
 // specials reads the ladders, push triggers, teleports and gravity triggers from the map's entities.
@@ -64,6 +89,8 @@ func specials(m *bspfile.BSP) *play.Specials {
 			continue
 		}
 		switch e.Get("classname") {
+		case "func_door", "func_door_rotating", "func_plat", "func_platrot", "func_train", "func_tracktrain", "func_trackchange":
+			sp.Movers = append(sp.Movers, b)
 		case "func_ladder":
 			sp.Ladders = append(sp.Ladders, b)
 		case "trigger_push":

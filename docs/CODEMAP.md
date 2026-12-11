@@ -12,7 +12,7 @@ Command _template is the starter map: copy this folder to start a new map (the f
 |---|---|
 | `helpers.go` | box is an axis-aligned brush in Valve 220 format. |
 | `main.go` |  |
-| `zone_room.go` | Zone "room": a lit room with four spawns, a crate you climb by 8-unit stairs and two weapons. |
+| `zone_room.go` | Zone "room": four lit rooms around a pillar, joined in a ring by doorways, with a spawn in each, a crate you climb by 8-unit stairs and two weapons. |
 
 ## maps/battleaxecombatleague
 
@@ -265,6 +265,7 @@ Package play measures how a compiled deathmatch map plays: where players can sta
 | `plan.go` | The plan's colours: Plan draws the walk grid from above, one panel per floor level. |
 | `print.go` | printer writes report lines and collects the "look at" list. |
 | `report.go` | Thing is a spawn or pickup the report measures: Analyze builds the walk grid and measures it, Print writes it out. |
+| `rules.go` | Rules are a map's allowances for the hard rules. |
 
 ## tools/renderer
 

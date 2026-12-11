@@ -6,3 +6,6 @@ skyname = "justincon_2026"
 description = "Three ways into a 32-PC LAN hall beneath a snowy prairie neighbourhood. Enter through Raymond's arcade, Brent's band room or the balcony in Justin's house. Includes the Restore the Power event."
 hero = "street"
 gallery = "reveal, compRoom, bluehouse"
+# Spawn pairs that see each other within fighting range when the rule came in (make play's hard rules); it may
+# only go down: lower it when you fix one, never raise it.
+play_spawn_pairs_in_sight = "5"
