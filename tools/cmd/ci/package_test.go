@@ -7,8 +7,9 @@ import (
 	"testing"
 )
 
-// TestPackageIncludesSources checks the release zip carries the map's source files next to the playable valve/ folder.
-func TestPackageIncludesSources(t *testing.T) {
+// TestPackageLeavesOutSources checks the release zip carries the playable valve/ folder and the README, but not the
+// generated .map and .wad.
+func TestPackageLeavesOutSources(t *testing.T) {
 	root := t.TempDir()
 	bd := filepath.Join(root, "build", "demo")
 	for path, body := range map[string]string{
@@ -36,9 +37,14 @@ func TestPackageIncludesSources(t *testing.T) {
 	for _, f := range r.File {
 		got[f.Name] = true
 	}
-	for _, want := range []string{"valve/maps/demo.bsp", "README.md", "source/demo.map", "source/demo.wad"} {
+	for _, want := range []string{"valve/maps/demo.bsp", "README.md"} {
 		if !got[want] {
 			t.Errorf("zip is missing %s; has %v", want, got)
+		}
+	}
+	for _, unwanted := range []string{"source/demo.map", "source/demo.wad"} {
+		if got[unwanted] {
+			t.Errorf("zip has %s; sources stay out of the release", unwanted)
 		}
 	}
 }
