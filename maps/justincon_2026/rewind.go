@@ -111,6 +111,7 @@ func smallSign(text string, bg, fg col, size float64) func() *paint.Canvas {
 // rewindTextures registers Rewind Video's textures.
 func rewindTextures(add func(string, tx.Draw)) {
 	add(texBlock, tx.Base("CONCRETE"))
+	add(texEndiTag, endiGraffiti)
 	add(texRewindSign, rewindSign)
 	add(texReturns, smallSign("RETURNS", col{20, 20, 24}, col{255, 210, 40}, 9))
 }
