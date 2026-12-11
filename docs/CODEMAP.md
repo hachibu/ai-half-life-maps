@@ -82,6 +82,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `propmodel.go` | Bands of the props' texture (8 shades each, dark to bright; band 0 is unused). |
 | `rewind.go` | rewindTextures registers Rewind Video's textures. |
 | `rinkbench.go` | The seat and 44-unit backrest are solid to players and gunfire. |
+| `rinkcover.go` | bankHull is one lump of the bank, in its own frame (x along the bank, y across it), rotated into place: a wide base tapering to a rounded crest. |
 | `rinkhole.go` | rinkHole is the pit under the patch, its water, the breakable ice and the tank under the hall ceiling. |
 | `rinkloop.go` | Signs along the stage teleport, rooftop zip line and return path through the blue house. |
 | `rooftoplanding.go` | On the blue side of the eastern bridge, away from the fixed teleport arrival. |

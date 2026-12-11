@@ -190,6 +190,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - Build furniture and props as one studio model with a few invisible clip boxes, not as brushes (justincon_2026; [details](docs/lessons/2026-12-08-decor-costs-clipnodes-models-are-free.md))
 - Texture every side of a building players can see, not only its front: render the row from the alleys and from above (venicecanal; [details](docs/lessons/2026-12-09-texture-every-visible-side-of-a-building.md))
 - Make swimmable water a world brush with a ! texture over a bed deeper than a player; leave 4 units or less to the ledge or give steps (venicecanal; [details](docs/lessons/2026-12-09-water-is-a-world-brush.md))
+- Build cover from solid world brushes at least 72 tall; clip brushes and studio models stop players, not bullets or sight (justincon_2026; [details](docs/lessons/2026-12-11-cover-is-world-brushes.md))
 
 **Lighting**
 
