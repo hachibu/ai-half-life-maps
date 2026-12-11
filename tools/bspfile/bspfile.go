@@ -588,6 +588,12 @@ func (m *BSP) WorldHeads() [4]int {
 // Solid reports whether point p is inside solid in the render hull.
 func (m *BSP) Solid(p [3]float64) bool { return m.Hull0(m.WorldHeads()[0], p) == ContentsSolid }
 
+// Opaque reports whether point p blocks sight: anything in the render hull but open air and water (solid and sky).
+func (m *BSP) Opaque(p [3]float64) bool {
+	c := m.Hull0(m.WorldHeads()[0], p)
+	return c != ContentsEmpty && c != ContentsWater
+}
+
 // InWater reports whether point p is inside water in the render hull.
 func (m *BSP) InWater(p [3]float64) bool { return m.Hull0(m.WorldHeads()[0], p) == ContentsWater }
 
