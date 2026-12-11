@@ -27,7 +27,6 @@ const (
 	texCurtain    = "CURTAIN"
 	texLegends    = "LEGENDTAPES"
 	texSecret     = "SECRETSIGN"
-	texGun        = "GUNMETAL"
 	texSandbag    = "OUT_SNBAG" // dirt footsteps (Half-Life's materials.txt)
 	texZipSign    = "ZIPSIGN"
 	texArcMarquee = "ARCMARQUEE"
@@ -53,20 +52,18 @@ func (g *gen) fun() {
 // ---------------------------------------------------------------- park: the flak gun
 
 // flakGun is a func_tank on a sandbag emplacement at the west of the park, under the plane's loop: stand behind
-// it and use it to aim (it turns all the way round and points up to 70 degrees).
+// it and use it to aim (it turns all the way round and points up to 70 degrees). It is the water tower's turret
+// (turretGun) on the same swivel column (turretPost), so the two mounted guns match.
 func (g *gen) flakGun() {
-	const px, py, pz = -800.0, 0.0, 58.0
-	g.w = append(g.w, g.box(px-40, py-36, 0, px+28, py+36, 16, texSandbag),
-		g.cyl(px, py, 10, 16, pz-10, texGun))
-	g.bent("func_tank", []string{
-		g.box(px-14, py-14, pz-10, px+14, py+14, pz+10, texGun),
-		g.box(px+14, py-3, pz-3, px+72, py+3, pz+3, texGun), // the barrel, along +x
-		g.box(px+72, py-5, pz-5, px+80, py+5, pz+5, texGun), // its muzzle
-		g.box(px-4, py-4, pz-4, px+4, py+4, pz+4, "ORIGIN"),
-	}, "targetname", "flak", "yawrate", 120, "yawrange", 180, "yawtolerance", 15, "pitchrate", 90, "pitchrange", 70,
-		"pitchtolerance", 5, "barrel", 80, "barrelz", 0, "firerate", 8, "bullet", 3, "bullet_damage", 12, "spread", 1,
-		"persistence", 1, "spawnflags", 32, "angles", "0 0 0")
-	g.bent("func_tankcontrols", []string{g.box(px-40, py-30, 16, px-16, py+30, 90, "AAATRIGGER")}, "target", "flak")
+	const px, py, floor = -800.0, 0.0, 16.0
+	const pz = floor + 49 // the trunnion, at the tower turret's height above its floor
+	g.w = append(g.w, g.box(px-40, py-36, 0, px+28, py+36, floor, texSandbag))
+	g.placeTurretPost(px, py, floor)
+	g.bent("func_tank", g.turretGun(px, py, pz), "targetname", "flak", "yawrate", 120, "yawrange", 180, "yawtolerance", 15,
+		"pitchrate", 90, "pitchrange", 70, "pitchtolerance", 5, "barrel", 75, "barrelz", 0, "firerate", 8, "bullet", 3,
+		"bullet_damage", 12, "spread", 1, "persistence", 1, "spawnflags", 32, "angles", "0 0 0",
+		"spriteflash", towerFlash, "spritescale", 0.55)
+	g.bent("func_tankcontrols", []string{g.box(px-48, py-30, floor, px-24, py+30, 90, "AAATRIGGER")}, "target", "flak")
 }
 
 // ---------------------------------------------------------------- the zip line
@@ -325,7 +322,6 @@ func funTextures(add func(string, tx.Draw)) {
 	add(texLegends, legendTapes)
 	add(texSecret, secretSign)
 	add(texArcMarquee, smallSign("SNOW INVADERS", col{20, 10, 40}, col{120, 255, 160}, 8))
-	add(texGun, noiseTex(32, 32, 1, 0.2, 0.8, col{40, 46, 40}, col{70, 80, 70}))
 	add(texSandbag, sandbag)
 	add(texZipSign, smallSign("ZIP LINE", col{240, 200, 30}, col{20, 20, 20}, 10))
 }

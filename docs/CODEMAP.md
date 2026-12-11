@@ -92,7 +92,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `tacograffiti.go` | Hand-drawn paint strokes for the two lines on the pickup lane's stucco. |
 | `tacotower.go` | The building's walls (outer faces), the tower and the lane. |
 | `textures.go` | drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across the tile, so it repeats without se... |
-| `towerturret.go` | The brush model's local +X runs along the barrel. |
+| `towerturret.go` | turretGun is the turret's brush model, centred on its trunnion at (x, y, z). |
 | `tunnel.go` | tunnelArrow is a neon arrow (pointing left when left is set) on a dark panel. |
 | `upstairs.go` | backWindow is the x span of the ground floor's back window: two-story houses move it off the stairs. |
 | `views.go` | views are the preview shots (name, eye, target); make views MAP=justincon_2026 renders them. |

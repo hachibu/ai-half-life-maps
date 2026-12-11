@@ -26,3 +26,7 @@ the same brushes in 2048-unit chunks.
 - To make room, trade scenery for it: the hills' cell size (coarser terrain), hill pines as studio models, and fewer
   street pines, Christmas trees and snowmen freed about 960 leafs for the shops (#173) without touching anything
   players use. Free leafs from scenery nobody walks on before cutting rooms.
+- Brush models that move (a `func_tank`, a train) count too, and their brushes can't become a studio model: a
+  second copy of the tower turret cost about 78 leafs, and its two decorative barrel rings alone 32 per gun
+  (#226). Put the fixed parts (a swivel post) in a studio model inside an invisible clip box, and keep a moving
+  model's trim to what reads from a distance.
