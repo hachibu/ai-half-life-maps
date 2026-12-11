@@ -16,8 +16,8 @@ const readmeName = "README.md"
 
 // cmdPackage makes a built map a drop-in zip. build/<MAP>/valve/ is laid out like the game's valve/ folder
 // (maps/, gfx/env/, models/, sprites/, sound/). This copies the compiled .bsp into it, writes maps/<MAP>.res so servers
-// send the custom files to joining players, and zips valve/ plus the map's README and its source files (source/<MAP>.map
-// and source/<MAP>.wad, for anyone who wants to open or recompile the map) into build/<MAP>/<MAP>.zip.
+// send the custom files to joining players, and zips valve/ plus the map's README into build/<MAP>/<MAP>.zip. The
+// generated .map and .wad stay out of the zip: players only need what the game loads.
 func cmdPackage(root, name string) error {
 	bd := filepath.Join(root, "build", name)
 	valve := filepath.Join(bd, "valve")
@@ -46,12 +46,8 @@ func cmdPackage(root, name string) error {
 		return err
 	}
 	zpath := filepath.Join(bd, name+".zip")
-	sources := []zipFile{
-		{filepath.Join(root, "maps", name, readmeName), readmeName},
-		{filepath.Join(bd, name+".map"), "source/" + name + ".map"},
-		{filepath.Join(bd, name+".wad"), "source/" + name + ".wad"},
-	}
-	if err := writeZip(zpath, bd, valve, sources); err != nil {
+	extra := []zipFile{{filepath.Join(root, "maps", name, readmeName), readmeName}}
+	if err := writeZip(zpath, bd, valve, extra); err != nil {
 		return err
 	}
 	rel, _ := filepath.Rel(root, zpath)
@@ -82,7 +78,7 @@ func filesUnder(base, sub string) ([]string, error) {
 type zipFile struct{ path, name string }
 
 // writeZip stores every file under valve (named relative to bd, e.g. valve/maps/x.bsp), then the extra files that
-// exist (the README and the map's source files).
+// exist (the map's README).
 func writeZip(zpath, bd, valve string, extra []zipFile) (err error) {
 	files, err := filesUnder(bd, filepath.Base(valve))
 	if err != nil {
