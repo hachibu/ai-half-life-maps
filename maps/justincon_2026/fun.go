@@ -157,7 +157,7 @@ func (g *gen) takeScratch() []string {
 
 // lightNamed is a light the given switch can turn off and on.
 func (g *gen) lightNamed(x, y, z float64, rgb [3]int, i int, name string) {
-	g.point("light", mapkit.Round(x), mapkit.Round(y), mapkit.Round(z), "_light", fmt.Sprintf("%d %d %d %d", rgb[0], rgb[1], rgb[2], i), "targetname", name)
+	g.point("light", mapkit.Round(x), mapkit.Round(y), mapkit.Round(z), "_light", fmt.Sprintf("%d %d %d %d", rgb[0], rgb[1], rgb[2], dimBasement(z, i, basementDim)), "targetname", name)
 }
 
 // ---------------------------------------------------------------- shops: alarms, jukebox, the back room
