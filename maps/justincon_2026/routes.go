@@ -122,5 +122,6 @@ func routes() []mapkit.Route {
 	rs = append(rs, rooftopLandingRoutes()...)
 	rs = append(rs, rinkBenchRoutes()...)
 	rs = append(rs, rinkHoleRoutes()...)
+	rs = append(rs, lanDropRoutes()...)
 	return rs
 }
