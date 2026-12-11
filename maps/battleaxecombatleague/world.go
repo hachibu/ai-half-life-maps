@@ -14,6 +14,11 @@ const (
 	conc0, conc1 = a0 + dep*nt, 2040.0
 	concZ        = 64 + 16*(nt-1) // concourse height: the last lower tier's
 	tunX, roomX  = 64.0, 256.0    // blue tunnel / blue locker room half widths (side 2)
+	sideX0       = 168.0          // the blue side tunnels run at |x| sideX0..sideX1 beside the main one
+	sideX1       = 232.0          //
+	sideTop      = 112.0          //
+	doorX0       = 200.0          // the red locker room's side doors are at |x| doorX0..doorX1 in the LED wall
+	doorX1       = 264.0          //
 	roomK0       = 12             // tiers 12..18 hold the blue locker room underneath
 	roomK1       = 19             //
 	tunTop       = 128.0          //
@@ -78,29 +83,41 @@ type part struct {
 	cav  float64 // cavity top, or 0 for none
 }
 
-// seg2Parts splits a side-2 polygon at the tunnel / locker room x-planes.
+// cavity is a slot cut out of the side-2 tiers between two x-planes, open from the floor to top.
+type cavity struct{ xa, xb, top float64 }
+
+// seg2Parts splits a side-2 polygon at the x-planes of the blue tunnels (the walkout tunnel and the two side
+// tunnels) or the blue locker room.
 func seg2Parts(poly []mapkit.V2, k int) []part {
-	var xa, xb, cav float64
+	var cavs []cavity
 	switch {
 	case k < roomK0:
-		xa, xb, cav = -tunX, tunX, tunTop
+		cavs = []cavity{{-sideX1, -sideX0, sideTop}, {-tunX, tunX, tunTop}, {sideX0, sideX1, sideTop}}
 	case k < roomK1:
-		xa, xb, cav = -roomX, roomX, roomTop
+		cavs = []cavity{{-roomX, roomX, roomTop}}
 	default:
 		return []part{{poly, 0}}
 	}
 	var out []part
-	if l := clip2(poly, mapkit.V2{1, 0}, xa); l != nil {
-		out = append(out, part{l, 0})
-	}
-	if r := clip2(poly, mapkit.V2{-1, 0}, -xb); r != nil {
-		out = append(out, part{r, 0})
-	}
-	if m := clip2(poly, mapkit.V2{1, 0}, xb); m != nil {
-		if m = clip2(m, mapkit.V2{-1, 0}, -xa); m != nil {
-			out = append(out, part{m, cav})
+	slab := func(xa, xb, cav float64) { // the part of poly between x = xa and x = xb
+		p := poly
+		if !math.IsInf(xa, -1) {
+			p = clip2(p, mapkit.V2{-1, 0}, -xa)
+		}
+		if p != nil && !math.IsInf(xb, 1) {
+			p = clip2(p, mapkit.V2{1, 0}, xb)
+		}
+		if p != nil {
+			out = append(out, part{p, cav})
 		}
 	}
+	x := math.Inf(-1)
+	for _, c := range cavs {
+		slab(x, c.xa, 0)
+		slab(c.xa, c.xb, c.top)
+		x = c.xb
+	}
+	slab(x, math.Inf(1), 0)
 	return out
 }
 
@@ -232,7 +249,15 @@ func (g *gen) south() {
 	g.w = append(g.w, g.prismT(rq(stA0, ledA, 6, 0, 1), 0, 24, tt(texStage), none, none))
 	bl := ledA * t8
 	walk := g.Fit(texWalkout, -bl, bl, 24, 424)
-	for _, b := range [][4]float64{{-bl, -48, 24, 424}, {48, bl, 24, 424}, {-48, 48, 136, 424}} {
+	for _, b := range [][4]float64{ // the walkout door in the middle, a side door each side of it
+		{-bl, -doorX1, 24, 424},
+		{-doorX0, -48, 24, 424},
+		{48, doorX0, 24, 424},
+		{doorX1, bl, 24, 424},
+		{-48, 48, 136, 424},
+		{-doorX1, -doorX0, 136, 424},
+		{doorX0, doorX1, 136, 424},
+	} {
 		g.w = append(g.w, g.box(b[0], -ledA-16, b[2], b[1], -ledA, b[3], texMetal, mapkit.Sides{N: walk}))
 	}
 	g.w = append(g.w, g.box(-bl, -ledA-16, 0, bl, -ledA, 24, texStage))
@@ -273,6 +298,11 @@ func (g *gen) south() {
 		g.w = append(g.w, g.box(x0, -ledA, 24, x0+8, -ledA+8, 144, texRedstrip))
 	}
 	g.w = append(g.w, g.box(-60, -ledA, 136, 60, -ledA+8, 144, texRedstrip))
+	for _, sx := range []float64{-1, 1} { // the side doors: a red bar over each, lit from the stage
+		x0, x1 := min(sx*doorX0, sx*doorX1), max(sx*doorX0, sx*doorX1)
+		g.w = append(g.w, g.box(x0, -ledA, 128, x1, -ledA+8, 136, texRedstrip))
+		g.light(sx*(doorX0+doorX1)/2, -1650, 100, [3]int{255, 120, 100}, 70)
+	}
 	for _, sgn := range []float64{1, -1} {
 		for _, st := range [][3]float64{{12, 388, 364}, {24, 364, 340}} {
 			ya, yb := st[1]*sgn, st[2]*sgn
@@ -308,6 +338,17 @@ func (g *gen) north() {
 	for _, y := range []float64{1000, 1200, 1400} {
 		g.w = append(g.w, g.box(-6, y-6, tunTop-4, 6, y+6, tunTop, texMetal, mapkit.Sides{Bottom: tt(texLamp)}))
 		g.light(0, y, 100, [3]int{120, 150, 255}, 80)
+	}
+	// The side tunnels: a second and third way out of the blue locker room, onto the arena floor either side of
+	// the walkout tunnel. Blue strips frame their mouths so they read as exits from the floor.
+	for _, sx := range []float64{-1, 1} {
+		cx := sx * (sideX0 + sideX1) / 2
+		for _, x0 := range []float64{sx*sideX0 - 8*(1+sx)/2, sx*sideX1 - 8*(1-sx)/2} {
+			g.w = append(g.w, g.box(x0, a0-8, 0, x0+8, a0, sideTop, texBluestrip))
+		}
+		for _, y := range []float64{1080, 1320} {
+			g.light(cx, y, 90, [3]int{120, 150, 255}, 60)
+		}
 	}
 }
 
@@ -561,6 +602,10 @@ func (g *gen) weaponsAndSpawns() {
 	for _, x := range []float64{-40, 40} {
 		g.items = append(g.items, item{"item_battery", x, 1100, 10}) // in the blue tunnel
 	}
+	// A shotgun in each locker room, so a player spawning into a camper can fight back.
+	const shotgun, buckshot = "weapon_shotgun", "ammo_buckshot"
+	g.items = append(g.items, item{shotgun, 0, -1890, rz0 + 10}, item{buckshot, 40, -1890, rz0 + 10},
+		item{shotgun, 0, 1610, 10}, item{buckshot, 40, 1610, 10})
 	for _, s := range [][3]float64{
 		{-200, -1830, rz0},
 		{-60, -1830, rz0},

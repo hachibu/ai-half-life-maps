@@ -19,6 +19,10 @@ func routes() []mapkit.Route {
 		{Name: "red walkout: locker room -> cage", FloorZ: 24, Points: p(0, -1870, 0, -1716, 0, -1300, 0, -400, 0, -300, 0, 0)},
 		{Name: "blue walkout: locker room -> cage", FloorZ: 0, Points: p(0, 1700, 0, 1476, 0, 900, 0, 400, 0, 300, 0, 0)},
 		{Name: "floor -> lower aisle -> concourse", FloorZ: 0, Points: []mapkit.V2{onoct(820, 0, 0.5), onoct(1900, 0, 0.5)}},
+		{Name: "red side doors: locker room -> stage (west)", FloorZ: 24, Points: p(-150, -1850, -232, -1760, -232, -1650, -400, -1500)},
+		{Name: "red side doors: locker room -> stage (east)", FloorZ: 24, Points: p(150, -1850, 232, -1760, 232, -1650, 400, -1500)},
+		{Name: "blue side tunnels: locker room -> floor (west)", FloorZ: 0, Points: p(-120, 1600, -200, 1500, -200, 900, -200, 700)},
+		{Name: "blue side tunnels: locker room -> floor (east)", FloorZ: 0, Points: p(120, 1600, 200, 1500, 200, 900, 200, 700)},
 	}
 	for _, seg := range []int{1, 3, 5, 7} {
 		rs = append(rs, mapkit.Route{
@@ -51,7 +55,10 @@ func views() []mapkit.View {
 		v("redButton", -40, -1880, 90, 104, -1732, 76), v("blueButton", 60, 1640, 70, -104, 1476, 52),
 		v("arenaFloor", 560, -160, 64, 300, 120, 0), // eye height: the floor around the cage, the cage apron and padding
 		v("lockButton", 250, 250, 90, 330, 330, 30),
-		v("gateButton", 40, -420, 100, 108, -322, 70), // the LOCK CAGE pedestal beside the red-side gate v("cageGate", 110, 410, 120, 0, 296, 70),
+		v("redSideDoors", 0, -1250, 110, 0, -1716, 90),    // the LED wall from the stage: walkout door and both side doors
+		v("blueSideTunnels", 0, 520, 90, 0, 900, 60),      // the three tunnel mouths from the arena floor
+		v("blueSideTunnel", 200, 1600, 64, 200, 1000, 60), // down the east side tunnel from the locker room
+		v("gateButton", 40, -420, 100, 108, -322, 70),     // the LOCK CAGE pedestal beside the red-side gate v("cageGate", 110, 410, 120, 0, 296, 70),
 	}
 }
 
