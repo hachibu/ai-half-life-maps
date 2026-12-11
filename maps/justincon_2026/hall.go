@@ -566,20 +566,23 @@ func (g *gen) weaponsAndSpawns() {
 		x, y := layout.L2W(h, 140, 30) // kitchen side (past the dining table), across the room from the house's weapon
 		g.spawn(x, y, 0)
 	}
-	// The two sheltered street starts look toward the arcade window and the blue porch.
+	// The two sheltered street starts: the arcade corner, and just inside the blue house (it was on the porch, in
+	// sight of the street).
 	g.spawnFacing(-1320, 764, 0, 12)
-	g.spawnFacing(180, 812, 0, 0)
+	g.spawnFacing(320, 896, 0, 0)
 	// Two starts on the LAN approaches have solid walls between them and the open floor.
 	g.spawnFacing(1404, -90, bf, 90)   // band room, looking along the aisle to the stage
 	g.spawnFacing(512, 520, -320, 270) // blue passage, looking toward the balcony
+	// No two starts see each other (the gameplay report checks): the open street has none, the hall one in the
+	// centre aisle (out of sight of the band room and the balcony), and the basement tunnel and the roofs one per
+	// stretch. Never in the server room: that is the armory, behind its door.
 	for _, s := range []struct {
 		z   float64
 		pts [][2]float64
 	}{
-		{bf, [][2]float64{{-1296, 928}, {-1152, 284}, {-976, 0}, {944, 0}}},
-		{hf, [][2]float64{{-300, -240}, {-720, -160}, {720, 160}, {-560, 330}}},
-		{0, [][2]float64{{-1700, 60}, {-2400, 60}, {-760, -120}, {600, -300}, {1600, -100}}},
-		{roof, [][2]float64{{-1152, 1150}, {1152, -1150}, {1504, -100}}},
+		{bf, [][2]float64{{-1296, 928}, {-1152, 284}, {944, 0}}},
+		{hf, [][2]float64{{160, 0}}},
+		{roof, [][2]float64{{-1152, 1150}, {1152, -1150}}},
 	} {
 		for _, p := range s.pts {
 			g.spawn(p[0], p[1], s.z)

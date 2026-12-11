@@ -136,7 +136,7 @@ func (g *gen) shopInside() {
 	g.decor = append(g.decor, g.sign(texPosterGlacier, x0, 226, 30, x0+2, 274, 102, "e"))
 	g.decor = append(g.decor, g.sign(texStandee, -2420, y0+40, 0, -2380, y0+42, 78, "s"))
 	// a spawn and some ammo by the bins
-	g.spawn(-2350, 250, 2)
+	g.spawn(-2304, 288, 2) // out of sight of the taco tower's door across the street
 	g.ammo(-2300, 350, 2)
 }
 
