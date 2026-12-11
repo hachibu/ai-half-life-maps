@@ -29,13 +29,15 @@ func (r *Report) Print(out io.Writer, w World) error {
 	p := &printer{out: out}
 	g := r.G
 	p.pr("== gameplay report: %s ==", r.Map)
-	p.pr("(walk grid every %d units from the spawns; steps, drops and swimming only: no jumps, ladders, pushes or teleports)", Cell)
+	p.pr("(walk grid every %d units from the spawns: walking, crouch-jumps, ladders, push triggers and teleports, in the map's "+
+		"gravity; func_walls and breakables count as solid; doors, lifts and trains are left out)", Cell)
 	if r.Capped {
 		p.pr("WARNING: the walk grid hit its node limit; numbers cover part of the map")
 	}
 	area := float64(len(g.Nodes)) * Cell * Cell
 	p.pr("walkable area: %d grid points (%.1f million sq units, %.0f per spawn)", len(g.Nodes), area/1e6,
 		area/float64(max(1, len(r.Spawns))))
+	r.printMoves(p)
 	r.printWeapons(p)
 	r.printPowers(p, w)
 	r.printSpawnSight(p)
@@ -63,8 +65,8 @@ func (r *Report) printWeapons(p *printer) {
 		}
 	}
 	if len(offGrid) > 0 {
-		p.flag("%d spawns and pickups (ammo left out) are off the walk grid, so on a moving or brush-entity floor, reached only "+
-			"by jumping, a ladder, a push or a teleport, or not at all: %s", len(offGrid), strings.Join(offGrid, ", "))
+		p.flag("%d spawns and pickups (ammo left out) are off the walk grid: on a moving floor (a train, lift or door), "+
+			"or out of reach: %s", len(offGrid), strings.Join(offGrid, ", "))
 	}
 	weapons, powers := r.tierNodes(TierWeapon), r.tierNodes(TierPower)
 	var toWeapon, toPower, toSpawn []float64
@@ -235,5 +237,43 @@ func (r *Report) printSight(p *printer, w World) {
 	p.pr("area off every sensible route between spawns and pickups: %.0f%%", pct(idle, len(g.Nodes)))
 	if pct(idle, len(g.Nodes)) > 40 {
 		p.flag("%.0f%% of the map is off every sensible route between spawns and pickups: give players a reason to go there, or cut it", pct(idle, len(g.Nodes)))
+	}
+}
+
+// printMoves says how much of the map each kind of move opens up, and which pickups need more than walking.
+func (r *Report) printMoves(p *printer) {
+	g := r.G
+	p.pr("\n-- movement (what each kind of move adds, in this order) --")
+	var count [numMoves + 1]int
+	for _, m := range r.Needs {
+		count[m]++
+	}
+	links := map[Move]int{}
+	for _, es := range g.Out {
+		for _, e := range es {
+			links[e.Kind]++
+		}
+	}
+	total := 0
+	for m := range numMoves {
+		total += count[m]
+		extra := ""
+		if m > MoveWalk {
+			extra = fmt.Sprintf(" (+%.1f%%; %d links)", pct(count[m], len(g.Nodes)), links[m])
+		}
+		p.pr("  %-14s reaches %5.1f%% of the map%s", MoveNames[m], pct(total, len(g.Nodes)), extra)
+	}
+	if sp := r.Specials; sp != nil {
+		p.pr("  map has %d ladders, %d push triggers, %d teleports, %d gravity triggers", len(sp.Ladders), len(sp.Pushes),
+			len(sp.Teleports), len(sp.Gravity))
+	}
+	var need []string
+	for _, it := range r.Pickups {
+		if it.Node >= 0 && r.Needs[it.Node] > MoveWalk && TierOf(it.Class) != TierItem {
+			need = append(need, fmt.Sprintf("%s %s (%s)", it.Class, at(it.Pos), MoveNames[r.Needs[it.Node]]))
+		}
+	}
+	if len(need) > 0 {
+		p.pr("  weapons that need more than walking: %s", strings.Join(need, ", "))
 	}
 }

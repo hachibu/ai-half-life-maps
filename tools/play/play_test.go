@@ -6,6 +6,8 @@ import (
 	"testing"
 )
 
+const spawnClass = "info_player_deathmatch"
+
 // twoRooms is a 1024 x 512 room, 256 tall, split by a wall at x 496..528 with a 64-unit doorway at y 224..288,
 // and a raised platform (one 16-unit step up) in the east room.
 type twoRooms struct{}
@@ -45,9 +47,9 @@ var _ World = twoRooms{}
 
 func analyze(t *testing.T) *Report {
 	t.Helper()
-	spawns := []Thing{{"info_player_deathmatch", [3]float64{100, 100, 37}}, {"info_player_deathmatch", [3]float64{900, 400, 37}}}
+	spawns := []Thing{{spawnClass, [3]float64{100, 100, 37}}, {spawnClass, [3]float64{900, 400, 37}}}
 	pickups := []Thing{{"weapon_rpg", [3]float64{960, 64, 24}}, {"weapon_shotgun", [3]float64{200, 400, 8}}}
-	return Analyze("tworooms", twoRooms{}, spawns, pickups, 100000)
+	return Analyze("tworooms", twoRooms{}, spawns, pickups, nil, 100000)
 }
 
 func TestWalkGridReachesBothRoomsThroughTheDoor(t *testing.T) {

@@ -56,7 +56,7 @@ or gates to satisfy, only the checks in CI.
 - `make video-check MAP=<map>`: the walkthrough is a whole 30 to 40 s, two streams, Discord size, not dark.
 - `make play MAP=<map>` (also the last step of `make quick`, seconds): the gameplay report and a top-down plan,
   `build/<map>/play.txt` and `build/<map>/plan.png`. It measures how the map plays rather than whether it works:
-  spawn-to-weapon times, power weapons by spawns or tucked away, spawns that see each other, dead ends and choke
+  what walking, crouch-jumps, ladders, push triggers and teleports each open up (in the map's gravity), spawn-to-weapon times, power weapons by spawns or tucked away, spawns that see each other, dead ends and choke
   points, long sightlines, height, and where players run between spawns and pickups. It never fails a build; its
   "look at" list is for you to weigh (a design choice can be right anyway). Look at the plan for every layout,
   spawn or pickup change, and say in the PR how the "look at" list moved. CI prints the report in the job summary.
@@ -112,7 +112,8 @@ tools/agentpick/            the rules for that list (who is trusted, points, bud
 tools/bspfile/              Go: reads a compiled .bsp (limits, consistency, hulls); used by the checks and renderer
 tools/walker/               Go: the route walker (18-unit steps, free drops)
 tools/play/                 Go: the gameplay report and plan (`make play`): a walk grid flooded from the spawns with the
-                            walker's rules, then distances, sight, dead ends and traffic on it
+                            walker's rules plus simulated jumps, ladders, push triggers and teleports, then distances,
+                            sight, dead ends and traffic on it
 tools/renderer/             Go: the preview + video renderer (videos import it directly)
 docs/lessons/               the knowledge base: one rule per file, indexed in the Lessons section below
 maps/<name>/                a Go program (package main): `go run ./maps/<name>` writes build/<name>/<name>.map,

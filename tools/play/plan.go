@@ -30,6 +30,8 @@ var (
 	planChoke   = paint.Col{60, 220, 255}
 	planText    = paint.Col{230, 230, 230}
 	planInk     = paint.Col{0, 0, 0}
+	planMove    = paint.Col{255, 255, 255}
+	planPush    = paint.Col{255, 90, 200}
 )
 
 func lerp(a, b paint.Col, t float64) paint.Col {
@@ -46,7 +48,7 @@ func heightCol(t float64) paint.Col {
 }
 
 // panelBands splits the walkable floor into at most 4 height ranges to draw as separate panels, so a basement
-// isn't hidden under the street: 96-unit bands holding 5%+ of the area start panels (neighbouring ones share a
+// isn't hidden under the street: 96-unit bands holding 3%+ of the area start panels (neighbouring ones share a
 // panel), and the rest join the nearest panel. It returns each node's panel and each panel's floor range.
 func (r *Report) panelBands(main float64) ([]int, [][2]float64) {
 	band := func(f float64) int { return int(math.Floor((f - main + 48) / 96)) }
@@ -56,7 +58,7 @@ func (r *Report) panelBands(main float64) ([]int, [][2]float64) {
 	}
 	var major []int
 	for b, c := range count {
-		if c*20 >= len(r.G.Nodes) {
+		if c*100 >= 3*len(r.G.Nodes) {
 			major = append(major, b)
 		}
 	}
@@ -248,6 +250,9 @@ func (p *plan) floor() {
 		if tmax > 0 && r.Traffic[i] > 0 {
 			col = lerp(col, planTraffic, 0.8*math.Sqrt(r.Traffic[i]/tmax))
 		}
+		if r.Needs[i] > MoveWalk {
+			col = lerp(col, planMove, 0.35)
+		}
 		cx, cy := p.px(p.panelOf[i], n.X, n.Y)
 		p.c.Rect(cx-half, cy-half, cx+half, cy+half, col)
 	}
@@ -262,6 +267,7 @@ func (p *plan) marks() {
 		bx, by := p.px(i, l.B[0], l.B[1])
 		c.Line([]float64{ax, ay, bx, by}, planLine, 2)
 	}
+	p.movers()
 	for _, k := range r.Chokes {
 		cx, cy := p.px(p.panelAt(-1, k.Floor), k.At[0], k.At[1])
 		c.EllipseOutline(cx-14, cy-14, cx+14, cy+14, planChoke, 3)
@@ -317,6 +323,7 @@ func (p *plan) legend() {
 		{planTrap, "no way back"},
 		{planChoke, "choke point"},
 		{planLine, "longest sightlines"},
+		{lerp(planMid, planMove, 0.35), "needs more than walking"},
 	} {
 		c.Rect(kx, ly-7, kx+14, ly+7, k.col)
 		c.Text(kx+20, ly, k.text, planText, label, "lm")
@@ -332,9 +339,64 @@ func (p *plan) legend() {
 		{func(x float64) { c.RectFillOutline(x, ly-7, x+14, ly+7, planPower, planLine, 2) }, "power weapon"},
 		{func(x float64) { c.Ellipse(x+2, ly-5, x+12, ly+5, planWeapon) }, "weapon"},
 		{func(x float64) { c.Ellipse(x+4, ly-3, x+10, ly+3, planItem) }, "ammo / health / armour"},
+		{func(x float64) { c.RectOutline(x, ly-7, x+14, ly+7, planMove, 2) }, "L ladder, T teleport (and its numbered exit)"},
+		{func(x float64) { c.RectOutline(x, ly-7, x+14, ly+7, planPush, 2) }, "push trigger, dots where it lands"},
 	} {
 		k.draw(kx)
 		c.Text(kx+20, ly, k.text, planText, label, "lm")
 		kx += 30 + label.Length(k.text)
+	}
+}
+
+// movers marks the ladders, push triggers (with where they land players) and teleports (numbered at both ends).
+func (p *plan) movers() {
+	r, c := p.r, p.c
+	sp := r.Specials
+	if sp == nil {
+		return
+	}
+	box := func(b Box, col paint.Col, text string) {
+		i := p.panelAt(-1, b.Min[2])
+		ax, ay := p.px(i, b.Min[0], b.Max[1])
+		bx, by := p.px(i, b.Max[0], b.Min[1])
+		ax, ay, bx, by = min(ax, bx-6), min(ay, by-6), max(bx, ax+6), max(by, ay+6)
+		c.RectOutline(ax, ay, bx, by, col, 2)
+		if text != "" {
+			c.Text(bx+4, (ay+by)/2, text, col, p.label, "lm")
+		}
+	}
+	for _, l := range sp.Ladders {
+		box(l, planMove, "L")
+	}
+	for _, ps := range sp.Pushes {
+		box(ps.Box, planPush, "")
+	}
+	landed := map[[2]int]bool{}
+	for i, es := range r.G.Out {
+		from := r.G.Nodes[i]
+		onPad := false
+		for _, ps := range sp.Pushes {
+			onPad = onPad || ps.touches([3]float64{from.X, from.Y, from.Z})
+		}
+		for _, e := range es {
+			if e.Kind != MovePush || !onPad { // rides that start standing on the trigger, not jumps up into it
+				continue
+			}
+			n := r.G.Nodes[e.To]
+			k := [2]int{int(math.Floor(n.X / 256)), int(math.Floor(n.Y / 256))}
+			if landed[k] {
+				continue
+			}
+			landed[k] = true
+			cx, cy := p.px(p.panelOf[e.To], n.X, n.Y)
+			c.Ellipse(cx-4, cy-4, cx+4, cy+4, planPush)
+		}
+	}
+	for k, tp := range sp.Teleports {
+		box(tp.Box, planMove, "T"+strconv.Itoa(k+1))
+		i := p.panelAt(-1, tp.Dest[2])
+		cx, cy := p.px(i, tp.Dest[0], tp.Dest[1])
+		c.EllipseOutline(cx-6, cy-6, cx+6, cy+6, planMove, 2)
+		c.Text(cx+9, cy, strconv.Itoa(k+1), planMove, p.label, "lm")
 	}
 }
