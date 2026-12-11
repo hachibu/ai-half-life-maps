@@ -175,8 +175,7 @@ func (g *gen) emberDining() {
 	}
 	// the jukebox by the west wall, at the end of the order line, and a trash bin by the side door
 	g.w = append(g.w, g.box(x0, 500, 0, x0+22, 540, 62, texMetal, mapkit.Sides{E: g.FitBox(texEmberRed, "e", x0, 500, x0+22, 540, 0, 62)}))
-	g.spawn(-1640, 300, 2)
-	g.spawn(-1370, 300, 2)
+	g.spawn(-1640, 300, 2) // one start: a second one across the room saw this one
 	g.weapon(-1500, 520, 2)
 	g.ammo(-1700, 400, 2)
 }
