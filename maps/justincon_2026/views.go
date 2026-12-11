@@ -53,7 +53,7 @@ func views() []mapkit.View {
 		v("longStreet", 1800, 0, 300, -3000, 0, 100),
 		// the three shops, deeper now: from the door to the back, and the side or back doors
 		v("comicsDeep", -2348, 236, 80, -2350, 540, 60), v("comicsSideDoor", -2300, 362, 70, -2570, 362, 60),
-		v("rewindDeep", -1968, 236, 80, -2000, 540, 60), v("rewindBackDoor", -2008, 480, 70, -2008, 580, 50), v("backRoomYard", -2008, 640, 70, -2008, 740, 50),
+		v("rewindDeep", -1968, 236, 80, -2000, 540, 60), v("rewindBackDoor", -2008, 480, 70, -2008, 580, 50), v("backRoomYard", -2008, 640, 70, -2008, 740, 50), v("endiTag", -1884, 755, 64, -1940, 696, 56),
 		v("tacoDining", -2400, -410, 80, -2400, -690, 60), v("tacoSideDoor", -2380, -568, 70, -2570, -568, 60),
 		v("lanRearPickups", -650, -285, -378, -80, -232, -450), v("rinkPickup", -40, -96, 52, -192, -144, 12),
 		v("arcadeSpawn", -1296, 928, bf+64, -1152, 833, bf+48),

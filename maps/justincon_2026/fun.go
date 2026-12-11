@@ -216,7 +216,10 @@ func (g *gen) backRoom() {
 		g.box(brX0, brY0, rvH, brX1, brY1, rvH+14, texTrim, mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}),
 		g.box(brX0+t, brY0+48, 0, brX0+t+36, brY0+108, 18, texCouch), // the sofa, against the west wall
 	)
-	g.w = append(g.w, g.wallX(brX0+t, brX1-t, brY1-t, brY1, 0, rvH, texBlock, [][4]float64{{rvBackX0, rvBackX1, 0, 96}}, mapkit.Sides{S: in})...)
+	// the north wall; east of the yard door its outside carries the ENDI tag (endigraffiti.go)
+	g.w = append(g.w, g.wallX(brX0+t, rvBackX1, brY1-t, brY1, 0, rvH, texBlock, [][4]float64{{rvBackX0, rvBackX1, 0, 96}}, mapkit.Sides{S: in})...)
+	g.w = append(g.w, g.box(rvBackX1, brY1-t, 0, brX1-t, brY1, rvH, texBlock,
+		mapkit.Sides{S: in, N: g.FitBox(texEndiTag, "n", rvBackX1, brY1-t, brX1-t, brY1, 0, rvH)}))
 	g.decor = append(g.decor, // the yard door's frame, outside
 		g.box(rvBackX0-4, brY1, 0, rvBackX0, brY1+4, 100, texBlock),
 		g.box(rvBackX1, brY1, 0, rvBackX1+4, brY1+4, 100, texBlock),
