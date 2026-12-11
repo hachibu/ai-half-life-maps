@@ -30,3 +30,5 @@ the same brushes in 2048-unit chunks.
   second copy of the tower turret cost about 78 leafs, and its two decorative barrel rings alone 32 per gun
   (#226). Put the fixed parts (a swivel post) in a studio model inside an invisible clip box, and keep a moving
   model's trim to what reads from a distance.
+- Non-solid scenery out in the open is the best place to look: turning JustinCon's 21 brush hill pines into a
+  studio model (three sizes) freed 360 leafs, after two earlier rounds had deleted pines for 20 to 40 each.
