@@ -61,6 +61,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `cockpit.go` | Cut the upper half off the forward nose shell. |
 | `comics.go` | The shop's walls (outer faces) and height. |
 | `crossing_snow.go` | crossingRig is Prairie Crossing's original animated flake model. |
+| `cybersoul.go` | cswTitle draws the title in two lines centred at (cx, cy): CYBER SOUL above WARRIORS, with a drop shadow. |
 | `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
 | `emberbbq.go` | The building's outer faces: x and y span, wall thickness and ceiling. |
 | `endigraffiti.go` | endiGraffiti is ENDI sprayed on the yard side of Rewind Video's back room, east of the yard door: fat letters in teal with a dark outline and a whi... |

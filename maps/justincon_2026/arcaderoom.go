@@ -34,6 +34,7 @@ func init() {
 			n0View("arcadePinball", 100, 20, 60, 215, -130, 36),
 			n0View("arcadeHockey", 0, 100, 70, 85, 0, 20),
 			n0View("arcadePrizes", 90, 10, 60, 228, 90, 30),
+			cyberSoulViews[0], cyberSoulViews[1],
 		},
 	})
 }
@@ -62,6 +63,7 @@ func arcadeTextures(add func(string, tx.Draw)) {
 	add(texArcScores, arcRoomScores)
 	add(texArcPrizes, arcRoomPrizes)
 	registerCabinetArt(add)
+	cyberSoulTextures(add)
 }
 
 // arcRoomCarpet is the loud 90s carpet: squiggles, triangles and rings on navy.
@@ -91,12 +93,15 @@ func arcRoomNeon() *paint.Canvas {
 	return im
 }
 
+// arcRoomScores is the high-score board (drawn at 2 texels per unit so the initials read).
 func arcRoomScores() *paint.Canvas {
-	im := paint.NewCanvas(64, 32, col{10, 14, 30})
-	im.RectOutline(0, 0, 63, 31, col{255, 220, 70}, 1)
-	im.Text(32, 5, "HIGH SCORES", col{255, 220, 70}, tx.Bold(6), "mm")
-	for i, n := range []string{"JST 999900", "MOG 874200", "AXE 761300", "LAN 650000"} {
-		im.Text(32, 12+5*float64(i), n, col{255, 255, 255}, tx.Mono(5), "mm")
+	im := paint.NewCanvas(128, 64, col{10, 14, 30})
+	im.RectOutline(0, 0, 127, 63, col{255, 220, 70}, 2)
+	im.Text(64, 10, "HIGH SCORES", col{255, 220, 70}, tx.Bold(12), "mm")
+	for i, row := range [][2]string{{"JJ", "999900"}, {"BS", "874200"}, {"RS", "761300"}} {
+		y := 26 + 13*float64(i)
+		im.Text(30, y, row[0], col{60, 230, 255}, tx.Bold(11), "mm")
+		im.Text(80, y, row[1], col{255, 255, 255}, tx.Mono(10), "mm")
 	}
 	return im
 }
@@ -293,7 +298,8 @@ func arcadeModel() *mapkit.StudioModel {
 	for _, machine := range arcadeUprights {
 		cabinet(m, machine.x, machine.y, 0, machine.body, aBlack, aBlack)
 	}
-	for i := range 4 { // pinball down the east wall, backboxes to the wall
+	cabinet(m, cswX, cswY, 0, aPurple, aBlack, aBlack) // Cyber Soul Warriors (cybersoul.go)
+	for i := range 4 {                                 // pinball down the east wall, backboxes to the wall
 		pinball(m, 240, -172+34*float64(i), 1, []int{aField, aRink, aPlush1, aGold}[i], []int{aPinkScr, aOrangeScr, aCyanScr, aGreenScr}[i])
 	}
 	claw(m, 240, 28, 1)
@@ -304,6 +310,9 @@ func arcadeModel() *mapkit.StudioModel {
 }
 
 func writeArcadeModel(valve string) error {
+	if err := writeCyberSoulPoster(valve); err != nil {
+		return err
+	}
 	return arcadeModel().WriteMDL(filepath.Join(valve, "models", "justincon_2026", "arcade.mdl"))
 }
 
@@ -322,15 +331,16 @@ func (g *gen) arcadeRoom() {
 	// the model, and the clip boxes round what is solid in it
 	g.point("env_sprite", mapkit.Round(k.h.CX), mapkit.Round(k.h.CY), bf, "model", "models/justincon_2026/arcade.mdl",
 		"spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
-	clip(-240, -184, -206, 82, 76) // the west wall's cabinets
-	clip(-52, -66, -18, 30, 76)    // freestanding cabinet bank between the two playing lanes
-	clip(190, -186, 240, -56, 76)  // the pinball machines
-	clip(204, 10, 240, 46, 74)     // the claw machine
-	clip(214, 64, 240, 116, 56)    // the prize counter
-	clip(60, -40, 110, 50, 36)     // the air hockey table
+	clip(-240, -184, -206, 116, 76) // the west wall's cabinets, Cyber Soul Warriors last
+	clip(-52, -66, -18, 30, 76)     // freestanding cabinet bank between the two playing lanes
+	clip(190, -186, 240, -56, 76)   // the pinball machines
+	clip(204, 10, 240, 46, 74)      // the claw machine
+	clip(214, 64, 240, 116, 56)     // the prize counter
+	clip(60, -40, 110, 50, 36)      // the air hockey table
 
 	// Fitted art stays visible in the BSP previews and on the modeled machines in game.
 	g.arcadeFaces(k)
+	g.cyberSoul(k)
 
 	// The switch controls steady coloured lights. Cabinet screens stay readable in the dark.
 	g.roomSwitch(k, 56)
