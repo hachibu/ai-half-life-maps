@@ -61,8 +61,10 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `cockpit.go` | Cut the upper half off the forward nose shell. |
 | `comics.go` | The shop's walls (outer faces) and height. |
 | `crossing_snow.go` | crossingRig is Prairie Crossing's original animated flake model. |
+| `cybersoul.go` | cswTitle draws the title in two lines centred at (cx, cy): CYBER SOUL above WARRIORS, with a drop shadow. |
 | `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
 | `emberbbq.go` | The building's outer faces: x and y span, wall thickness and ceiling. |
+| `endigraffiti.go` | endiGraffiti is ENDI sprayed on the yard side of Rewind Video's back room, east of the yard door: fat letters in teal with a dark outline and a whi... |
 | `entrances.go` | lanInvite is a handbill on the blue house's porch post. |
 | `feature.go` | A feature is one self-contained addition to the map (snowmen, street furniture, ...): it lives in its own file and registers what it needs from ini... |
 | `fun.go` | Animated and toggling textures (+0.. |
@@ -92,7 +94,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `tacograffiti.go` | Hand-drawn paint strokes for the two lines on the pickup lane's stucco. |
 | `tacotower.go` | The building's walls (outer faces), the tower and the lane. |
 | `textures.go` | drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across the tile, so it repeats without se... |
-| `towerturret.go` | The brush model's local +X runs along the barrel. |
+| `towerturret.go` | turretGun is the turret's brush model, centred on its trunnion at (x, y, z). |
 | `tunnel.go` | tunnelArrow is a neon arrow (pointing left when left is set) on a dark panel. |
 | `upstairs.go` | backWindow is the x span of the ground floor's back window: two-story houses move it off the stairs. |
 | `views.go` | views are the preview shots (name, eye, target); make views MAP=justincon_2026 renders them. |

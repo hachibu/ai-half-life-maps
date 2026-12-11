@@ -6,6 +6,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -88,7 +89,23 @@ func (g *gen) point(cls string, x, y, z float64, kv ...any) {
 }
 
 func (g *gen) light(x, y, z float64, rgb [3]int, i int) {
-	g.point("light", mapkit.Round(x), mapkit.Round(y), mapkit.Round(z), "_light", fmt.Sprintf("%d %d %d %d", rgb[0], rgb[1], rgb[2], i))
+	g.point("light", mapkit.Round(x), mapkit.Round(y), mapkit.Round(z), "_light", fmt.Sprintf("%d %d %d %d", rgb[0], rgb[1], rgb[2], dimBasement(z, i, basementDim)))
+}
+
+// The basement (everything between the LAN hall floor and the street: the hall, the house basements, the tunnels,
+// the arcade and band room) is lit more dimly than its lights were first tuned: the regular lights at 80%, the
+// battery emergency circuit at 40%. The secret level far below is not part of it.
+const (
+	basementDim          = 0.8
+	basementEmergencyDim = 0.4
+)
+
+// dimBasement is brightness i scaled by k when the light at height z is in the basement.
+func dimBasement(z float64, i int, k float64) int {
+	if z >= 0 || z < hf-100 {
+		return i
+	}
+	return int(math.Round(float64(i) * k))
 }
 
 func (g *gen) bent(cls string, brushes []string, kv ...any) {
