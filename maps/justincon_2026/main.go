@@ -70,6 +70,7 @@ type spawnPoint struct {
 type gen struct {
 	*mapkit.Maker
 	w, decor, glass []string
+	water           []string   // world brushes with a ! texture: always structural (the compiler rejects water in func_detail)
 	scratch         []string   // brushes on their way into a brush entity (houseKit helpers write to a list)
 	tvScreens       []string   // dark screen faces during a neighborhood power cut
 	shopGlass       []shopPane // shop windows: breakable, and they ring the shop's alarm
@@ -230,6 +231,7 @@ func (g *gen) write(out string) error {
 		g.bent("func_illusionary", part)
 	}
 	structural, detail := mapkit.SplitDetail(g.w, 256) // small brushes -> func_detail, so full VIS stays fast
+	structural = append(structural, g.water...)
 	tl, err := mapkit.Texlights(filepath.Join(out, name+".wad"), emissive(), 2)
 	if err != nil {
 		return err
