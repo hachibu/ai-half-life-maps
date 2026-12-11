@@ -36,6 +36,8 @@ func views() []mapkit.View {
 		v("hall", -700, 300, -330, 300, -200, -380), v("handles", -480, 284, -400, -480, 144, -425),
 		v("restoredFloor", 1044, 1254, 68, 1260, 1122, 22), // N3 kitchen, across the former stairwell
 		v("serverroom", -560, -250, -400, -560, -560, -420), v("farend", -1400, 0, 80, -3000, 0, 120),
+		v("fieldGauss", fieldGaussX+420, fieldGaussY-420, 110, fieldGaussX, fieldGaussY, 10), // the gauss under its lamp
+		v("fieldEgon", fieldEgonX+420, fieldEgonY+420, 110, fieldEgonX, fieldEgonY, 10),      // the egon under its lamp
 		// 8-unit stairs
 		v("basementStairs", 234, 1224, -120, 584, 1224, -30), v("hallStairs", -690, 360, -390, -792, 40, -190),
 		v("kitchenStairs", 484, 996, 60, 606, 1184, 0), v("serverDoor", -510, -130, -400, -510, -384, -415), v("serverExitPad", -568, -516, -391, -482, -406, -430),
@@ -52,7 +54,7 @@ func views() []mapkit.View {
 		v("comicsDeep", -2348, 236, 80, -2350, 540, 60), v("comicsSideDoor", -2300, 362, 70, -2570, 362, 60),
 		v("rewindDeep", -1968, 236, 80, -2000, 540, 60), v("rewindBackDoor", -2008, 480, 70, -2008, 580, 50), v("backRoomYard", -2008, 640, 70, -2008, 740, 50),
 		v("tacoDining", -2400, -410, 80, -2400, -690, 60), v("tacoSideDoor", -2380, -568, 70, -2570, -568, 60),
-		v("lanRearPickups", -650, -285, -378, -80, -232, -450), v("rinkEgon", -40, -96, 52, -192, -144, 12),
+		v("lanRearPickups", -650, -285, -378, -80, -232, -450), v("rinkPickup", -40, -96, 52, -192, -144, 12),
 		v("arcadeSpawn", -1296, 928, bf+64, -1152, 833, bf+48),
 		v("arcadeStreetSpawn", -1320, 764, 65, -1000, 834, 81),
 		v("bluePorchSpawn", 180, 812, 65, 384, 831, 76),

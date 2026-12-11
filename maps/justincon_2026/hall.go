@@ -472,12 +472,19 @@ const (
 	weaponCrossbow  = "weapon_crossbow"
 	weaponHornetGun = "weapon_hornetgun"
 	crossbowAmmo    = "ammo_crossbow"
+	fieldGaussX     = -2688.0 // the north-west field
+	fieldGaussY     = 1344.0
+	fieldEgonX      = -2048.0 // the south-west field
+	fieldEgonY      = -1344.0
 )
 
 var (
+	// weapons is the round-robin for ordinary pickups (pods, shops, the basement). The power weapons (crossbow,
+	// RPG, gauss, egon) are placed by hand instead, few of them and in exposed spots away from the spawns: the
+	// gameplay report found 28 on the map, most within 3 s of a spawn.
 	weapons = []string{
-		weaponShotgun, weaponMP5, weaponRevolver, weaponCrossbow, weaponRPG, weaponGauss, weaponEgon,
-		weaponHornetGun, weaponGrenade, weaponSatchel, weaponSnark, weaponTripmine,
+		weaponShotgun, weaponMP5, weaponRevolver, weaponHornetGun, weaponGrenade, weaponSatchel, weaponSnark,
+		weaponTripmine,
 	}
 	ammo = []string{
 		"ammo_buckshot", "ammo_9mmAR", "ammo_357", crossbowAmmo, "ammo_rpgclip", "ammo_gaussclip", "ammo_ARgrenades",
@@ -506,8 +513,8 @@ func (g *gen) weaponsAndSpawns() {
 	for _, p := range [][2]float64{{-650, 0}, {650, 0}, {0, 10}, {-320, 10}, {320, 10}, {0, -220}} {
 		g.ammo(p[0], p[1], hf+10)
 	}
-	g.item(weaponGauss, 0, -330, hf+42)
-	g.item(weaponEgon, 0, 330, hf+10)
+	g.item(weaponRevolver, 0, -330, hf+42) // the hall's power weapons come from the armory event
+	g.item(weaponHornetGun, 0, 330, hf+10)
 	for _, p := range [][2]float64{{-1140, 616}, {-1164, 168}, {1176, 12}} {
 		g.weapon(p[0], p[1], bf+10)
 	}
@@ -518,13 +525,13 @@ func (g *gen) weaponsAndSpawns() {
 	for _, loadout := range []struct{ house, weapon, basementAmmo string }{
 		{"N0", weaponTripmine, crossbowAmmo},
 		{"N1", weaponMP5, ""},
-		{"N2", weaponCrossbow, "item_battery"},
-		{"N3", weaponGauss, ""},
+		{"N2", weaponRevolver, "item_battery"},
+		{"N3", weaponShotgun, ""},
 		{"S0", weaponHornetGun, ""},
 		{"S1", weaponSatchel, ""},
 		{"S2", weaponTripmine, ""},
 		{"S3", weaponMP5, ""},
-		{"E", weaponCrossbow, "ammo_9mmAR"},
+		{"E", weaponRevolver, "ammo_9mmAR"},
 	} {
 		h := houseNamed(loadout.house)
 		x, y := layout.L2W(h, -120, -160)
@@ -535,17 +542,26 @@ func (g *gen) weaponsAndSpawns() {
 		}
 	}
 	g.items = append(g.items,
-		item{weaponGauss, -2000, 0, 10}, item{weaponEgon, -1400, -300, 10},
+		item{weaponRevolver, -2000, 0, 10}, item{weaponMP5, -1400, -300, 10},
 		item{weaponHornetGun, 0, 620, 10}, item{weaponGrenade, 0, -620, 10},
 		item{weaponSatchel, -1100, 0, 10}, item{weaponSnark, 500, 0, 10},
 		item{weaponTripmine, -500, 0, 10}, item{weaponShotgun, 1150, 0, 10},
 		// Bridges and open roofs, away from the spawns.
 		item{weaponMP5, -768, 1056, roof + 10}, item{weaponRevolver, -384, 1150, roof + 10},
-		item{weaponCrossbow, 768, -1056, roof + 10}, item{weaponRPG, -1152, -1150, roof + 10},
-		item{weaponGauss, 1440, 352, roof + 10})
-	g.item(weaponEgon, -192, -144, 2+10) // on the ice, inside the south boards
+		item{weaponShotgun, 768, -1056, roof + 10}, item{weaponRPG, -1152, -1150, roof + 10},
+		item{weaponHornetGun, 1440, 352, roof + 10})
+	g.item(weaponMP5, -192, -144, 2+10) // on the ice, inside the south boards
+	// Out in the open fields at the west edge: four seconds and more from every spawn and in view of everything
+	// around them, each under a lamp so it can be seen at night.
+	for _, f := range []struct {
+		cls  string
+		x, y float64
+	}{{weaponGauss, fieldGaussX, fieldGaussY}, {weaponEgon, fieldEgonX, fieldEgonY}} {
+		g.item(f.cls, f.x, f.y, 10)
+		g.light(f.x, f.y, 140, [3]int{255, 214, 150}, 180)
+	}
 	g.item(weaponCrossbow, roofCrossbowX, roofCrossbowY, roof+10)
-	g.item(weaponRPG, -384, -1200, roof+10)
+	g.item(weaponSatchel, -384, -1200, roof+10)
 	for _, h := range layout.Houses {
 		x, y := layout.L2W(h, 140, 30) // kitchen side (past the dining table), across the room from the house's weapon
 		g.spawn(x, y, 0)
