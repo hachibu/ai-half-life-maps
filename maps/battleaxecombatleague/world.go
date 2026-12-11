@@ -22,7 +22,7 @@ const (
 	roomK0       = 12             // tiers 12..18 hold the blue locker room underneath
 	roomK1       = 19             //
 	tunTop       = 128.0          //
-	roomTop      = 176.0          //
+	roomTop      = 224.0          // high enough for the corner sign over the tunnel mouth, above the locker bays
 	b0, b1       = 1980.0, 2076.0 // balcony walkway (overhangs the concourse 1980..2040)
 	balZ         = concZ + 8*30   // 608: 30 steps of 8 up from the concourse
 	und          = 560.0          // balcony underside
@@ -35,8 +35,8 @@ const (
 	pz           = 36.0 // octagon platform height
 	tz           = 560.0
 	jz0, jz1     = 700.0, 860.0
-	rz0          = 24.0 // red locker room floor and ceiling
-	rz1          = 184.0
+	rz0          = 24.0  // red locker room floor and ceiling
+	rz1          = 232.0 // high enough for the corner sign over the walkout door
 )
 
 var aisles = [][2]float64{{0.04, 0.46}, {0.54, 0.96}}
@@ -281,10 +281,9 @@ func (g *gen) south() {
 		}
 		g.w = append(g.w, g.box(x, ry0, rz0, x+40, ry0+24, rz0+96, texLockerR))
 	}
-	g.w = append(g.w, g.box(-rx, ry0+60, rz0, -rx+40, ry1-40, rz0+96, texLockerR),
-		g.box(rx-40, ry0+60, rz0, rx, ry1-40, rz0+96, texLockerR),
-		g.box(-200, -1930, rz0, 200, -1910, rz0+18, texCouch),
-		g.sign(texCornerR, -112, ry0+2, rz0+28, 104, ry0+6, rz0+136, "n", texMetal))
+	// The corner sign hangs over the walkout door, facing the bays: the first thing a fighter sees on spawning.
+	g.w = append(g.w, g.sign(texCornerR, -80, ry1-4, rz0+124, 80, ry1, rz0+204, "s", texMetal))
+	g.bays(redBayY0, redBayY1, rz0, rz1, texLockerR)
 	g.light(0, -1880, 160, [3]int{255, 80, 70}, 160)
 	g.light(-200, -1800, 160, [3]int{255, 230, 210}, 90)
 	g.light(200, -1800, 160, [3]int{255, 230, 210}, 90)
@@ -311,6 +310,38 @@ func (g *gen) south() {
 	}
 }
 
+// Locker bays. Each locker room's six spawns stand one to a bay along the back wall, between full-height locker rows,
+// so none sees another (make play's spawn-sight rule); the bays open onto an aisle to the exits.
+const (
+	redBayY0, redBayY1   = -2008.0, -1880.0 // red bays: from the back lockers out to the aisle
+	blueBayY0, blueBayY1 = 1612.0, 1740.0   // blue bays: from the aisle back to the back lockers
+	redSpawnY            = -1950.0
+	blueSpawnY           = 1690.0
+)
+
+// bayDividers are the x of the locker rows between the six bays in each room (the rows are 16 thick); bayCentres
+// are where the spawns stand.
+var (
+	redDividers  = []float64{-200, -100, 0, 100, 200}
+	redCentres   = []float64{-264, -150, -50, 50, 150, 264}
+	blueDividers = []float64{-168, -84, 0, 84, 168}
+	blueCentres  = []float64{-216, -126, -42, 42, 126, 216}
+)
+
+// bays builds one room's locker rows, floor to ceiling, between y0 and y1, with a dim light in each bay.
+func (g *gen) bays(y0, y1, z0, z1 float64, tex string) {
+	divs, centres, warm := blueDividers, blueCentres, [3]int{200, 215, 255}
+	if tex == texLockerR {
+		divs, centres, warm = redDividers, redCentres, [3]int{255, 215, 200}
+	}
+	for _, x := range divs {
+		g.w = append(g.w, g.box(x-8, y0, z0, x+8, y1, z1, tex))
+	}
+	for _, x := range centres {
+		g.light(x, (y0+y1)/2, z1-24, warm, 45)
+	}
+}
+
 // ------------------------------------------------------------------ north: blue locker room under the stands
 
 func (g *gen) north() {
@@ -321,10 +352,11 @@ func (g *gen) north() {
 		}
 		g.w = append(g.w, g.box(x, brY1-24, 0, x+40, brY1, 96, texLockerB))
 	}
-	g.w = append(g.w, g.box(-roomX, brY0+40, 0, -roomX+24, brY1-60, 96, texLockerB),
-		g.box(roomX-24, brY0+40, 0, roomX, brY1-60, 96, texLockerB),
-		g.box(-160, 1640, 0, 160, 1660, 18, texCouch),
-		g.sign(texCornerB, -112, brY1-6, 28, 104, brY1-2, 136, "s", texMetal))
+	g.w = append(g.w, g.box(-roomX, brY0+40, 0, -roomX+24, blueBayY0-48, 96, texLockerB),
+		g.box(roomX-24, brY0+40, 0, roomX, blueBayY0-48, 96, texLockerB),
+		// The corner sign hangs over the tunnel mouth, facing the bays: the first thing a fighter sees on spawning.
+		g.sign(texCornerB, -80, brY0, 136, 80, brY0+4, 216, "n", texMetal))
+	g.bays(blueBayY0, blueBayY1, 0, roomTop, texLockerB)
 	for _, x0 := range []float64{-tunX - 8, tunX} {
 		g.w = append(g.w, g.box(x0, a0-8, 0, x0+8, a0, tunTop, texBluestrip))
 	}
@@ -604,22 +636,16 @@ func (g *gen) weaponsAndSpawns() {
 	}
 	// A shotgun in each locker room, so a player spawning into a camper can fight back.
 	const shotgun, buckshot = "weapon_shotgun", "ammo_buckshot"
-	g.items = append(g.items, item{shotgun, 0, -1890, rz0 + 10}, item{buckshot, 40, -1890, rz0 + 10},
-		item{shotgun, 0, 1610, 10}, item{buckshot, 40, 1610, 10})
-	for _, s := range [][3]float64{
-		{-200, -1830, rz0},
-		{-60, -1830, rz0},
-		{80, -1830, rz0},
-		{200, -1830, rz0},
-		{-120, -1870, rz0},
-		{120, -1870, rz0},
-		{-180, 1560, 0},
-		{-60, 1560, 0},
-		{60, 1560, 0},
-		{180, 1560, 0},
-		{-120, 1720, 0},
-		{120, 1720, 0},
-	} {
+	g.items = append(g.items, item{shotgun, 0, -1800, rz0 + 10}, item{buckshot, 40, -1800, rz0 + 10},
+		item{shotgun, 0, 1550, 10}, item{buckshot, 40, 1550, 10})
+	var spawns [][3]float64 // one deep in each locker bay (see bays)
+	for _, x := range redCentres {
+		spawns = append(spawns, [3]float64{x, redSpawnY, rz0})
+	}
+	for _, x := range blueCentres {
+		spawns = append(spawns, [3]float64{x, blueSpawnY, 0})
+	}
+	for _, s := range spawns {
 		face := 270
 		if s[1] < 0 {
 			face = 90

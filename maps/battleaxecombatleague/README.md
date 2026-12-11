@@ -8,7 +8,9 @@ sponsors).
     side of the walkout door, also lead onto the stage.
   - Blue corner: locker room under the north stands -> tunnel -> arena floor. Two narrower side tunnels, framed
     in blue strips, also come out on the floor either side of the walkout tunnel.
-  - Each locker room has a shotgun and buckshot by the couch, so nobody can camp a single door.
+  - Each fighter spawns in their own bay between full-height locker rows along the back wall, so no two spawns can
+    see each other. The corner sign hangs over the walkout exit, facing the bays.
+  - Each locker room has a shotgun and buckshot in the aisle, so nobody can camp a single door.
 - **The octagon:** raised cage with a see-through fence, padded posts, a BCL logo canvas, and a gate on
   each side. Most weapons are inside.
 - **The stadium:** lighting truss with spotlight beams, centre-hung jumbotron on cables from four light
