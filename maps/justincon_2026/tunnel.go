@@ -52,8 +52,8 @@ func tunnelTextures(add func(string, tx.Draw)) {
 			add(texTunArrow+c.tag+dir, tunnelArrow(c.col, dir == "L"))
 		}
 	}
-	add(texTunSign+"N0", plate("N0  ARCADE", col{255, 125, 200}, col{25, 8, 22}, 13))
-	add(texTunSign+"E", plate("E  BAND ROOM", col{90, 235, 255}, col{8, 14, 34}, 13))
+	add(texTunSign+"N0", plate("RAYMOND'S ARCADE", col{255, 125, 200}, col{25, 8, 22}, 12))
+	add(texTunSign+"E", plate("BRENT'S BAND ROOM", col{90, 235, 255}, col{8, 14, 34}, 11))
 	add(texTunTurn, plate("<<  LAN HALL", col{255, 125, 200}, col{25, 8, 22}, 13))
 }
 

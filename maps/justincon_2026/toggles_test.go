@@ -68,3 +68,27 @@ func TestBlackoutRetainsReusableRoomSwitches(t *testing.T) {
 		t.Errorf("wanted 9 house and 3 basement switches, found %d", prefs)
 	}
 }
+
+// The battery circuit must be dark on a fresh map and accept an explicit
+// inverse of mains on every trip and restoration, including consecutive outages.
+func TestBasementEmergencyCircuit(t *testing.T) {
+	g := &gen{Maker: &mapkit.Maker{Scale: scale}}
+	g.emergencyLights()
+	g.neighborhoodGrid()
+	relays := map[string]string{}
+	lamps := 0
+	for _, entity := range bspfile.ParseEntities(strings.Join(g.ents, "")) {
+		switch {
+		case entity.Get("classname") == "light" && entity.Get("targetname") == emergencyCircuit:
+			lamps++
+			if entity.Get("spawnflags") != "1" {
+				t.Errorf("battery lamp at %s starts on", entity.Get("origin"))
+			}
+		case entity.Get("classname") == "trigger_relay" && entity.Get("target") == emergencyCircuit:
+			relays[entity.Get("targetname")] = entity.Get("triggerstate")
+		}
+	}
+	if lamps == 0 || !reflect.DeepEqual(relays, map[string]string{gridOff: "1", gridOn: "0"}) {
+		t.Errorf("found %d battery lamps and transformer relays %v", lamps, relays)
+	}
+}

@@ -77,7 +77,9 @@ func (g *gen) ttShell() {
 		stucco(ttX1-t, ttY0+t, 0, ttX1, ttWinY0, ttH, "w"),
 		stucco(ttX1-t, ttWinY0, 0, ttX1, ttWinY1, 44, "w"),
 		stucco(ttX1-t, ttWinY0, 92, ttX1, ttWinY1, ttH, "w"),
-		stucco(ttX1-t, ttWinY1, 0, ttX1, ttY1-t, ttH, "w"),
+		g.box(ttX1-t, ttWinY1, 0, ttX1, ttY1-t, ttH, texStucco, mapkit.Sides{
+			W: mapkit.T(texTTWall), E: g.FitBox(texTacoTag, "e", ttX1-t, ttWinY1, ttX1, ttY1-t, 0, ttH),
+		}),
 		g.box(ttX0+t, ttY0+t, 0, ttX1-t, ttY1-t, 2, texTerracotta),
 		g.box(ttX0, ttY0, ttH, ttX1, ttY1, ttH+14, texStucco, mapkit.Sides{Top: mapkit.T(texRoofsnow), Bottom: mapkit.T(texCeiltile)}),
 	)
@@ -215,6 +217,7 @@ func pickupSign() *paint.Canvas {
 // tacoTextures registers Taco Tower's textures.
 func tacoTextures(add func(string, tx.Draw)) {
 	add(texStucco, stucco)
+	add(texTacoTag, tacoGraffiti)
 	add(texClaytile, claytile)
 	add(texTacoSign, tacoSign)
 	add(texPickup, pickupSign)

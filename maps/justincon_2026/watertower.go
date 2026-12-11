@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 
 	"halflifemaps/tools/mapkit"
+
 	tx "halflifemaps/tools/mapkit/textures"
 )
 
@@ -142,6 +143,11 @@ func buildWaterTower(m *smMesh) {
 	m.revolve([][2]float64{{122, wtBowl + 74}, {124, wtBowl + 100}}, 16, sbStripe)
 	m.revolve([][2]float64{{124, wtBowl + 100}, {120, wtBowl + 134}, {104, wtBowl + 162}, {74, wtBowl + 184}, {36, wtBowl + 197}, {0, wtBowl + 202}}, 16, sbTank)
 	m.piece()
+	// The fixed swivel beneath the separate, player-controlled brush model.
+	base := mapkit.V3{turretX - wtX, turretY - wtY, wtRoofTop}
+	for _, ring := range [][4]float64{{0, 5, 18, sbGrey}, {5, 30, 12, sbTank}, {30, 37, 16, sbGrey}} {
+		m.rod(base.Add(mapkit.V3{0, 0, ring[0]}), base.Add(mapkit.V3{0, 0, ring[1]}), ring[2], int(ring[3]))
+	}
 	top := wtRoofTop
 	m.revolve([][2]float64{{7, top}, {7, top + 20}, {17, top + 20}, {17, top + 23}, {0, top + 31}}, 8, sbGrey) // the vent
 	// The level hatch platform meets the crown beside the vent and reaches the end of the upper climb.

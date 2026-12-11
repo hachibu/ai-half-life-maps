@@ -256,14 +256,7 @@ func (s *Studio) boneMats(t, rate float64) ([][3][3]float64, [][3]float64) {
 			a[k] = s.rot[b][f0][k]*(1-fr) + s.rot[b][f1][k]*fr
 		}
 		// GoldSrc AngleMatrix order: angles are (x, y, z) = roll, pitch, yaw about x, y, z
-		sr, cr := math.Sin(a[0]), math.Cos(a[0])
-		sp, cp := math.Sin(a[1]), math.Cos(a[1])
-		sy, cy := math.Sin(a[2]), math.Cos(a[2])
-		m := [3][3]float64{
-			{cp * cy, sr*sp*cy - cr*sy, cr*sp*cy + sr*sy},
-			{cp * sy, sr*sp*sy + cr*cy, cr*sp*sy - sr*cy},
-			{-sp, sr * cp, cr * cp},
-		}
+		m := angleMatrix(a[0], a[1], a[2])
 		if pb := s.parent[b]; pb >= 0 && pb < b {
 			pm, pt := R[pb], T[pb]
 			var mm [3][3]float64

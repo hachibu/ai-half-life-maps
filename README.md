@@ -12,7 +12,7 @@ full visibility and lighting, checked automatically, and ready to download and p
 <td width="50%"><a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/street.jpg?v=b1bc7e3" alt="JustinCon 2026" width="100%"></a></td>
 <td>
 <h3><a href="maps/justincon_2026/">JustinCon 2026</a></h3>
-<p>Three ways into a 32-PC LAN hall beneath a snowy prairie neighbourhood. Enter through the arcade, the band room or the blue house balcony. Includes the Restore the Power event.</p>
+<p>Three ways into a 32-PC LAN hall beneath a snowy prairie neighbourhood. Enter through Raymond&#39;s arcade, Brent&#39;s band room or the balcony in Justin&#39;s house. Includes the Restore the Power event.</p>
 <p>▶ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026_demo.mp4">Watch the walkthrough</a></b> · ⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026.zip">Download</a></b> · <a href="maps/justincon_2026/">More screenshots</a></p>
 <p><a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/reveal.jpg?v=b1bc7e3" alt="reveal" width="130"></a> <a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/compRoom.jpg?v=b1bc7e3" alt="compRoom" width="130"></a> <a href="maps/justincon_2026/"><img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/justincon_2026/bluehouse.jpg?v=b1bc7e3" alt="bluehouse" width="130"></a></p>
 </td>

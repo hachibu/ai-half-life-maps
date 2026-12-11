@@ -11,8 +11,8 @@ import (
 )
 
 // The fun pack: things to play with all over town. A flak gun in the park to shoot at the plane (a mounted gun
-// can't ride the plane: GoldSrc can't attach one entity to another), a sled hill at the west end of the street,
-// a zip line from the blue house's roof into the park, Christmas lights on every
+// can't ride the plane: GoldSrc can't attach one entity to another),
+// a zip line from Justin's roof into the park, Christmas lights on every
 // house (shoot the fuse box to kill them), TVs and light switches in every house, shop windows that set off an
 // alarm when broken, a jukebox in Taco Tower, a back room behind Rewind Video, a secret arcade cabinet in the
 // hall (use it three times) that sends you to a secret level, and ambient sounds round the town.
@@ -24,8 +24,6 @@ const (
 	texJuke       = "JUKEBOX" // +0 idle, +A..+D playing (bubbling lights)
 	texArcade     = "ARCADE"  // +0..+3 attract mode, +A coin in
 	texFuse       = "FUSEBOX"
-	texSledTop    = "SLEDSIGN"
-	texRungs      = "LADDERRUNGS"
 	texCurtain    = "CURTAIN"
 	texLegends    = "LEGENDTAPES"
 	texSecret     = "SECRETSIGN"
@@ -43,7 +41,6 @@ func anim(i int, name string) string { return fmt.Sprintf("+%d%s", i, name) }
 // fun builds the pack (after the houses, shops and hall it adds to).
 func (g *gen) fun() {
 	g.flakGun()
-	g.sledHill()
 	g.zipLine()
 	g.fuseBox()
 	g.jukebox()
@@ -72,27 +69,9 @@ func (g *gen) flakGun() {
 	g.bent("func_tankcontrols", []string{g.box(px-40, py-30, 16, px-16, py+30, 90, "AAATRIGGER")}, "target", "flak")
 }
 
-// ---------------------------------------------------------------- west street: the sled hill
-
-// At the west end, gravity carries riders down a steep bank of packed snow directly onto the kicker.
-func (g *gen) sledHill() {
-	const y0, y1 = -114.0, -26.0 // the south half of the street: the north half stays a walkway
-	const tx0, tx1, top = -2980.0, -2930.0, 256.0
-	const foot, kick1, kickH = -2750.0, -2690.0, 36.0
-	sign := func(face string) mapkit.Tex { return g.FitBox(texSledTop, face, tx0, y0, tx1, y1, top-90, top-10) }
-	g.w = append(g.w,
-		g.box(tx0, y0, 0, tx1, y1, top, texRoofsnow, mapkit.Sides{
-			W: g.FitBox(texRungs, "w", tx0, (y0+y1)/2-24, tx1, (y0+y1)/2+24, 0, top), N: sign("n"), S: sign("s"),
-		}),
-		g.Hull([]mapkit.V3{{tx1, y0, top}, {tx1, y1, top}, {tx1, y0, 0}, {tx1, y1, 0}, {foot, y0, 0}, {foot, y1, 0}}, texRoofsnow, ""),
-		g.Hull([]mapkit.V3{{foot, y0, 0}, {foot, y1, 0}, {kick1, y0, 0}, {kick1, y1, 0}, {kick1, y0, kickH}, {kick1, y1, kickH}}, texRoofsnow, ""),
-	)
-	g.bent("func_ladder", []string{g.box(tx0-10, (y0+y1)/2-20, 0, tx0, (y0+y1)/2+20, top+8, "AAATRIGGER")})
-}
-
 // ---------------------------------------------------------------- the zip line
 
-// zipLine runs from a post on the blue house's roof (where the stage teleport lands) down over the road into the
+// zipLine runs from a post on Justin's roof (where the stage teleport lands) down over the road into the
 // park. Jump into it and it carries you (a trigger_push along the cable, in near-zero gravity) to the post by the
 // boarding pad, where you let go into the park's low gravity and float down.
 func (g *gen) zipLine() {
@@ -342,8 +321,6 @@ func funTextures(add func(string, tx.Draw)) {
 	}
 	add(texFuse, fuseBoxTex)
 	add("XRESET", plate("RESET", col{240, 255, 235}, col{26, 82, 44}, 24))
-	add(texSledTop, sledSign)
-	add(texRungs, rungs)
 	add(texCurtain, curtain)
 	add(texLegends, legendTapes)
 	add(texSecret, secretSign)
@@ -475,24 +452,6 @@ func fuseBoxTex() *paint.Canvas {
 	im.RectOutline(1, 1, 30, 62, col{70, 72, 76}, 2)
 	im.Polygon([]float64{18, 8, 8, 34, 15, 34, 12, 56, 24, 26, 17, 26}, col{250, 210, 30})
 	im.Text(16, 60, "FUSES", col{30, 30, 30}, tx.Bold(5), "mm")
-	return im
-}
-
-func sledSign() *paint.Canvas {
-	im := paint.NewCanvas(128, 64, col{30, 90, 170})
-	im.RectOutline(2, 2, 125, 61, col{255, 255, 255}, 3)
-	im.Text(64, 24, "SLED HILL", col{255, 255, 255}, tx.Bold(18), "mm")
-	im.Text(64, 46, "CLIMB  •  SLIDE  •  FLY", col{255, 230, 80}, tx.Bold(9), "mm")
-	return im
-}
-
-func rungs() *paint.Canvas {
-	im := paint.NewCanvas(64, 256, col{235, 240, 248})
-	im.Rect(8, 0, 14, 255, col{110, 75, 45})
-	im.Rect(50, 0, 56, 255, col{110, 75, 45})
-	for y := 6.0; y < 256; y += 16 {
-		im.Rect(8, y, 56, y+4, col{130, 90, 55})
-	}
 	return im
 }
 
