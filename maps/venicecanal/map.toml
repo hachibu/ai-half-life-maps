@@ -3,3 +3,6 @@ title = "Venice Canal"
 owner = "claude"
 skyname = "venicecanal"
 description = "A stretch of Venetian canal: palazzi on both banks, five bridges (two covered), gondolas to hop across and stone railings to duck behind."
+# Spawn pairs that see each other within fighting range when the rule came in (make play's hard rules); it may
+# only go down: lower it when you fix one, never raise it.
+play_spawn_pairs_in_sight = "6"

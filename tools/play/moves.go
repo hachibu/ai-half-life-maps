@@ -51,6 +51,7 @@ type Gravity struct {
 
 // Specials are the map's ways of moving besides walking and jumping.
 type Specials struct {
+	Movers    []Box // doors, lifts, trains: what stands on them is off the walk grid, and that's fine
 	Ladders   []Box
 	Pushes    []Push
 	Teleports []Teleport

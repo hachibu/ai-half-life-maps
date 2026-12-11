@@ -94,7 +94,13 @@ func Analyze(name string, w World, spawns, pickups []Thing, sp *Specials, maxNod
 	r.Specials = sp
 	r.Capped = len(r.G.Nodes) >= maxNodes
 	for _, s := range spawns {
-		r.Spawns = append(r.Spawns, Placed{s, r.G.Nearest(s.Pos[0], s.Pos[1], s.Pos[2]-feet)})
+		node := r.G.Nearest(s.Pos[0], s.Pos[1], s.Pos[2]-feet)
+		if node < 0 { // a spawn in the air (a sky drop) belongs where the player lands
+			if z, ok := settle(w, s.Pos[0], s.Pos[1], s.Pos[2]); ok {
+				node = r.G.Nearest(s.Pos[0], s.Pos[1], z-feet)
+			}
+		}
+		r.Spawns = append(r.Spawns, Placed{s, node})
 	}
 	for _, p := range pickups {
 		r.Pickups = append(r.Pickups, Placed{p, r.G.Nearest(p.Pos[0], p.Pos[1], p.Pos[2])})

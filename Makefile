@@ -6,7 +6,7 @@
 #   make unit                      Go unit tests (go test): the helpers that must match the old generator's output
 #   make views MAP=justincon_2026     preview images  -> build/justincon_2026/previews/
 #   make play  MAP=justincon_2026     gameplay report (spawns, weapons, sightlines, dead ends, where players run) and a
-#                                  top-down plan -> build/justincon_2026/play.txt and plan.png; reports, never fails
+#                                  top-down plan -> build/justincon_2026/play.txt and plan.png; fails on its hard rules
 #   make video MAP=justincon_2026     the walkthrough: 30 to 40 s of highlights, Discord size (maps with video/main.go)
 #   make quick MAP=x               the fast loop (about a minute): vet, gofmt, unit tests, a draft build (fast VIS and lighting,
 #                                  same limits as the real one) and every check. Run it after each change; CI does the full build.
@@ -110,11 +110,12 @@ test: check-map $(MAPCHECK)
 	@go run ./maps/$(MAP) views > $(BD)/views.json
 	$(MAPCHECK) views $(BD)/$(MAP).bsp $(BD)/views.json
 
-# play: how the map plays, measured on a walk grid flooded from the spawns (tools/play). It reports and never
-# fails: its "look at" list is for a designer to weigh. Needs a compiled map (make build or make quick).
+# play: how the map plays, measured on a walk grid flooded from the spawns (tools/play). Its "look at" list is for
+# a designer to weigh; its hard rules (every spawn and pickup reachable, no pit without a way out, spawn pairs in
+# sight within map.toml's play_spawn_pairs_in_sight) fail it. Needs a compiled map (make build or make quick).
 play: check-map $(MAPCHECK)
 	@test -f $(BD)/$(MAP).bsp || (echo "no $(BD)/$(MAP).bsp: run make quick MAP=$(MAP) first"; exit 2)
-	timeout 600 $(MAPCHECK) play $(BD)/$(MAP).bsp $(BD)/plan.png | tee $(BD)/play.txt
+	timeout 600 $(MAPCHECK) play $(BD)/$(MAP).bsp $(BD)/plan.png > $(BD)/play.txt; s=$$?; cat $(BD)/play.txt; exit $$s
 
 views: check-map $(RENDER)
 	@mkdir -p $(BD) && go run ./maps/$(MAP) views > $(BD)/views.json

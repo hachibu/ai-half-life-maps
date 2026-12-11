@@ -265,6 +265,7 @@ Package play measures how a compiled deathmatch map plays: where players can sta
 | `plan.go` | The plan's colours: Plan draws the walk grid from above, one panel per floor level. |
 | `print.go` | printer writes report lines and collects the "look at" list. |
 | `report.go` | Thing is a spawn or pickup the report measures: Analyze builds the walk grid and measures it, Print writes it out. |
+| `rules.go` | Rules are a map's allowances for the hard rules. |
 
 ## tools/renderer
 
