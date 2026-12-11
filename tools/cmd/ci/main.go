@@ -10,7 +10,7 @@
 //	ci codemap [--check]                            docs/CODEMAP.md: one line per package and file, from the doc comments
 //	ci new feature MAP NAME                         a new maps/MAP/NAME.go feature file to fill in (maps with feature.go)
 //	ci lessons [--check]                            check docs/lessons/*.md and write their index into AGENTS.md
-//	ci readme [--check] [--version V]               regenerate (or check) the READMEs' screenshot sections
+//	ci readme [--check]                             regenerate (or check) the READMEs' maps table
 //	ci agent triage|fix [flags]                     the issues an agent may work on, as JSON (rules: tools/agentpick)
 package main
 
@@ -88,19 +88,14 @@ func repoRoot() (string, error) {
 	}
 }
 
-// readmeArgs parses `ci readme [--check] [--version V]`.
+// readmeArgs parses `ci readme [--check]`.
 func readmeArgs(root string, args []string) (int, error) {
-	check, version := false, ""
-	for i := 0; i < len(args); i++ {
-		switch {
-		case args[i] == flagCheck:
-			check = true
-		case args[i] == "--version" && i+1 < len(args):
-			version = args[i+1]
-			i++
-		default:
+	check := false
+	for _, a := range args {
+		if a != flagCheck {
 			return 2, errUsage
 		}
+		check = true
 	}
-	return cmdReadme(root, check, version)
+	return cmdReadme(root, check)
 }

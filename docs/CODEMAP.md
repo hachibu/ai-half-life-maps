@@ -181,7 +181,7 @@ ci: the CI helpers, in one command (run from the repo root; `make tools` builds 
 | `newfeature.go` | cmdNewFeature writes maps/MAP/NAME.go: a registered feature with every hook stubbed, to fill in. |
 | `package.go` | readmeName is the map's README, in its folder under maps/ and in the zip. |
 | `previews.go` | store copies ARTIFACTS/<map>/previews/*.png into WORKTREE/PREFIX/<map>/*.jpg (replacing that folder). |
-| `readme.go` | galleryViews is map.toml's gallery list, or by default the first three views other than the hero. |
+| `readme.go` | readToml reads the flat `key = "string"` / `key = true` lines map.toml uses. |
 
 ## tools/cmd/mapcheck
 

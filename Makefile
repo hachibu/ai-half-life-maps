@@ -19,8 +19,7 @@
 #   make video-check MAP=x         the walkthrough is a whole 30 to 40 s, one video + one audio stream, Discord size, not dark
 #   make all                       build + test every map
 #   make buildkey MAP=x            a fingerprint of what `make build` compiles (CI reuses a compiled map when it matches)
-#   make readme [V=<commit>]       regenerate README screenshot sections (V: a previews commit, so browsers refetch
-#                                  images) and the lessons index in AGENTS.md
+#   make readme                    regenerate the README maps table and the lessons index in AGENTS.md
 # Long steps run under `timeout` and print progress; a silent process is a bug.
 
 MAP     ?=
@@ -159,7 +158,7 @@ all:
 	@set -e; for m in $(MAPS); do $(MAKE) build MAP=$$m && $(MAKE) test MAP=$$m; done
 
 readme: $(CI)
-	$(CI) readme $(if $(V),--version $(V))
+	$(CI) readme
 	$(CI) lessons
 	$(CI) codemap
 
