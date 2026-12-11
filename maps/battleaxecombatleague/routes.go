@@ -16,9 +16,13 @@ func routes() []mapkit.Route {
 		return out
 	}
 	rs := []mapkit.Route{
-		{Name: "red walkout: locker room -> cage", FloorZ: 24, Points: p(0, -1870, 0, -1716, 0, -1300, 0, -400, 0, -300, 0, 0)},
-		{Name: "blue walkout: locker room -> cage", FloorZ: 0, Points: p(0, 1700, 0, 1476, 0, 900, 0, 400, 0, 300, 0, 0)},
+		{Name: "red walkout: locker room -> cage", FloorZ: 24, Points: p(0, -1840, 0, -1716, 0, -1300, 0, -400, 0, -300, 0, 0)},
+		{Name: "blue walkout: locker room -> cage", FloorZ: 0, Points: p(0, 1580, 0, 1476, 0, 900, 0, 400, 0, 300, 0, 0)},
 		{Name: "floor -> lower aisle -> concourse", FloorZ: 0, Points: []mapkit.V2{onoct(820, 0, 0.5), onoct(1900, 0, 0.5)}},
+		{Name: "red bays: west end bay -> aisle -> walkout door", FloorZ: 24, Points: p(-264, -1950, -264, -1820, 0, -1820, 0, -1650)},
+		{Name: "red bays: middle bay -> aisle", FloorZ: 24, Points: p(50, -1950, 50, -1820)},
+		{Name: "blue bays: east end bay -> aisle -> walkout tunnel", FloorZ: 0, Points: p(216, 1690, 216, 1600, 0, 1560, 0, 1300)},
+		{Name: "blue bays: middle bay -> aisle", FloorZ: 0, Points: p(-42, 1690, -42, 1560)},
 		{Name: "red side doors: locker room -> stage (west)", FloorZ: 24, Points: p(-150, -1850, -232, -1760, -232, -1650, -400, -1500)},
 		{Name: "red side doors: locker room -> stage (east)", FloorZ: 24, Points: p(150, -1850, 232, -1760, 232, -1650, 400, -1500)},
 		{Name: "blue side tunnels: locker room -> floor (west)", FloorZ: 0, Points: p(-120, 1600, -200, 1500, -200, 900, -200, 700)},
@@ -47,8 +51,12 @@ func views() []mapkit.View {
 	return []mapkit.View{
 		v("cage", 420, -330, 120, 0, 0, 60), v("stadium", 0, -820, 140, 0, 900, 420),
 		v("upperdeck", 1500, 1500, 820, -200, -200, 100), v("walkout", 0, -1150, 80, 0, -1716, 200),
-		v("redroom", 0, -1800, 100, 0, -2000, 90), v("bluetunnel", 0, 800, 60, 0, 1700, 60),
-		v("blueroom", 0, 1520, 70, 0, 1812, 90), stairsView(),
+		v("redroom", 50, -1950, 80, 0, -1732, 180),     // from a spawn bay: the corner sign over the walkout door
+		v("redBays", -300, -1760, 110, 200, -1980, 60), // the six locker bays from the aisle
+		v("blueBays", 240, 1500, 110, -200, 1720, 50),  //
+		v("bluetunnel", 0, 800, 60, 0, 1700, 60),
+		v("blueroom", 42, 1690, 60, 0, 1476, 170), // from a spawn bay: the corner sign over the tunnel mouth
+		stairsView(),
 		v("jumbotron", 500, -500, 200, 0, 0, 760), v("walkway", 0, -760, 70, 0, -300, 0),
 		v("aisleSteps", 720, -60, 44, 900, 0, 30), v("balconyStairs", 1890, 830, 440, 1632, 1208, 560), // 8-unit stairs
 		// interactive: the walkout buttons, the cage-lock button, a cage gate (resting open) and the blue pyro
