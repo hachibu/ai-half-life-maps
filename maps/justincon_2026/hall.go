@@ -67,7 +67,9 @@ func (g *gen) xmasTree(x, y, s float64) {
 func (g *gen) rinkFloor() {
 	const x, y = 384.0, 192.0
 	const rim, top = 256.0, 384.0
-	g.w = append(g.w, g.box(-x, -y, 0, x, y, 2, texIce))
+	// the ice, round the thin patch (rinkhole.go)
+	g.w = append(g.w, g.box(-x, -y, 0, rhX0, y, 2, texIce), g.box(rhX1, -y, 0, x, y, 2, texIce),
+		g.box(rhX0, -y, 0, rhX1, rhY0, 2, texIce), g.box(rhX0, rhY1, 0, rhX1, y, 2, texIce))
 	friction := func(x0, y0, z0, x1, y1, z1 float64, percent int) {
 		g.bent("func_friction", []string{g.box(x0, y0, z0, x1, y1, z1, "AAATRIGGER")}, "modifier", percent)
 	}
