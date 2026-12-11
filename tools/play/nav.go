@@ -1,6 +1,7 @@
-// Package play measures how a compiled deathmatch map plays: where players can stand, how far spawns are from
-// weapons, what spawns can see, long sightlines, dead ends, height and which areas nobody passes through. It
-// answers questions the structure and route checks don't ask, so it reports instead of failing a build.
+// Package play measures how a compiled deathmatch map plays: where players can stand and which moves get them
+// there (walking, jumping, ladders, push triggers, teleports), how far spawns are from weapons, what spawns can
+// see, long sightlines, dead ends, height and which areas nobody passes through. It answers questions the
+// structure and route checks don't ask, so it reports instead of failing a build.
 package play
 
 import (
@@ -40,11 +41,28 @@ func (n Node) Floor() float64 { return n.Z - feet }
 // Eye is the node's view point.
 func (n Node) Eye() [3]float64 { return [3]float64{n.X, n.Y, n.Z + eye} }
 
-// Edge is a one-way move to a neighbouring node; Cost is the horizontal distance in units.
+// Edge is a one-way move to another node. Cost is in units of running distance (seconds times RunSpeed).
 type Edge struct {
 	To   int
 	Cost float64
+	Kind Move
 }
+
+// Move is how a player gets along an edge.
+type Move int
+
+// Moves, in the order the report adds them up.
+const (
+	MoveWalk     Move = iota // walking, stepping up to 18 units, dropping, swimming
+	MoveJump                 // a running crouch-jump (or a straight one)
+	MoveLadder               // climbing a func_ladder
+	MovePush                 // carried by a trigger_push (launch pads, zip lines)
+	MoveTeleport             // a trigger_teleport
+	numMoves
+)
+
+// MoveNames name the moves in the report.
+var MoveNames = [numMoves]string{"walking", "jumping", "ladders", "push triggers", "teleports"}
 
 // Graph is every place a player can reach from the seeds, with the moves between them. Moves are one-way where
 // the player drops off a ledge.
@@ -95,59 +113,106 @@ func settle(w World, x, y, z float64) (float64, bool) {
 	return z, z > lowest
 }
 
-// Build floods the walk grid from the seed points (player centres, e.g. spawn origins) with the route walker's
-// rules: step up at most 18 units, drop any distance, swim in water. Jumps, ladders, push triggers, teleports and
-// moving platforms are not modelled yet, so places reached only that way are missing.
-func Build(w World, seeds [][3]float64, maxNodes int) *Graph {
-	g := &Graph{at: map[[2]int][]int{}}
-	wk := walker.Walker{M: w}
-	var queue []int
+// Build floods the walk grid from the seed points (player centres, e.g. spawn origins). Walking follows the route
+// walker's rules: step up at most 18 units, drop any distance, swim in water. On top of that it jumps (a running
+// crouch-jump in each of 8 directions, or straight up), climbs the ladders, rides the push triggers and takes the
+// teleports in sp (nil for none), in the gravity of the trigger_gravity volumes there. Doors, lifts and moving
+// platforms are not modelled, so places reached only that way are missing.
+func Build(w World, seeds [][3]float64, sp *Specials, maxNodes int) *Graph {
+	if sp == nil {
+		sp = &Specials{}
+	}
+	b := &builder{
+		w: w, wk: walker.Walker{M: w}, sp: sp, g: &Graph{at: map[[2]int][]int{}}, max: maxNodes,
+		exits: map[int][]int{}, dests: map[int]int{},
+	}
 	for _, s := range seeds {
-		x, y := math.Round(s[0]/Cell)*Cell, math.Round(s[1]/Cell)*Cell
-		z, ok := settle(w, x, y, s[2])
-		if !ok {
-			// The seed's grid point is blocked (spawn against a wall): walk there from the seed itself.
-			sz, sok := settle(w, s[0], s[1], s[2])
-			if !sok {
-				continue
-			}
-			okw, _, f := wk.Walk(sz-feet, [][2]float64{{s[0], s[1]}, {x, y}})
-			if !okw {
-				continue
-			}
-			z = f + feet
+		b.seed(s)
+	}
+	for len(b.queue) > 0 && len(b.g.Nodes) < maxNodes {
+		i := b.queue[0]
+		b.queue = b.queue[1:]
+		b.walk(i)
+		b.jumps(i)
+		b.specials(i)
+	}
+	return b.g
+}
+
+// builder is the state of one Build.
+type builder struct {
+	w     World
+	wk    walker.Walker
+	sp    *Specials
+	g     *Graph
+	queue []int
+	max   int
+	exits map[int][]int // per ladder: the nodes where a climber gets on and off
+	dests map[int]int   // per teleport: the node it lands on (-1: nowhere to stand)
+}
+
+func (b *builder) seed(s [3]float64) {
+	g, w := b.g, b.w
+	x, y := math.Round(s[0]/Cell)*Cell, math.Round(s[1]/Cell)*Cell
+	z, ok := settle(w, x, y, s[2])
+	if !ok {
+		// The seed's grid point is blocked (spawn against a wall): walk there from the seed itself.
+		sz, sok := settle(w, s[0], s[1], s[2])
+		if !sok {
+			return
 		}
-		if g.Find(x, y, z) < 0 {
-			queue = append(queue, g.add(Node{x, y, z}))
+		okw, _, f := b.wk.Walk(sz-feet, [][2]float64{{s[0], s[1]}, {x, y}})
+		if !okw {
+			return
+		}
+		z = f + feet
+	}
+	if g.Find(x, y, z) < 0 {
+		b.queue = append(b.queue, g.add(Node{x, y, z}))
+	}
+}
+
+// node returns the node at (x, y, z), adding and queueing it when it's new.
+func (b *builder) node(x, y, z float64) int {
+	if j := b.g.Find(x, y, z); j >= 0 {
+		return j
+	}
+	j := b.g.add(Node{x, y, z})
+	b.queue = append(b.queue, j)
+	return j
+}
+
+// link adds a one-way move from i to j unless one of the same kind is there.
+func (b *builder) link(i, j int, cost float64, kind Move) {
+	if i == j {
+		return
+	}
+	for _, e := range b.g.Out[i] {
+		if e.To == j && e.Kind == kind {
+			return
 		}
 	}
-	for len(queue) > 0 && len(g.Nodes) < maxNodes {
-		i := queue[0]
-		queue = queue[1:]
-		n := g.Nodes[i]
-		for _, d := range dirs {
-			gx, gy := math.Round(n.X/Cell)*Cell+float64(d[0]*Cell), math.Round(n.Y/Cell)*Cell+float64(d[1]*Cell)
-			// The grid point itself first, then points nudged within its cell: a 56-unit stair or a gap beside a
-			// railing has room for a player only off the grid.
-			for _, o := range nudges {
-				nx, ny := gx+o[0], gy+o[1]
-				ok, _, f := wk.Walk(n.Floor(), [][2]float64{{n.X, n.Y}, {nx, ny}})
-				if !ok || f+feet <= lowest {
-					continue
-				}
-				j := g.Find(nx, ny, f+feet)
-				if j < 0 {
-					j = g.add(Node{nx, ny, f + feet})
-					queue = append(queue, j)
-				}
-				c := math.Hypot(g.Nodes[j].X-n.X, g.Nodes[j].Y-n.Y)
-				g.Out[i] = append(g.Out[i], Edge{j, c})
-				g.In[j] = append(g.In[j], Edge{i, c})
-				break
+	b.g.Out[i] = append(b.g.Out[i], Edge{j, cost, kind})
+	b.g.In[j] = append(b.g.In[j], Edge{i, cost, kind})
+}
+
+// walk links node i to its walkable neighbours: the grid point itself first, then points nudged within its cell
+// (a 56-unit stair or a gap beside a railing has room for a player only off the grid).
+func (b *builder) walk(i int) {
+	n := b.g.Nodes[i]
+	for _, d := range dirs {
+		gx, gy := math.Round(n.X/Cell)*Cell+float64(d[0]*Cell), math.Round(n.Y/Cell)*Cell+float64(d[1]*Cell)
+		for _, o := range nudges {
+			nx, ny := gx+o[0], gy+o[1]
+			ok, _, f := b.wk.Walk(n.Floor(), [][2]float64{{n.X, n.Y}, {nx, ny}})
+			if !ok || f+feet <= lowest {
+				continue
 			}
+			j := b.node(nx, ny, f+feet)
+			b.link(i, j, math.Hypot(b.g.Nodes[j].X-n.X, b.g.Nodes[j].Y-n.Y), MoveWalk)
+			break
 		}
 	}
-	return g
 }
 
 // Nearest is the node closest to (x, y) whose floor is at most 64 units below floor or 16 above it (pickups

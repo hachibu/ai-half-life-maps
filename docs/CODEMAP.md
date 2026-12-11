@@ -248,10 +248,11 @@ Package textures is the shared texture library (originally the Justin Con set): 
 
 ## tools/play
 
-Package play measures how a compiled deathmatch map plays: where players can stand, how far spawns are from weapons, what spawns can see, long sigh...
+Package play measures how a compiled deathmatch map plays: where players can stand and which moves get them there (walking, jumping, ladders, push ...
 
 | File | What it holds |
 |---|---|
+| `moves.go` | Box is an axis-aligned volume: a trigger or ladder's bounds. |
 | `nav.go` | World is what the walk grid (Build) and the sight checks need from a compiled map (bspfile.BSP is one). |
 | `plan.go` | The plan's colours: Plan draws the walk grid from above, one panel per floor level. |
 | `print.go` | printer writes report lines and collects the "look at" list. |

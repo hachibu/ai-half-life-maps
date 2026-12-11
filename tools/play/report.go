@@ -79,16 +79,19 @@ type Report struct {
 	Lines    []Line
 	SpawnLOS [][2]int // spawn index pairs that see each other at fighting range
 	Capped   bool     // the grid hit its node limit; the report is partial
+	Specials *Specials
+	Needs    []Move // per node: the last move in MoveNames' order needed to get there from a spawn
 }
 
 // Analyze builds the walk grid from the spawns and measures the map.
-func Analyze(name string, w World, spawns, pickups []Thing, maxNodes int) *Report {
+func Analyze(name string, w World, spawns, pickups []Thing, sp *Specials, maxNodes int) *Report {
 	r := &Report{Map: name}
 	seeds := make([][3]float64, len(spawns))
 	for i, s := range spawns {
 		seeds[i] = s.Pos
 	}
-	r.G = Build(w, seeds, maxNodes)
+	r.G = Build(w, seeds, sp, maxNodes)
+	r.Specials = sp
 	r.Capped = len(r.G.Nodes) >= maxNodes
 	for _, s := range spawns {
 		r.Spawns = append(r.Spawns, Placed{s, r.G.Nearest(s.Pos[0], s.Pos[1], s.Pos[2]-feet)})
@@ -96,6 +99,7 @@ func Analyze(name string, w World, spawns, pickups []Thing, maxNodes int) *Repor
 	for _, p := range pickups {
 		r.Pickups = append(r.Pickups, Placed{p, r.G.Nearest(p.Pos[0], p.Pos[1], p.Pos[2])})
 	}
+	r.needs()
 	r.traffic()
 	r.traps()
 	r.deadEnds()
@@ -147,6 +151,45 @@ func (r *Report) traffic() {
 					r.Traffic[i]++
 				}
 			}
+		}
+	}
+}
+
+// needs works out, for every node, which moves it takes to get there from a spawn: walking alone, then walking and
+// jumping, then adding ladders, push triggers and teleports in turn (MoveNames' order).
+func (r *Report) needs() {
+	g := r.G
+	r.Needs = make([]Move, len(g.Nodes))
+	seen := make([]bool, len(g.Nodes))
+	var q []int
+	for _, s := range nodesOf(r.Spawns) {
+		if !seen[s] {
+			seen[s] = true
+			q = append(q, s)
+		}
+	}
+	for m := range numMoves {
+		// Everything reached so far can use the new move too: start from all of it.
+		q = q[:0]
+		for i, ok := range seen {
+			if ok {
+				q = append(q, i)
+			}
+		}
+		for len(q) > 0 {
+			i := q[0]
+			q = q[1:]
+			for _, e := range g.Out[i] {
+				if e.Kind <= m && !seen[e.To] {
+					seen[e.To], r.Needs[e.To] = true, m
+					q = append(q, e.To)
+				}
+			}
+		}
+	}
+	for i, ok := range seen {
+		if !ok {
+			r.Needs[i] = numMoves // only from somewhere no spawn leads (cannot happen: the grid grows from spawns)
 		}
 	}
 }
@@ -205,7 +248,8 @@ func (r *Report) regions() (cid []int, n int, adj []map[int][2]float64) {
 	return cid, n, r.links(cid, n, nb)
 }
 
-// neighbours is each node's neighbours either way along the grid's moves.
+// neighbours is each node's neighbours either way along the grid's moves, jumps left out: a jump mostly crosses
+// the same doorway a walk does, and would join rooms past it.
 func (r *Report) neighbours() [][]int {
 	nb := make([][]int, len(r.G.Nodes))
 	link := func(a, b int) {
@@ -215,8 +259,10 @@ func (r *Report) neighbours() [][]int {
 	}
 	for i, es := range r.G.Out {
 		for _, e := range es {
-			link(i, e.To)
-			link(e.To, i)
+			if e.Kind != MoveJump {
+				link(i, e.To)
+				link(e.To, i)
+			}
 		}
 	}
 	return nb
