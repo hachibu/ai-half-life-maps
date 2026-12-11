@@ -123,6 +123,10 @@ jobs:
         run: make build/bin/ci && build/bin/ci package ${{ matrix.map }}
       - name: Test ${{ matrix.map }}
         run: make test MAP=${{ matrix.map }}
+      - name: Gameplay report for ${{ matrix.map }} (reports only, never fails the build)
+        run: |
+          make play MAP=${{ matrix.map }}
+          { echo "### Gameplay report: ${{ matrix.map }}"; echo '```'; cat build/${{ matrix.map }}/play.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   pr-compile-maps:
     # The one check branch rules require: every job above passed or was skipped (map builds skip when no map

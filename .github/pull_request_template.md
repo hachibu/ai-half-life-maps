@@ -15,6 +15,13 @@ and what moves or reacts. For tools-only changes, write "Nothing in game" and ex
 
 - 
 
+## How it plays
+
+<!-- For a change to layout, spawns, pickups or anything players fight around: what the player does with it, how they
+find out about it, what it risks and rewards, and how an opponent counters it. Then paste the "look at" list from
+`make play MAP=<map>` before and after (run it on main in a worktree for "before"), and attach build/<map>/plan.png if
+the layout changed. For changes players don't fight around (decoration, sound), write "No effect on play" and why. -->
+
 ## Screenshots
 
 <!-- CI does not post screenshots on pull requests (it only checks that the map compiles); main renders them after merge.

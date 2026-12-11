@@ -54,6 +54,12 @@ or gates to satisfy, only the checks in CI.
 - `make lint-changed` lints only what differs from `origin/main`. `make lint` is the full run CI does.
 - `make baseline MAP=<map>` before editing, `make compare MAP=<map>` after `make views`: one before/after image.
 - `make video-check MAP=<map>`: the walkthrough is a whole 30 to 40 s, two streams, Discord size, not dark.
+- `make play MAP=<map>` (also the last step of `make quick`, seconds): the gameplay report and a top-down plan,
+  `build/<map>/play.txt` and `build/<map>/plan.png`. It measures how the map plays rather than whether it works:
+  spawn-to-weapon times, power weapons by spawns or tucked away, spawns that see each other, dead ends and choke
+  points, long sightlines, height, and where players run between spawns and pickups. It never fails a build; its
+  "look at" list is for you to weigh (a design choice can be right anyway). Look at the plan for every layout,
+  spawn or pickup change, and say in the PR how the "look at" list moved. CI prints the report in the job summary.
 - `make test` also runs `mapcheck assets`: no Go format leaks in entity values, lights are numbers, the map's own
   models exist; a texture registered twice fails the build with its name.
 - JustinCon features are one file each (`go run ./tools/cmd/ci new feature justincon_2026 <name>`; recipe in
@@ -105,6 +111,8 @@ tools/agentpick/            the rules for that list (who is trusted, points, bud
                             .github/agents/ (read from main by the scheduled tasks; a human merges any change)
 tools/bspfile/              Go: reads a compiled .bsp (limits, consistency, hulls); used by the checks and renderer
 tools/walker/               Go: the route walker (18-unit steps, free drops)
+tools/play/                 Go: the gameplay report and plan (`make play`): a walk grid flooded from the spawns with the
+                            walker's rules, then distances, sight, dead ends and traffic on it
 tools/renderer/             Go: the preview + video renderer (videos import it directly)
 docs/lessons/               the knowledge base: one rule per file, indexed in the Lessons section below
 maps/<name>/                a Go program (package main): `go run ./maps/<name>` writes build/<name>/<name>.map,
@@ -126,6 +134,7 @@ build/                      everything generated (git-ignored); build/bin/ holds
 make build MAP=<name>                  # generate, compile (SDHLT), package -> build/<name>/<name>.zip
 make test  MAP=<name>                  # structure + limits, placements, wiring, routes, view cameras
 make views MAP=<name>                  # preview PNGs in build/<name>/previews/
+make play  MAP=<name>                  # gameplay report + top-down plan (build/<name>/play.txt, plan.png); never fails
 make video MAP=<name>                  # walkthrough mp4: 30 to 40 s of highlights, Discord size (if the map has a video/ program)
 make unit                              # Go unit tests (seconds): helpers that must match the old generator's output
 make lint                              # golangci-lint (gofumpt, go vet, staticcheck, errcheck, unused, ...); `golangci-lint fmt -c tools/.golangci.yml` fixes formatting

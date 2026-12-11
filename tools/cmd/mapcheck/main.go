@@ -8,6 +8,8 @@
 //	mapcheck assets      MAP.bsp [VALVE]    entity values are sane (no Go format leaks, lights are numbers), the map's own models and
 //	                                        sprites exist, and no texture sits unused
 //	mapcheck lightbudget MAP.bsp [N]        light samples per texture, biggest first (top N, default 12)
+//	mapcheck play        MAP.bsp [PLAN.png] gameplay report (spawns, weapons, sightlines, dead ends, traffic) and
+//	                                        a top-down plan; reports only, never fails
 package main
 
 import (
@@ -27,7 +29,7 @@ import (
 
 func main() {
 	if len(os.Args) < 3 {
-		fmt.Fprintln(os.Stderr, "usage: mapcheck structure|placements|wiring|lightbudget MAP.bsp | mapcheck routes|views MAP.bsp ROUTES.json|VIEWS.json")
+		fmt.Fprintln(os.Stderr, "usage: mapcheck structure|placements|wiring|lightbudget|play MAP.bsp | mapcheck routes|views MAP.bsp ROUTES.json|VIEWS.json")
 		os.Exit(2)
 	}
 	m, err := bspfile.Load(os.Args[2])
@@ -57,6 +59,8 @@ func main() {
 			os.Exit(2)
 		}
 		bad = views(m, os.Args[3])
+	case "play":
+		playReport(m, os.Args[2], os.Args[3:])
 	case "lightbudget":
 		top := 12
 		if len(os.Args) > 3 {

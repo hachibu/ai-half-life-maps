@@ -187,6 +187,7 @@ mapcheck: the map checks `make test` runs, plus a light-budget report.
 | File | What it holds |
 |---|---|
 | `main.go` | pyStr mirrors Python's repr() of a str (quotes chosen the way Python does). |
+| `play.go` | maxPlayNodes caps the walk grid of `mapcheck play`, the gameplay report (a node is 32 x 32 units; the biggest maps use about 25,000). |
 | `views.go` | view is one preview shot from VIEWS.json: [name, [x, y, z] eye, [x, y, z] target]. |
 
 ## tools/cmd/render
@@ -244,6 +245,17 @@ Package textures is the shared texture library (originally the Justin Con set): 
 |---|---|
 | `detail.go` | Seeded is a random generator for one texture, from its name (or any key). |
 | `textures.go` | RNG feeds the base textures (and the maps that share it), seeded so builds are repeatable. |
+
+## tools/play
+
+Package play measures how a compiled deathmatch map plays: where players can stand, how far spawns are from weapons, what spawns can see, long sigh...
+
+| File | What it holds |
+|---|---|
+| `nav.go` | World is what the walk grid (Build) and the sight checks need from a compiled map (bspfile.BSP is one). |
+| `plan.go` | The plan's colours: Plan draws the walk grid from above, one panel per floor level. |
+| `print.go` | printer writes report lines and collects the "look at" list. |
+| `report.go` | Thing is a spawn or pickup the report measures: Analyze builds the walk grid and measures it, Print writes it out. |
 
 ## tools/renderer
 
