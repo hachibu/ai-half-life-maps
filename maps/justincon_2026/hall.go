@@ -181,6 +181,21 @@ func (g *gen) tunnelDressing() {
 
 // ------------------------------------------------------------------ the JustinCon hall
 
+// spans is lo..hi with the gaps (sorted, inside lo..hi) cut out: the pieces of a wall strip between doorways.
+func spans(lo, hi float64, gaps [][2]float64) [][2]float64 {
+	var out [][2]float64
+	for _, gap := range gaps {
+		if gap[0] > lo {
+			out = append(out, [2]float64{lo, gap[0]})
+		}
+		lo = max(lo, gap[1])
+	}
+	if hi > lo {
+		out = append(out, [2]float64{lo, hi})
+	}
+	return out
+}
+
 func (g *gen) hall() {
 	g.w = append(g.w, g.wallY(hallY0, hallY1, hallX0, hallX0+lin, hf, hc, texHallwall, [][4]float64{{-48, 48, bf, bc}})...) // BattleAxe door
 	g.w = append(g.w, g.wallY(hallY0, hallY1, hallX1-lin, hallX1, hf, hc, texHallwall, [][4]float64{{-48, 48, bf, bc}})...) // Crescent door
@@ -220,15 +235,28 @@ func (g *gen) hall() {
 		g.sign("BANNER_MOON", ix1-3, 140, -400, ix1, 300, -80, "w"),
 		g.box(ix0, -48, bc, ix0+3, 48, bc+8, texStripPink),
 		g.box(ix1-3, -48, bc, ix1, 48, bc+8, texStripCyan))
-	// glowing wall strips
+	// glowing wall strips, broken at every doorway they would cross: the tunnel doors in the west and east walls
+	// and the server-room door in the south wall (the reveal passage in the north wall is between the two strips)
 	for _, z := range []float64{hf + 14, -150} {
 		w, e := texStripCoral, texStripViolet
 		if z < -200 {
 			w, e = texStripPink, texStripCyan
 		}
-		g.decor = append(g.decor, g.box(ix0, iy0, z, ix0+2, iy1, z+4, w), g.box(ix1-2, iy0, z, ix1, iy1, z+4, e),
-			g.box(ix0, iy1-2, z, 0, iy1, z+4, texStripCoral), g.box(0, iy1-2, z, ix1, iy1, z+4, texStripViolet),
-			g.box(ix0, iy0, z, -320, iy0+2, z+4, texStripPink), g.box(320, iy0, z, ix1, iy0+2, z+4, texStripCyan))
+		var tunnel, server [][2]float64
+		if z+4 > bf && z < bc {
+			tunnel = [][2]float64{{-48, 48}}
+		}
+		if z+4 > hf && z < -352 {
+			server = [][2]float64{{sdoorX0, sdoorX1}}
+		}
+		for _, s := range spans(iy0, iy1, tunnel) {
+			g.decor = append(g.decor, g.box(ix0, s[0], z, ix0+2, s[1], z+4, w), g.box(ix1-2, s[0], z, ix1, s[1], z+4, e))
+		}
+		for _, s := range spans(ix0, -320, server) {
+			g.decor = append(g.decor, g.box(s[0], iy0, z, s[1], iy0+2, z+4, texStripPink))
+		}
+		g.decor = append(g.decor, g.box(ix0, iy1-2, z, 0, iy1, z+4, texStripCoral), g.box(0, iy1-2, z, ix1, iy1, z+4, texStripViolet),
+			g.box(320, iy0, z, ix1, iy0+2, z+4, texStripCyan))
 	}
 	for pi, p := range pods {
 		g.pod(pi, p[0], p[1])
