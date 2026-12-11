@@ -4,8 +4,11 @@ A pay-per-view fight night in a packed stadium at night (a fictional promotion w
 sponsors).
 
 - **The walkout:** every player spawns in a locker room and walks to the cage.
-  - Red corner: locker room behind the LED wall -> pyro stage -> runway.
-  - Blue corner: locker room under the north stands -> tunnel -> arena floor.
+  - Red corner: locker room behind the LED wall -> pyro stage -> runway. Two side doors, under red bars either
+    side of the walkout door, also lead onto the stage.
+  - Blue corner: locker room under the north stands -> tunnel -> arena floor. Two narrower side tunnels, framed
+    in blue strips, also come out on the floor either side of the walkout tunnel.
+  - Each locker room has a shotgun and buckshot by the couch, so nobody can camp a single door.
 - **The octagon:** raised cage with a see-through fence, padded posts, a BCL logo canvas, and a gate on
   each side. Most weapons are inside.
 - **The stadium:** lighting truss with spotlight beams, centre-hung jumbotron on cables from four light
@@ -56,5 +59,6 @@ Rendered by CI from `main` after every release.
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/aisleSteps.jpg?v=b1bc7e3" alt="aisleSteps" width="400"><br>`aisleSteps` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/balconyStairs.jpg?v=b1bc7e3" alt="balconyStairs" width="400"><br>`balconyStairs` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/redButton.jpg?v=b1bc7e3" alt="redButton" width="400"><br>`redButton` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/blueButton.jpg?v=b1bc7e3" alt="blueButton" width="400"><br>`blueButton` |
 | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/arenaFloor.jpg?v=b1bc7e3" alt="arenaFloor" width="400"><br>`arenaFloor` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/lockButton.jpg?v=b1bc7e3" alt="lockButton" width="400"><br>`lockButton` |
-| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/gateButton.jpg?v=b1bc7e3" alt="gateButton" width="400"><br>`gateButton` |  |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/redSideDoors.jpg?v=b1bc7e3" alt="redSideDoors" width="400"><br>`redSideDoors` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/blueSideTunnels.jpg?v=b1bc7e3" alt="blueSideTunnels" width="400"><br>`blueSideTunnels` |
+| <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/blueSideTunnel.jpg?v=b1bc7e3" alt="blueSideTunnel" width="400"><br>`blueSideTunnel` | <img src="https://raw.githubusercontent.com/hachibu/ai-half-life-maps/previews/main/battleaxecombatleague/gateButton.jpg?v=b1bc7e3" alt="gateButton" width="400"><br>`gateButton` |
 <!-- screenshots:end -->
