@@ -34,7 +34,7 @@ const emergencyCircuit = "basement_emergency"
 func (g *gen) emergencyLights() {
 	light := func(x, y, z float64, power int) {
 		g.point("light", x, y, z, "targetname", emergencyCircuit, "spawnflags", 1,
-			"_light", fmt.Sprintf("255 62 45 %d", power))
+			"_light", fmt.Sprintf("255 62 45 %d", dimBasement(z, power, basementEmergencyDim)))
 	}
 	// Ceiling fixtures in the low rooms and passages. The red lens is a matte
 	// surface, so it reflects its own battery light only when that circuit runs.
