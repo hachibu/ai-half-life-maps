@@ -16,6 +16,11 @@ Swimmers drown after about 12 seconds under water, so come up for air.
 The walls round the map stop at 256 units; above them the far city of Venice (a campanile, domes and rooftops)
 stands against the sky in two see-through layers (warm and near, pale and hazy behind), so the map no longer ends in a flat wall.
 
+The big guns are at the far ends of the alleys: the gauss at the end of the north middle alley, the crossbow at the
+end of the south one, and an RPG at the end of the outer alley on each side. They're the farthest walk from every
+spawn, and the only way back out is down the alley in full view of the quay. The bridges carry grenades and the
+middle bridge a shotgun.
+
 Zones: `canal` (water, quays, railings, bridges, gondolas), `north` and `south` (the two rows of buildings and
 the alleys between them), `sky` (the lid) and `paint` (every texture).
 

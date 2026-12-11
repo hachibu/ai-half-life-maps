@@ -133,7 +133,14 @@ func buildRow(ctx *mapkit.Ctx, s float64) {
 	ctx.Point("weapon_rpg", s*1000, s*860, 8)
 	ctx.Point("ammo_rpgclip", s*1000, s*820, 8)
 	ctx.Point("weapon_9mmAR", s*-500, s*860, 8)
-	ctx.Point("weapon_handgrenade", 0, s*860, 8)
+	// A power weapon at the end of the middle alley: the farthest walk from every spawn, and the only way back is
+	// down the alley in view of the quay.
+	power, ammo := "weapon_gauss", "ammo_gaussclip"
+	if s < 0 {
+		power, ammo = "weapon_crossbow", "ammo_crossbow"
+	}
+	ctx.Point(power, 0, s*860, 8)
+	ctx.Point(ammo, 40, s*820, 8)
 	for _, p := range [][2]float64{{-1000, 600}, {500, 600}} {
 		ctx.Point("info_player_deathmatch", p[0]*s, s*p[1], 37, "angles", "0 0 0")
 	}
