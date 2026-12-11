@@ -12,7 +12,7 @@ Command _template is the starter map: copy this folder to start a new map (the f
 |---|---|
 | `helpers.go` | box is an axis-aligned brush in Valve 220 format. |
 | `main.go` |  |
-| `zone_room.go` | Zone "room": a lit room with four spawns, a crate you climb by 8-unit stairs and two weapons. |
+| `zone_room.go` | Zone "room": four lit rooms around a pillar, joined in a ring by doorways, with a spawn in each, a crate you climb by 8-unit stairs and two weapons. |
 
 ## maps/battleaxecombatleague
 
