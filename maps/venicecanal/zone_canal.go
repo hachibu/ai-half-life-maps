@@ -104,10 +104,10 @@ func buildCanal(ctx *mapkit.Ctx) {
 	for _, p := range [][3]float64{{-1300, 230, 0}, {-250, 235, 0}, {900, 230, 0}, {1300, -230, 0}, {250, -235, 0}, {-900, -230, 0}} {
 		ctx.Point("info_player_deathmatch", p[0], p[1], p[2]+37, "angles", "0 0 0")
 	}
-	ctx.Point("weapon_gauss", 500, 0, 74)
-	ctx.Point("ammo_gaussclip", 500, 30, 74)
-	ctx.Point("weapon_crossbow", -500, 0, 74)
-	ctx.Point("ammo_crossbow", -500, 30, 74)
+	// The bridges carry everyday weapons; the gauss and crossbow are at the far ends of the middle alleys (row.go),
+	// the farthest walk from every spawn.
+	ctx.Point("weapon_handgrenade", 500, 0, 74)
+	ctx.Point("weapon_handgrenade", -500, 0, 74)
 	ctx.Point("weapon_9mmAR", -1000, 0, 74)
 	ctx.Point("ammo_9mmAR", 1000, 0, 74)
 	ctx.Point("weapon_shotgun", 0, 0, 74)
