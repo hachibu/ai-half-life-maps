@@ -98,9 +98,10 @@ func (g *gen) hills() {
 		}
 	}
 	// Individually lit, non-solid pines on the hills. Each costs a lot of leafs (a hill pine is about 20); the
-	// count was cut from 40 tries to 37 to make room for the rink's thin ice (rinkhole.go).
+	// count was cut from 40 tries to 37 to make room for the rink's thin ice (rinkhole.go), and to 35 (one more pine)
+	// for the snowbank cover by the rink (rinkcover.go).
 	r := tx.Seeded("hill pines")
-	for range 37 {
+	for range 35 {
 		x := xw - hillRing + r.Float64()*(xe-xw+2*hillRing)
 		y := ys - hillRing + r.Float64()*(yn-ys+2*hillRing)
 		z := h(x, y)
