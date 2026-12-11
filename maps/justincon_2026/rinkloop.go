@@ -34,9 +34,9 @@ func init() {
 	register(feature{
 		name: "rink loop signs",
 		textures: func(add func(string, tx.Draw)) {
-			add(texRinkStage, loopPlacard("TELEPORT", "BLUE ROOF TO RINK", false))
+			add(texRinkStage, loopPlacard("TELEPORT TO RINK ROUTE", "JUSTIN'S ROOF", false))
 			add(texRinkZip, loopPlacard("JUMP ONTO CABLE", "ZIP TO RINK", false))
-			add(texRinkHome, loopPlacard("LAN ENTRANCE", "BLUE HOUSE", true))
+			add(texRinkHome, loopPlacard("LAN ENTRANCE", "JUSTIN'S HOUSE", true))
 		},
 		build: func(g *gen) {
 			g.decor = append(g.decor,

@@ -76,6 +76,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `names.go` | Texture names used in several places (constants, so a typo is a compile error). |
 | `period.go` | houseStyle is each house's style: true for Tudor, false for Colonial. |
 | `plane.go` | The cabin's inside: floor, ceiling and walls; the fuselage runs along x over the park. |
+| `porchsigns.go` |  |
 | `propmodel.go` | Bands of the props' texture (8 shades each, dark to bright; band 0 is unused). |
 | `rewind.go` | rewindTextures registers Rewind Video's textures. |
 | `rinkbench.go` | The seat and 44-unit backrest are solid to players and gunfire. |
@@ -88,8 +89,10 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `storetex.go` | shade multiplies a colour (k < 1 darkens). |
 | `streetsigns.go` | streetNames marks the junction of Flint Street and Neiman Road beside Old Ember. |
 | `suburb.go` | Brick textures of the house fronts. |
+| `tacograffiti.go` | Hand-drawn paint strokes for the two lines on the pickup lane's stucco. |
 | `tacotower.go` | The building's walls (outer faces), the tower and the lane. |
 | `textures.go` | drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across the tile, so it repeats without se... |
+| `towerturret.go` | The brush model's local +X runs along the barrel. |
 | `tunnel.go` | tunnelArrow is a neon arrow (pointing left when left is set) on a dark panel. |
 | `upstairs.go` | backWindow is the x span of the ground floor's back window: two-story houses move it off the stairs. |
 | `views.go` | views are the preview shots (name, eye, target); make views MAP=justincon_2026 renders them. |

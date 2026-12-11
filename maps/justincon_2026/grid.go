@@ -55,6 +55,8 @@ func (g *gen) neighborhoodGrid() {
 	point("env_render", "targetname", gridOn, "target", "tv_blackout", "spawnflags", 13, "renderamt", 0)
 	relay(gridOff, gridLamps, 0)
 	relay(gridOn, gridLamps, 1)
+	relay(gridOff, emergencyCircuit, 1)
+	relay(gridOn, emergencyCircuit, 0)
 	// A switch remembers its mechanical position even during an outage. It can
 	// change the actual light only on live mains. Restore only switches left on.
 	circuit := func(sw string) {

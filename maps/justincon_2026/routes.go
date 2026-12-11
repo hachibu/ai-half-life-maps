@@ -52,6 +52,8 @@ func routes() []mapkit.Route {
 		return out
 	}
 	rs := []mapkit.Route{
+		r("water tower hatch -> turret operator station", wtRoofTop, p(1801, 1150, 1804, 1182, 1813, 1233)),
+		r("west end of Neiman Road across the former bank", 0, p(-3000, -72, -2660, -72)),
 		r("street -> arcade -> BattleAxe stairs -> LAN hall -> Crescent stairs -> band room -> street", 0, arcade, toStreet(band)),
 		r("street -> band room -> Crescent stairs -> LAN hall -> reveal stairs -> blue house -> street", 0, band, toStreet(blue)),
 		r("street -> blue house -> reveal stairs -> LAN hall -> BattleAxe stairs -> arcade -> street", 0, blue, toStreet(arcade)),

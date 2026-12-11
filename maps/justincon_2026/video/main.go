@@ -161,17 +161,14 @@ var segPlane = []key{
 	{13.0, mapkit.V3{-650, -500, 170}, mapkit.V3{-2000, 0, 90}},
 }
 
-// The fun pack, each shot its own segment (a flash between): ride the sled hill, man the flak gun, ride the zip
+// The fun pack, each shot its own segment (a flash between): round the drive-thru to see the graffiti, man the flak gun, ride the zip
 // line, past the Christmas lights and snowmen, through the curtain into Rewind's back room, Taco Tower's jukebox,
 // the arcade cabinet into the secret level, and a climb up the water tower, followed by the houses and LAN entrances.
 var (
-	segSled = []key{
-		{131.5, mapkit.V3{-2962, -70, 322}, mapkit.V3{-2600, -70, 120}},
-		{133.0, mapkit.V3{-2938, -70, 318}, mapkit.V3{-2600, -70, 60}},
-		{134.2, mapkit.V3{-2760, -70, 74}, mapkit.V3{-2400, -70, 70}},
-		{135.0, mapkit.V3{-2520, -70, 104}, mapkit.V3{-2200, -70, 160}},
-		{135.8, mapkit.V3{-2350, -70, 190}, mapkit.V3{-1900, -70, 120}},
-		{136.8, mapkit.V3{-2160, -70, 72}, mapkit.V3{-1600, -70, 60}},
+	segTacoTag = []key{
+		{131.5, mapkit.V3{-2057, -419, 72}, mapkit.V3{-2240, -482, 65}},
+		{133.7, mapkit.V3{-2060, -426, 71}, mapkit.V3{-2240, -518, 63}},
+		{136.8, mapkit.V3{-2060, -559, 71}, mapkit.V3{-2240, -533, 63}},
 	}
 	segFlak = []key{
 		{136.8, mapkit.V3{-860, 0, 92}, mapkit.V3{-700, 0, 110}},
@@ -270,7 +267,7 @@ var (
 		{198.5, hv("E", 60, -40, 72), hv("E", -240, -35, 90)},
 	}
 	funSegs = [][]key{
-		segSled, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ,
+		segTacoTag, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ,
 		segRestoredFloor, segWestPassage, segArcadeRoom, segBandRoom,
 	}
 )

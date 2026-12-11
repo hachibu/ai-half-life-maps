@@ -59,6 +59,18 @@ type Transform struct {
 // Identity is the identity rotation.
 var Identity = [3][3]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}
 
+// angleMatrix rotates a model about local X, Y and Z (roll, pitch and yaw in radians).
+func angleMatrix(roll, pitch, yaw float64) [3][3]float64 {
+	sr, cr := math.Sin(roll), math.Cos(roll)
+	sp, cp := math.Sin(pitch), math.Cos(pitch)
+	sy, cy := math.Sin(yaw), math.Cos(yaw)
+	return [3][3]float64{
+		{cp * cy, sr*sp*cy - cr*sy, cr*sp*cy + sr*sy},
+		{cp * sy, sr*sp*sy + cr*cy, cr*sp*sy - sr*cy},
+		{-sp, sr * cp, cr * cp},
+	}
+}
+
 type sprite struct {
 	name   string // targetname ("" for none)
 	on     bool   // drawn: starts as the game starts it; SetSprite switches named ones
@@ -104,15 +116,16 @@ type Renderer struct {
 	scroll map[int]float64
 	now    float64 // the time of the frame being drawn
 	// MInfo maps a brush model index to its entity's keys; MOrigin to the model's origin (entities with one).
-	MInfo   map[int]map[string]string
-	MOrigin map[int][3]float64
-	morder  []int // models with an origin, in entity order (Python dict order)
-	lverts  [][][3]float64
-	cent0   [][3]float64
-	rad     []float64
-	n       [][3]float64
-	d       []float64
-	lm      []*lightmap
+	MInfo    map[int]map[string]string
+	MOrigin  map[int][3]float64
+	restPose map[int]Transform // authored starting pose for each brush model with an origin
+	morder   []int             // models with an origin, in entity order (Python dict order)
+	lverts   [][][3]float64
+	cent0    [][3]float64
+	rad      []float64
+	n        [][3]float64
+	d        []float64
+	lm       []*lightmap
 }
 
 type image3 struct {
@@ -126,7 +139,7 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, water: map[int]bool{}, hidden: map[int]bool{}, anim: animFrames(m.Textures), scroll: scrollFaces(m), MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
+	r := &Renderer{M: m, sky: map[string]image3{}, add: map[int]float64{}, water: map[int]bool{}, hidden: map[int]bool{}, anim: animFrames(m.Textures), scroll: scrollFaces(m), restPose: map[int]Transform{}, MInfo: map[int]map[string]string{}, MOrigin: map[int][3]float64{}}
 	skyname := ""
 	r.ZMax = 4096
 	if len(m.Entities) > 0 {
@@ -151,16 +164,27 @@ func New(bspPath, assetRoot string) (*Renderer, error) {
 		r.renderMode(e)
 	}
 	for _, e := range m.Entities {
-		if mi, ok := modelIndex(e.Get("model")); ok {
-			r.MInfo[mi] = e.Val
-			if e.Has("origin") {
-				o := vec3(e.Get("origin"))
-				if _, seen := r.MOrigin[mi]; !seen {
-					r.morder = append(r.morder, mi)
-				}
-				r.MOrigin[mi] = o
-			}
+		mi, ok := modelIndex(e.Get("model"))
+		if !ok {
+			continue
 		}
+		r.MInfo[mi] = e.Val
+		if !e.Has("origin") {
+			continue
+		}
+		o := vec3(e.Get("origin"))
+		if _, seen := r.MOrigin[mi]; !seen {
+			r.morder = append(r.morder, mi)
+		}
+		r.MOrigin[mi] = o
+		pose := Transform{Identity, o}
+		// Mounted guns are authored along +X and turn to their starting aim on spawn.
+		if e.Get("classname") == "func_tank" {
+			a := vec3(e.Get("angles"))
+			const rad = math.Pi / 180
+			pose.R = angleMatrix(a[2]*rad, a[0]*rad, a[1]*rad)
+		}
+		r.restPose[mi] = pose
 	}
 	F := len(m.Faces)
 	r.lverts, r.cent0, r.rad = make([][][3]float64, F), make([][3]float64, F), make([]float64, F)
@@ -464,7 +488,7 @@ func (r *Renderer) Frame(eye, target [3]float64, t float64, width, height int, f
 	order := slices.Clone(r.morder)
 	trans := map[int]Transform{}
 	for _, mi := range r.morder {
-		trans[mi] = Transform{Identity, r.MOrigin[mi]}
+		trans[mi] = r.restPose[mi]
 	}
 	for mi, tr := range dyn {
 		if _, ok := trans[mi]; !ok {
