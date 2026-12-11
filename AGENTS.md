@@ -18,9 +18,8 @@ or gates to satisfy, only the checks in CI.
    usual things (a prop, a switch, a texture, a view, a video change), follow the matching recipe in
    `docs/cookbook/`.
 3. **Branch `claude/<topic>`, one change per PR.** Never push to `main`. Rebase on the latest `main` first.
-4. **Adding a map? It ships with its walkthrough** (`maps/<map>/video/`, see `docs/cookbook/video.md`). **Adding, renaming or removing a map or a view? Run `make readme`** (CI fails if you forget). It updates the
-   main README's maps table and the map's screenshot grid. In map.toml, `hero` picks the map's big shot in the
-   table and `gallery` (comma-separated views) its three small ones.
+4. **Adding a map? It ships with its walkthrough** (`maps/<map>/video/`, see `docs/cookbook/video.md`). **Adding, renaming or removing a map? Run `make readme`** (CI fails if you forget). It updates the
+   main README's maps table. READMEs carry no screenshots.
 5. **Fill every section of the PR template.** Iterate with `make quick MAP=<map>` (about a minute; see below),
    then run `make lint` and `make build test views MAP=<map>` before pushing and look at the images yourself. Add a named view aimed at every visible change. CI renders no screenshots (neither PRs nor releases), so
    put your own `make compare` image in the PR.
@@ -165,7 +164,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - In a worktree, branch and rebase from FETCH_HEAD; origin/main can be stale ([details](docs/lessons/2026-11-26-rebase-onto-fetch-head.md))
 - Compare against main in a temporary worktree, never with git stash (battleaxecombatleague; [details](docs/lessons/2026-11-28-compare-main-in-a-worktree.md))
 - Delete build/<map>/video/chunk_*.mp4 before re-rendering a changed video; render resumes from finished chunks (battleaxecombatleague; [details](docs/lessons/2026-11-28-video-render-resumes-chunks.md))
-- Run `make readme` after adding, renaming or removing a view or a map, or CI's plan job fails ([details](docs/lessons/2026-11-29-make-readme-after-views.md))
+- Run `make readme` after adding, renaming or removing a map or a lesson, or CI's plan job fails ([details](docs/lessons/2026-11-29-make-readme-after-views.md))
 - Renaming a map renames every asset with the map's name in it; replace whole words and grep for leftovers (justincon_2026; [details](docs/lessons/2026-11-29-renaming-a-map.md))
 - Iterate with make quick (about a minute); run the full build once, before pushing ([details](docs/lessons/2026-12-05-iterate-with-make-quick.md))
 - The walkthrough video is a 30 to 40 second, Discord-size reel of the coolest moments, cut from a full film ([details](docs/lessons/2026-12-05-walkthrough-is-a-discord-reel.md))

@@ -19,7 +19,7 @@ make views MAP=justincon_2026               # preview images
 make video MAP=justincon_2026               # walkthrough video (maps that have one; needs ffmpeg)
 make unit                                # Go unit tests
 make lint                                # golangci-lint on the Go code
-make readme V=<previews commit>          # refresh the README screenshot sections (and their image version)
+make readme                              # refresh the README maps table and the lessons index
 make all                                 # every map
 ```
 
