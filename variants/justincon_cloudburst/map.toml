@@ -1,0 +1,8 @@
+name = "justincon_wx"
+title = "JustinCon - Cloudburst"
+skyname = "justincon_wx"
+description = "Four summer showers cross the neighborhood above the 32-PC LAN hall."
+hero = "rainOnNeiman"
+gallery = "frontWalk, summerPark, cornerWet"
+# Same layout, spawns and limit as JustinCon 2026 at 4c7daec.
+play_spawn_pairs_in_sight = "5"
