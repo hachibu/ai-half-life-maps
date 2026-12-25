@@ -253,7 +253,7 @@ func (g *gen) arcade() {
 	g.point("info_teleport_destination", arcX0-120, (arcY0+arcY1)/2, hf+37, "targetname", "secret_out", "angles", "0 0 0")
 }
 
-// secretLevel is a neon room with the big guns, and a pad back to the hall.
+// secretLevel is a neon room with two pickups and a pad back to the hall.
 func (g *gen) secretLevel() {
 	const t = 16.0
 	x0, x1, y0, y1 := slX-slR, slX+slR, slY-slR, slY+slR
@@ -265,13 +265,9 @@ func (g *gen) secretLevel() {
 		g.box(x0-t, y0-t, slZ0, x1+t, y0, slZ1, "sky", mapkit.Sides{N: mapkit.T(texHallwall)}),
 		g.box(x0-t, y1, slZ0, x1+t, y1+t, slZ1, "sky", mapkit.Sides{S: mapkit.T(texHallwall)}),
 	)
-	for i, w := range []string{"weapon_rpg", "weapon_gauss", "weapon_egon", "weapon_crossbow"} {
-		a := math.Pi/4 + float64(i)*math.Pi/2
-		g.point(w, slX+90*math.Cos(a), slY+90*math.Sin(a), slZ0+8)
-	}
-	for i, a := range []string{"ammo_rpgclip", "ammo_gaussclip", "ammo_crossbow"} {
-		g.point(a, slX+40-float64(i)*40, slY, slZ0+8)
-	}
+	// Line up both pickups between the arrival point and the return pad.
+	g.point(weaponRPG, slX-36, slY, slZ0+8)
+	g.point("item_battery", slX+36, slY, slZ0+8)
 	g.decor = append(g.decor, g.box(x1-70, slY-30, slZ0, x1-10, slY+30, slZ0+1, texTelepad))
 	g.bent("trigger_teleport", []string{g.box(x1-66, slY-26, slZ0+1, x1-14, slY+26, slZ0+60, "AAATRIGGER")}, "target", "secret_out")
 	g.gridLight(slX, slY, slZ1-20, [3]int{255, 80, 220}, 200)
