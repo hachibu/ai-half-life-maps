@@ -69,6 +69,9 @@ Three houses lead underground. Raymond’s house has the pink ARCADE sign in the
   overhead.
 - The west end of Neiman Road is flat and open to the fence.
 - **Zip line** from Justin’s roof, where the stage teleporter lands, into the park.
+- **West rink gate.** Follow the LAN DROP arrow off the ice and run straight past the pine into the one-way
+  shaft beside the flak gun. The gate and shaft are both 96 units wide. The drop puts you at the top of the
+  BattleAxe stairs. Head down to the LAN stage for a pack of Gauss and Egon ammo beside the revolver.
 - **Skating rink.** Walk through the east gate from the band-room side. The players’ bench beside it gives crouching players cover on dry ground. Ice is confined to the playing surface. The roads and arcade entrance have ordinary traction.
 - **Water tower.** Climb onto the balcony, then take the upper ladder to the tank roof. A crossbow and one supply
   of bolts are on the balcony. Two more bolt pickups are at the base. Use the marked station on the roof to aim and fire the mounted turret over the park. Press Use again to step away.
