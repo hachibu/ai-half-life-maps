@@ -149,7 +149,7 @@ func (g *gen) ttInside() {
 		}
 	}
 	g.spawn(-2390, -440, 2)
-	g.weapon(-2390, -470, 4)
+	g.item(weaponShotgun, -2390, -470, 4) // keep the spawn pickup close-range
 }
 
 // ttDriveThru is the lane, its curbs, the menu board, the pickup window's awning and the car waiting at it.
