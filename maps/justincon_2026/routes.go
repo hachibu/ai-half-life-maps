@@ -111,6 +111,7 @@ func routes() []mapkit.Route {
 		r("band room passage -> armor charger", bf, p(1200, 0, 1056, 0, 1056, 18)),
 		r("hall -> stage -> teleport pad", -464, p(250, -200, 250, -268, 255, -330)),
 		r("hall -> centre stage", -464, p(0, -200, 0, -268, 0, -320)),
+		r("hall -> stage uranium -> roof pad", hf, p(96, -200, 96, -330, 255, -330)),
 	}
 	// Cross each former stair opening and its railing line, from the kitchen and back.
 	for _, h := range layout.Houses {

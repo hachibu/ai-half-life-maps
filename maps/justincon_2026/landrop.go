@@ -7,62 +7,78 @@ import (
 	tx "halflifemaps/tools/mapkit/textures"
 )
 
-// A one-way drop from the dry west approach to the rink into the LAN hall: a signed hole in the ground just north
-// of the flak gun's sandbags, over the top of the hall's west stairs. A playtest found four-player games all but
-// skipped the hall (5 kills in 90 minutes) because the way in is long; the stage-to-roof teleporter already sends
-// players back out.
-//
-// The hole is over steps 3 to 7 (y 56 to 104), so a player's 32-unit box always lands on a step at most 200 units
-// below the street: under Half-Life's safe fall (580 units/s, about 210 units), so the drop costs no health. From
-// there the stairs run down into the hall, and up to the BattleAxe tunnel's door. Low rails on the north and south
-// keep players from stepping in sideways; the side facing the rink is open.
-
+// The west gate and the shaft share a straight, 96-unit lane north of the pine
+// and flak gun. The existing dry friction volume reaches across the gate.
 const (
 	ldX0, ldX1 = ix0 + 4, ix0 + 60 // inside the stairs' width (ix0 .. ix0+64)
-	ldY0, ldY1 = 56.0, 104.0
-	ldRail     = 28.0 // rail height: a step over it is impossible (18), a jump is fine
+	ldY0, ldY1 = 80.0, 176.0
+	ldCentre   = (ldY0 + ldY1) / 2
+	ldRail     = 28.0 // too high to step over, low enough to jump
 	texLanDrop = "SIGN_LANDROP"
+	texLanGate = "RINK_LANDROP"
 )
 
 func (g *gen) lanDrop() {
+	// Stop a runner just inside the hole. A lip between the backstop and
+	// the shaft would let a fast player catch the far edge instead of falling.
+	const stop = ldX0 + 4
 	g.w = append(g.w,
-		g.box(ldX0-4, ldY0-6, 0, ldX1, ldY0, ldRail, texMetal), // south rail, beside the sandbags
-		g.box(ldX0-4, ldY1, 0, ldX1, ldY1+6, ldRail, texMetal), // north rail
-		g.box(ldX0-10, ldY0-6, 0, ldX0-4, ldY1+6, 80, texMetal, mapkit.Sides{E: g.FitBox(texLanDrop, "e", ldX0-10, ldY0-6, ldX0-4, ldY1+6, 0, 80)}),
+		g.box(stop, ldY0-6, 0, ldX1, ldY0, ldRail, texMetal),
+		g.box(stop, ldY1, 0, ldX1, ldY1+6, ldRail, texMetal),
+		g.Sign(texLanDrop, stop-8, ldY0-6, 0, stop, ldY1+6, 108, "e", texMetal),
 	)
+	// Mounted on the ice side of the boards, pointing north to the gap.
+	g.decor = append(g.decor, g.Sign(texLanGate, -384, ldY0-116, 2, -382, ldY0-4, 27, "e", texMetal))
 }
 
 // lanDropHole is the shaft through the ground slab into the hall.
 func lanDropHole() hole { return hole{ldX0, ldY0, ldX1, ldY1, hc, 0, texTunnelwall, ""} }
 
-// lanDropSign is the sign on the west side: the hall's name, an arrow down, and a warning.
 func lanDropSign() *paint.Canvas {
-	im := paint.NewCanvas(96, 128, col{20, 16, 44}) // fitted to the whole 60 x 80 panel
-	im.RectOutline(2, 2, 93, 125, col{255, 60, 190}, 3)
-	im.Text(48, 18, "LAN", col{60, 230, 255}, tx.Bold(18), "mm")
-	im.Text(48, 38, "HALL", col{60, 230, 255}, tx.Bold(18), "mm")
-	im.Polygon([]float64{36, 52, 60, 52, 60, 76, 74, 76, 48, 102, 22, 76, 36, 76}, col{255, 215, 80})
-	im.Text(48, 112, "ONE-WAY", col{255, 255, 255}, tx.Bold(10), "mm")
-	im.Text(48, 122, "DROP", col{255, 255, 255}, tx.Bold(9), "mm")
+	im := paint.NewCanvas(128, 128, col{20, 16, 44})
+	im.RectOutline(2, 2, 125, 125, col{255, 60, 190}, 4)
+	im.Text(64, 23, "LAN HALL", col{60, 230, 255}, tx.Bold(20), "mm")
+	im.Polygon([]float64{52, 42, 76, 42, 76, 65, 98, 65, 64, 96, 30, 65, 52, 65}, col{255, 215, 80})
+	im.Text(64, 110, "ONE-WAY DROP", col{255, 255, 255}, tx.Bold(12), "mm")
 	return im
 }
 
-// lanDropRoutes: in at the hole, down the stairs into the hall.
+func lanGateSign() *paint.Canvas {
+	im := paint.NewCanvas(144, 32, col{20, 16, 44})
+	cyan := col{60, 230, 255}
+	im.RectOutline(1, 1, 142, 30, cyan, 2)
+	im.Text(53, 16, "LAN DROP", cyan, tx.Bold(16), "mm")
+	im.Polygon([]float64{103, 13, 121, 13, 121, 6, 135, 16, 121, 26, 121, 19, 103, 19}, col{255, 215, 80})
+	return im
+}
+
 func lanDropRoutes() []mapkit.Route {
+	// Check both edges as well as the centre. A standing player needs 16
+	// units on either side. The two outer runs leave just two extra units.
+	cross := func(name string, y float64) mapkit.Route {
+		return mapkit.Route{Name: name, FloorZ: 2, Points: []mapkit.V2{
+			{-160, y}, {-792, y}, {-792, 348}, {-700, 348}, {-700, 20},
+		}}
+	}
 	return []mapkit.Route{
-		{Name: "west rink approach -> LAN-hall drop -> stairs -> hall floor", Points: []mapkit.V2{
-			{-640, 80}, {-792, 80}, {-792, 340}, {-600, 300},
-		}},
+		cross("ice -> west gate -> LAN drop -> BattleAxe aisle", ldCentre),
+		cross("west gate south edge -> LAN drop -> BattleAxe aisle", ldY0+18),
+		cross("west gate north edge -> LAN drop -> BattleAxe aisle", ldY1-18),
 	}
 }
 
 func init() {
 	register(feature{
 		name: "LAN-hall drop", build: (*gen).lanDrop,
-		textures: func(add func(string, tx.Draw)) { add(texLanDrop, lanDropSign) },
+		textures: func(add func(string, tx.Draw)) {
+			add(texLanDrop, lanDropSign)
+			add(texLanGate, lanGateSign)
+		},
 		views: []mapkit.View{
-			view("lanDrop", -620, 40, 80, -792, 80, 10),
-			view("lanDropFromHall", -700, 220, -380, -792, 80, -150),
+			view("westRinkGate", -138, 78, 66, -500, 94, 26),
+			view("lanDrop", -620, 54, 80, -792, ldCentre, 25),
+			view("lanDropFromHall", -700, 220, -380, -792, ldCentre, -150),
+			view("stageUranium", 90, -174, hf+100, 96, -330, hf+42),
 		},
 	})
 }

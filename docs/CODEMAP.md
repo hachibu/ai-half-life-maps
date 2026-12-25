@@ -74,7 +74,7 @@ Command justincon_2026 generates a snowy prairie neighbourhood for Half-Life dea
 | `hillpines.go` | hillPineModel is models/justincon_2026/hillpine<i>.mdl. |
 | `hills.go` | hillHeight is the terrain height at (x, y): 0 at the edge of the playable area, rising into rolling hills that reach 450 to 750 units at the outer ... |
 | `houses.go` | roofAccess are the ways up to the roofs that run past a house wall (x0, y0, x1, y1, world): the exterior stairs and the snowbank (roofs()) and the ... |
-| `landrop.go` | lanDropHole is the shaft through the ground slab into the hall. |
+| `landrop.go` | The west gate and the shaft share a straight, 96-unit lane north of the pine and flak gun. |
 | `main.go` | Layout constants (the street plan itself is in package layout). |
 | `names.go` | Texture names used in several places (constants, so a typo is a compile error). |
 | `period.go` | houseStyle is each house's style: true for Tudor, false for Colonial. |

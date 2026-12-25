@@ -93,7 +93,8 @@ func (g *gen) outdoors() {
 		{32, -200, 392, -192},
 		{-392, 192, -32, 200},
 		{32, 192, 392, 200},
-		{-392, -192, -384, 192},
+		{-392, -192, -384, ldY0},
+		{-392, ldY1, -384, 192},
 		{384, -192, 392, -eastGateHalf},
 		{384, eastGateHalf, 392, 192},
 	} {
@@ -204,10 +205,14 @@ func (g *gen) hall() {
 	g.w = append(g.w, g.wallX(ix0, ix1, hallY1-lin, hallY1, hf, hc, texHallwall, [][4]float64{{px0, px1, -320, -192}})...)
 	g.w = append(g.w, g.wallX(ix0, ix1, hallY0, hallY0+lin, hf, hc, texHallwall, [][4]float64{{sdoorX0, sdoorX1, hf, -352}})...)
 	stage, carpet := mapkit.Sides{Top: mapkit.T("STAGEFLOOR")}, mapkit.Sides{Top: mapkit.T(texArcadecarpet)}
-	// BattleAxe entrance: landing + stairs down (north) along the west wall
-	g.w = append(g.w, g.box(ix0, -48, hf, ix0+64, 48, bf, texHallwall, stage))
-	for j := 1.0; j <= 34; j++ { // 8-unit risers
-		g.w = append(g.w, g.box(ix0, 48+8*(j-1), hf, ix0+64, 48+8*j, bf-8*j, texHallwall, carpet))
+	// Extend the BattleAxe landing under the wider shaft. The last of the
+	// 24 equal rises is from the hall carpet to the bottom tread.
+	const landingEnd = 144.0
+	const rise = (bf - hf) / 24
+	g.w = append(g.w, g.box(ix0, -48, hf, ix0+64, landingEnd, bf, texHallwall, stage))
+	for j := 1.0; j < 24; j++ {
+		y := landingEnd + 8*(j-1)
+		g.w = append(g.w, g.box(ix0, y, hf, ix0+64, y+8, bf-rise*j, texHallwall, carpet))
 	}
 	// Crescent entrance: landing + stairs down (south) along the east wall
 	g.w = append(g.w, g.box(ix1-64, -48, hf, ix1, 48, bf, texHallwall, stage))
@@ -543,7 +548,8 @@ func (g *gen) weaponsAndSpawns() {
 	for _, p := range [][2]float64{{-650, 0}, {650, 0}, {0, 10}, {-320, 10}, {320, 10}, {0, -220}} {
 		g.ammo(p[0], p[1], hf+10)
 	}
-	g.item(weaponRevolver, 0, -330, hf+42) // the hall's power weapons come from the armory event
+	g.item(weaponRevolver, 0, -330, hf+42)    // the hall's power weapons come from the armory event
+	g.item("ammo_gaussclip", 96, -330, hf+42) // on stage, between the revolver and the roof pad
 	g.item(weaponHornetGun, 0, 330, hf+10)
 	for _, p := range [][2]float64{{-1140, 616}, {-1164, 168}, {1176, 12}} {
 		g.weapon(p[0], p[1], bf+10)

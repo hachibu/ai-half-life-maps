@@ -65,6 +65,10 @@ func TestFrictionEndsAtRink(t *testing.T) {
 	for _, height := range []float64{36, 72} {
 		check(0, 0, 2, height, "10")
 		check(0, 0, 96, height, "100")
+		for _, y := range []float64{ldY0 + 18, ldCentre, ldY1 - 18} {
+			check(-382, y, 2, height, "10")
+			check(-386, y, 2, height, "100")
+		}
 		for _, dx := range []float64{-1, 0, 1} {
 			for _, dy := range []float64{-1, 0, 1} {
 				if dx == 0 && dy == 0 {
