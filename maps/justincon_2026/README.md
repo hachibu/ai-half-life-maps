@@ -57,8 +57,7 @@ Three houses lead underground. Raymond’s house has the pink ARCADE sign in the
 - The eight LAN pod weapons are split between the centre aisle and the aisle behind the south chairs; they and the
   other everyday pickups are ordinary guns. The big guns are few and cost something to fetch: a Gauss and an Egon
   under lamps out in the open fields at the west edge (the north-west and south-west fields), the RPG on the
-  south-west roof, a crossbow on the north bridge and the water tower crossbow. The armory and the arcade's secret
-  level hand out more, once players earn them.
+  south-west roof, a crossbow on the north bridge and the water tower crossbow. The three-breaker armory offers a full loadout.
 - JustinCon: 8 pods x 4 CRT workstations, arcade carpet, glowing wall strips, a stage under the neon sign
   with the BattleAxe vs Crescent match board. Players' Discord usernames on individual CRTs: aljskfd, daedalus,
   Hornpipe2, inspector42, jonypawks, jow, kc0bfv, Lamblor, natedillon, rkenny168, seraph, b0mbadil. Justin’s
@@ -82,7 +81,8 @@ Three houses lead underground. Raymond’s house has the pink ARCADE sign in the
 - **Shop windows** break, and set off the shop's alarm bell.
 - **Jukebox** in Taco Tower: press Use to play, stop, and restart the music. The band’s PLAY button works the same way.
 - **Rewind Video's back room**: through the bead curtain, a wall of tapes starring the JustinCon legends.
-- **Secret arcade cabinet** in the hall (SNOW INVADERS, by the Crescent door): use it three times.
+- **Secret arcade cabinet.** Use SNOW INVADERS three times by the Crescent door in the LAN hall. Walk straight
+  ahead to pick up an RPG and one HEV armor battery, then take the pad back to the hall.
 - Sounds: footsteps crunch on snow, knock on wood floors, clank in the plane and click on shop tile; a dog barks
   behind the south row, church bells ring in the distance, the drive-thru speaker crackles.
 
