@@ -9,6 +9,22 @@ import (
 	"halflifemaps/tools/mapkit"
 )
 
+func TestSecretReturnFacesAisle(t *testing.T) {
+	g := &gen{Maker: &mapkit.Maker{Scale: scale, Sizes: map[string][2]int{
+		texArcMarquee: {128, 32}, anim(0, texArcade): {64, 64},
+	}}}
+	g.arcade()
+	for _, e := range bspfile.ParseEntities(strings.Join(g.ents, "")) {
+		if e.Get("targetname") == "secret_out" {
+			if got := e.Get("angles"); got != "0 180 0" {
+				t.Errorf("arcade return angles = %q, want west into the aisle", got)
+			}
+			return
+		}
+	}
+	t.Fatal("missing arcade return destination")
+}
+
 func TestSecretLevelPickups(t *testing.T) {
 	g := &gen{Maker: &mapkit.Maker{Scale: scale, Sizes: map[string][2]int{texSecret: {128, 32}}}}
 	g.secretLevel()

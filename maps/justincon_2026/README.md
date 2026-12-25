@@ -25,8 +25,8 @@ Three houses lead underground. Raymond’s house has the pink ARCADE sign in the
   a red neon HI, MAY I HELP YOU? sign and a menu board, a smoker, prep table and fridge in the kitchen behind it (walk
   through the gap at the counter's east end), booths along both side walls, two tables with stools in the middle, a
   jukebox, and a side door onto Flint Street. A health kit sits just inside that door. Every walkway is 96 units or wider; its windows break and ring an alarm.
-- Taco Tower across the street: a 90s taco drive-thru with a bell tower sign, clay-tile roof edge and arched
-  windows; inside, the 90s look: teal wainscot and Memphis confetti walls, teal striped booths at white tables, a
+- Taco Tower across the street has a shotgun just inside the front door. Look for the bell tower sign, clay-tile
+  roof edge and arched windows. Inside are teal wainscot and Memphis confetti walls, teal striped booths at white tables, a
   quarry-tile floor, a backlit photo menu over the purple counter, a soda fountain and a THANK YOU bin; a drive-thru lane round the back to the pickup window, where a red car waits. “DON’T MAKE ME DO IT” is spray-painted on the stucco beside the pickup window.
 - A twin-prop jump plane circles the park. Two airborne starts face the rink. From the ground, use either boarding
   pad, north or south of the rink. The pads open half a lap apart as the plane passes overhead. Stand on a boarding spot
@@ -70,7 +70,8 @@ Three houses lead underground. Raymond’s house has the pink ARCADE sign in the
 - **Zip line** from Justin’s roof, where the stage teleporter lands, into the park.
 - **West rink gate.** Follow the LAN DROP arrow off the ice and run straight past the pine into the one-way
   shaft beside the flak gun. The gate and shaft are both 96 units wide. The drop puts you at the top of the
-  BattleAxe stairs. Head down to the LAN stage for a pack of Gauss and Egon ammo beside the revolver.
+  BattleAxe stairs. Follow the glowing arrows to the right and head down to the LAN stage for a pack of
+  Gauss and Egon ammo beside the revolver.
 - **Skating rink.** Walk through the east gate from the band-room side. The players’ bench beside it gives crouching players cover on dry ground. Ice is confined to the playing surface. The roads and arcade entrance have ordinary traction.
 - **Water tower.** Climb onto the balcony, then take the upper ladder to the tank roof. A crossbow and one supply
   of bolts are on the balcony. Two more bolt pickups are at the base. Use the marked station on the roof to aim and fire the mounted turret over the park. Press Use again to step away.
@@ -82,7 +83,7 @@ Three houses lead underground. Raymond’s house has the pink ARCADE sign in the
 - **Jukebox** in Taco Tower: press Use to play, stop, and restart the music. The band’s PLAY button works the same way.
 - **Rewind Video's back room**: through the bead curtain, a wall of tapes starring the JustinCon legends.
 - **Secret arcade cabinet.** Use SNOW INVADERS three times by the Crescent door in the LAN hall. Walk straight
-  ahead to pick up an RPG and one HEV armor battery, then take the pad back to the hall.
+  ahead to pick up an RPG and one HEV armor battery, then take the pad back to the hall facing down the aisle.
 - Sounds: footsteps crunch on snow, knock on wood floors, clank in the plane and click on shop tile; a dog barks
   behind the south row, church bells ring in the distance, the drive-thru speaker crackles.
 

@@ -16,6 +16,7 @@ const (
 	ldRail     = 28.0 // too high to step over, low enough to jump
 	texLanDrop = "SIGN_LANDROP"
 	texLanGate = "RINK_LANDROP"
+	texLanTurn = "LAN_STAIR_TURN"
 )
 
 func (g *gen) lanDrop() {
@@ -29,6 +30,9 @@ func (g *gen) lanDrop() {
 	)
 	// Mounted on the ice side of the boards, pointing north to the gap.
 	g.decor = append(g.decor, g.Sign(texLanGate, -384, ldY0-116, 2, -382, ldY0-4, 27, "e", texMetal))
+	// Runners land facing west, almost against the wall. Repeat the arrows
+	// across the whole lane at eye level. The stairs descend north (+Y).
+	g.decor = append(g.decor, g.sign(texLanTurn, ix0, ldY0, bf+52, ix0+1, ldY1, bf+76, "e"))
 }
 
 // lanDropHole is the shaft through the ground slab into the hall.
@@ -49,6 +53,15 @@ func lanGateSign() *paint.Canvas {
 	im.RectOutline(1, 1, 142, 30, cyan, 2)
 	im.Text(53, 16, "LAN DROP", cyan, tx.Bold(16), "mm")
 	im.Polygon([]float64{103, 13, 121, 13, 121, 6, 135, 16, 121, 26, 121, 19, 103, 19}, col{255, 215, 80})
+	return im
+}
+
+func lanTurnSign() *paint.Canvas {
+	im := paint.NewCanvas(192, 48, col{20, 16, 44})
+	im.RectOutline(1, 1, 190, 46, col{60, 230, 255}, 2)
+	for x := 9.0; x < 180; x += 30 {
+		im.Polygon([]float64{x, 9, x + 11, 9, x + 24, 24, x + 11, 39, x, 39, x + 13, 24}, col{255, 215, 80})
+	}
 	return im
 }
 
@@ -73,10 +86,13 @@ func init() {
 		textures: func(add func(string, tx.Draw)) {
 			add(texLanDrop, lanDropSign)
 			add(texLanGate, lanGateSign)
+			add(texLanTurn, lanTurnSign)
 		},
 		views: []mapkit.View{
 			view("westRinkGate", -138, 78, 66, -500, 94, 26),
 			view("lanDrop", -620, 54, 80, -792, ldCentre, 25),
+			view("lanDropLanding", ix0+17, ldCentre, bf+64, ix0, ldCentre, bf+64),
+			view("lanDropTurn", ix0+102, ldCentre-38, bf+84, ix0, ldCentre+24, bf+42),
 			view("lanDropFromHall", -700, 220, -380, -792, ldCentre, -150),
 			view("stageUranium", 90, -174, hf+100, 96, -330, hf+42),
 		},
