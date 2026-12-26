@@ -1,0 +1,242 @@
+package main
+
+import (
+	"fmt"
+	"regexp"
+	"strconv"
+
+	"halflifemaps/maps/justincon_2026/layout"
+
+	"halflifemaps/tools/mapkit/paint"
+	tx "halflifemaps/tools/mapkit/textures"
+)
+
+// The jump plane: a twin-engine transport flying a loop over the town, through the upper snow layer. It is a
+// func_tracktrain following an oval of path_tracks, turning with it; its propellers spin (an animated texture).
+// Two airborne spawn points under the loop let players steer toward the rink.
+// Below the loop gravity is low (planeGlide): jumpers float down and land unhurt.
+
+// The cabin's inside: floor, ceiling and walls; the fuselage runs along x over the park.
+const (
+	plX0, plX1 = -300.0, 300.0
+	plY        = 56.0 // half the inside width
+	plZ0, plZ1 = 820.0, 924.0
+	plDoorX0   = -120.0 // the jump doors, one each side
+	plDoorX1   = -40.0
+)
+
+// The loop: an oval over the park and the road round it. The plane is built over the park's middle and moved to
+// the loop's south end, where the train starts, flying east.
+const (
+	planeAlt   = layout.FlightAltitude // the train's origin (the cabin's middle) flies at this height
+	planeY     = -layout.FlightOffset  // the plane's start (and where its geometry is built): y offset from the park
+	planeSpeed = layout.FlightSpeed
+)
+
+func (g *gen) jumpPlane() {
+	w0, d0, gl0 := len(g.w), len(g.decor), len(g.glass)
+	g.planeCabin()
+	g.planeOutside()
+	g.planeInside()
+	parts := append(append([]string{}, g.w[w0:]...), g.decor[d0:]...)
+	g.w, g.decor, g.glass = g.w[:w0], g.decor[:d0], g.glass[:gl0] // the portholes stay open: no glass on a train
+	parts = append(parts, g.box(-8, -8, planeAlt-8, 8, 8, planeAlt+8, "ORIGIN"))
+	for i, b := range parts {
+		parts[i] = turnBrush(b, planeY)
+	}
+	g.bent("func_tracktrain", parts, "targetname", "plane", "target", "plane_p0", "speed", planeSpeed+40,
+		"startspeed", planeSpeed, "wheels", layout.FlightLookahead, "height", 0, "spawnflags", 3, "volume", 0, "bank", 0)
+	g.planeRotors()
+	g.planeTrack()
+	g.boarding()
+	g.planeLights()
+	g.planeGlide()
+	g.skyDrops()
+}
+
+// Aircraft lighting is baked at the train’s starting position.
+func (g *gen) planeLights() {
+	y := planeY
+	g.light(80, y, plZ1-14, [3]int{255, 90, 70}, 120) // red jump light (by the doors, which the turn puts at x 40..120)
+	g.light(150, y, plZ1-14, [3]int{220, 225, 235}, 110)
+	g.light(-220, y, plZ1-14, [3]int{220, 225, 235}, 90)
+	g.light(85, y-600, plZ1+10, [3]int{255, 40, 40}, 60) // wingtips
+	g.light(85, y+600, plZ1+10, [3]int{40, 255, 60}, 60)
+	g.light(0, y, plZ0-60, [3]int{200, 210, 230}, 160)
+}
+
+// Two occasional drops look toward the rink from opposite sides of the park.
+func (g *gen) skyDrops() {
+	g.point("info_player_deathmatch", -550, -300, 720, "angles", "0 29 0")
+	g.point("info_player_deathmatch", 550, 300, 720, "angles", "0 209 0")
+}
+
+// turnBrush turns a brush half a turn about the vertical axis through the origin (x and y change sign, in its
+// planes and in its texture axes) and then moves it dy along y, like shiftBrush; texture offsets are corrected so
+// the textures fitted for the old pose (Fit above) keep their fit. GoldSrc's func_tracktrain points
+// its model WEST along the track (the engine adds 180 degrees to the train's yaw), so the plane, drawn nose to +x,
+// would fly tail first; jumpPlane turns it to put the nose at -x, which the engine then sends forward.
+func turnBrush(b string, dy float64) string {
+	b = brushPoint.ReplaceAllStringFunc(b, func(m string) string {
+		var x, y, z float64
+		if _, err := fmt.Sscanf(m, "( %f %f %f )", &x, &y, &z); err != nil {
+			return m
+		}
+		return fmt.Sprintf("( %f %f %f )", -x, -y+dy, z)
+	})
+	return texAxis.ReplaceAllStringFunc(b, func(m string) string {
+		var x, y, z, o float64
+		if _, err := fmt.Sscanf(m, "[ %f %f %f %f ]", &x, &y, &z, &o); err != nil {
+			return m
+		}
+		return fmt.Sprintf("[ %f %f %f %s ]", -x, -y, z, strconv.FormatFloat(o+2*y*dy, 'f', -1, 64))
+	})
+}
+
+var texAxis = regexp.MustCompile(`\[ -?[0-9.]+ -?[0-9.]+ -?[0-9.]+ -?[0-9.]+ \]`)
+
+var brushPoint = regexp.MustCompile(`\( -?[0-9.]+ -?[0-9.]+ -?[0-9.]+ \)`)
+
+// The drop: under the plane a column of low gravity (trigger_gravity sets a player's gravity until another one
+// changes it; respawning resets it). At glideGravity a jumper floats down for about six seconds and lands at about
+// 540 units a second, under the game's 580 for any fall damage, even with realistic damage (mp_falldamage 1).
+// The column starts above anyone standing or jumping in the park. Normal-gravity layers on the ground everywhere
+// and on every roof put back anyone who drifts out of it before landing.
+const (
+	glideGravity = 0.08
+	glideZ0      = 130.0
+)
+
+func (g *gen) planeGlide() {
+	// under the whole loop (the rows of houses start at y 808 with their eaves), up to just under the plane
+	g.bent("trigger_gravity", []string{g.box(-1100, -780, glideZ0, 1100, 780, plZ0-20, "AAATRIGGER")}, "gravity", glideGravity)
+	// The rear ramp swings outside that column at the bends. Catch a running jump
+	// there at aircraft height, high above the roof routes and clear of the tower.
+	g.bent("trigger_gravity", []string{g.box(-1456, -1248, 704, 1456, 1248, plZ0-20, "AAATRIGGER")}, "gravity", glideGravity)
+	reset := []string{g.box(xw, ys, -600, xe, yn, 30, "AAATRIGGER")} // the ground, the tunnels, the hall
+	for _, h := range layout.Houses {                                // roofs (and the upper floors' rooms)
+		f := layout.Footprint(h)
+		reset = append(reset, g.box(f[0]-eave, f[1]-eave, roof-2, f[2]+eave, f[3]+eave, roof+30, "AAATRIGGER"))
+		if h.TwoStory {
+			reset = append(reset, g.box(f[0]-eave, f[1]-eave, layout.Roof2-2, f[2]+eave, f[3]+eave, layout.Roof2+30, "AAATRIGGER"))
+		}
+	}
+	for _, r := range append(append([][4]float64{}, layout.Garages...), bridges()...) {
+		reset = append(reset, g.box(r[0], r[1], roof-2, r[2], r[3], roof+30, "AAATRIGGER"))
+	}
+	for _, r := range [][4]float64{{shopX0, shopY0, shopX1, shopY1}, {rvX0, rvY0, rvX1, rvY1}, {ttX0, ttY0, ttX1, ttY1}} {
+		reset = append(reset, g.box(r[0], r[1], 120, r[2], r[3], 180, "AAATRIGGER")) // the shops' roofs
+	}
+	reset = append(reset,
+		g.box(emX0, emY0, emH+14, emX1, emY1, emH+46, "AAATRIGGER"),
+		g.box(wtX-wtDeck, wtY-wtDeck, wtDeckTop-2, wtX+wtDeck, wtY+wtDeck, wtDeckTop+30, "AAATRIGGER"),
+		g.box(wtX-134, wtY-134, wtBowl+134, wtX+134, wtY+134, wtRoofTop+30, "AAATRIGGER"),
+	)
+	g.bent("trigger_gravity", reset, "gravity", 1)
+}
+
+// planeInside: benches along both walls, cargo straps, an open centre aisle, a JUMP sign and the red
+// and green jump lights by the doors, spawns.
+func (g *gen) planeInside() {
+	for _, sy := range []float64{-1, 1} {
+		y0, y1 := sy*(plY-17), sy*plY
+		for _, run := range [][2]float64{{plX0 + 10, plDoorX0 - 12}, {plDoorX1 + 12, plX1 - 10}} {
+			g.w = append(g.w, g.box(run[0], min(y0, y1), plZ0, run[1], max(y0, y1), plZ0+18, texPlaneSeat))
+		}
+		for _, run := range [][2]float64{{plX0 + 10, plDoorX0 - 2}, {plDoorX1 + 2, plX1 - 10}} {
+			g.decor = append(g.decor, g.box(run[0], min(sy*(plY-2), y1), plZ0+60, run[1], max(sy*(plY-2), y1), plZ0+63, texTire))
+		}
+		face := "n"
+		if sy > 0 {
+			face = "s"
+		}
+		g.decor = append(g.decor, g.sign(texJumpSign, plDoorX1+4, min(sy*(plY-1), y1), plZ0+70, plDoorX1+44, max(sy*(plY-1), y1), plZ0+90, face))
+		g.decor = append(g.decor, g.box(plDoorX0-14, min(sy*(plY-2), y1), plZ0+94, plDoorX0-6, max(sy*(plY-2), y1), plZ0+100, texJumpLight))
+	}
+}
+
+// ---- textures
+
+func planeSkin() *paint.Canvas {
+	im := paint.Colorize(tx.Noise(64, 64, 2).Mul(0.15).Plus(0.85), col{171, 179, 182}, col{235, 237, 230}).Canvas()
+	for _, x := range []float64{0, 32} {
+		im.Line([]float64{x, 0, x, 63}, col{158, 167, 172}, 1)
+	}
+	for y := 4.0; y < 64; y += 8 {
+		for _, x := range []float64{3, 29, 35, 61} {
+			im.Set(int(x), int(y), col{145, 153, 158})
+		}
+	}
+	return im
+}
+
+func planeWall() *paint.Canvas {
+	im := paint.Colorize(tx.Noise(64, 64, 2).Mul(0.12).Plus(0.88), col{90, 100, 90}, col{115, 125, 112}).Canvas()
+	for x := 0.0; x < 64; x += 16 {
+		im.Rect(x, 0, x+2, 63, col{70, 78, 70}) // ribs
+	}
+	return im
+}
+
+func planeFloor() *paint.Canvas {
+	im := paint.NewCanvas(64, 64, col{70, 72, 70})
+	for y := 0.0; y < 64; y += 8 {
+		for x := 0.0; x < 64; x += 8 {
+			im.Ellipse(x+2, y+2, x+5, y+5, col{95, 98, 95}) // anti-slip studs
+		}
+	}
+	return im
+}
+
+func jumpSign() *paint.Canvas {
+	im := paint.NewCanvas(64, 32, col{230, 200, 30})
+	im.RectOutline(1, 1, 62, 30, col{20, 20, 20}, 2)
+	im.Text(32, 12, "JUMP!", col{20, 20, 20}, tx.Bold(14), "mm")
+	im.Text(32, 25, "FLOAT DOWN", col{20, 20, 20}, tx.Bold(7), "mm")
+	return im
+}
+
+// boardPad is the boarding pad's top: a green ring and an arrow up.
+func boardPad() *paint.Canvas {
+	im := paint.NewCanvas(64, 64, col{40, 44, 50})
+	im.Ellipse(2, 2, 62, 62, col{60, 200, 100})
+	im.Ellipse(8, 8, 56, 56, col{30, 60, 40})
+	im.Polygon([]float64{32, 12, 48, 32, 38, 32, 38, 52, 26, 52, 26, 32, 16, 32}, col{140, 255, 170})
+	return im
+}
+
+// boardSign tells players how to board.
+func boardSign() *paint.Canvas {
+	im := paint.NewCanvas(128, 64, col{20, 40, 30})
+	im.RectOutline(2, 2, 125, 61, col{120, 255, 150}, 3)
+	im.Text(64, 18, "PLANE BOARDING", col{255, 255, 255}, tx.Bold(13), "mm")
+	im.Text(64, 36, "ONE RIDER PER ARROW", col{160, 255, 180}, tx.Bold(9), "mm")
+	im.Text(64, 50, "STAND HERE TO BOARD", col{160, 255, 180}, tx.Bold(7), "mm")
+	return im
+}
+
+// planeTextures registers the plane's textures.
+func planeTextures(add func(string, tx.Draw)) {
+	for i := range rotorFrames {
+		add(fmt.Sprintf("+%dPROP", i), propFrame(i))
+	}
+	add("ORIGIN", tx.Solid(16, 16, col{255, 128, 0}))
+	add(texBoardPad, boardPad)
+	add(texBoardSign, boardSign)
+	add(texPlaneSkin, planeSkin)
+	add(texPlaneBelly, noiseTex(32, 32, 1, 0.15, 0.85, col{34, 61, 78}, col{72, 98, 109}))
+	add(texPlaneTail, noiseTex(32, 32, 1, 0.12, 0.88, col{142, 36, 29}, col{211, 69, 42}))
+	add(texPlaneSide, func() *paint.Canvas {
+		im := paint.NewCanvas(64, 128, col{218, 224, 222})
+		im.Rect(0, 57, 64, 64, col{184, 52, 36})
+		im.Rect(0, 66, 64, 69, col{48, 75, 91})
+		im.Rect(0, 89, 64, 128, col{66, 92, 106})
+		return im
+	})
+	add(texPlaneWall, planeWall)
+	add(texPlaneFloor, planeFloor)
+	add(texCargoRamp, cargoRampDeck)
+	add(texPlaneSeat, noiseTex(32, 32, 1, 0.2, 0.8, col{70, 80, 60}, col{95, 105, 80}))
+	add(texJumpSign, jumpSign)
+	add(texJumpLight, tx.Solid(16, 16, col{255, 40, 30}))
+}

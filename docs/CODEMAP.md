@@ -123,6 +123,94 @@ Command video renders JustinCon's walkthrough: it opens with a jump from the pla
 | `board.go` | matchBoard finds the two steady states of each stage display from its compiled brush face. |
 | `main.go` | segA: street -> breaker 3 -> transformer -> blue house -> reveal -> hall -> server room -> teleport pad. |
 
+## maps/justincon_ue
+
+Command justincon_ue generates a snowy prairie neighbourhood for Half-Life deathmatch.
+
+| File | What it holds |
+|---|---|
+| `airframe.go` | The transport has a constant cabin section with smaller sections lofted at each end. |
+| `ambientsound.go` | arcadeLoop is 8 s: a low hum of cabinets under random square-wave bleeps (a pentatonic scale), a few coins and soft thumps. |
+| `arcaderoom.go` | houseNamed is the house with that name. |
+| `armory.go` | The server armory supplies each visitor during a single 20-second window. |
+| `assets.go` | stormSky is the night sky's colour in direction d: a low, heavy deck of storm clouds with clear shapes (billows, darker gaps, edges lit from below ... |
+| `backup.go` | Both panels and the 30-second timer pass through the same interlock. |
+| `bandmodel.go` | Bands of the texture (8 shades each, dark to bright; band 0 is unused: palette index 0 is the model's transparent colour). |
+| `bandroom.go` | Textures. |
+| `bandsound.go` | bandTune is 8 bars at 124 bpm in A minor (Am F C G, two bars each, about 15.5 s a loop): a kick on every beat, a snare on 2 and 4, offbeat hats, a ... |
+| `basementlights.go` | roomLight is one of the room's switchable lights (z is absolute). |
+| `battleaxetv.go` |  |
+| `boarding.go` | The path nodes on either side of each pad toggle that station once on arrival and once on departure. |
+| `breakerboard.go` | Ordered from the left of the north-facing scoreboard as seen from the hall. |
+| `cabinet_art.go` | Each 128×96 tile contains one machine's original marquee and gameplay art. |
+| `cargoramp.go` | Only the upper part of the original tail sections remains over the opening. |
+| `cars.go` | car is a parked car centred at (x, y), its length along x (alongX) or y. |
+| `cockpit.go` | Cut the upper half off the forward nose shell. |
+| `comics.go` | The shop's walls (outer faces) and height. |
+| `crossing_snow.go` | crossingRig is Prairie Crossing's original animated flake model. |
+| `cybersoul.go` | cswTitle draws the title in two lines centred at (cx, cy): CYBER SOUL above WARRIORS, with a drop shadow. |
+| `detail.go` | snowDetail is ground snow: soft drifts, wind ripples, fine grain and a few glints. |
+| `emberbbq.go` | The building's outer faces: x and y span, wall thickness and ceiling. |
+| `endigraffiti.go` | endiGraffiti is ENDI sprayed on the yard side of Rewind Video's back room, east of the yard door: fat letters in teal with a dark outline and a whi... |
+| `entrances.go` | lanInvite is a handbill on the blue house's porch post. |
+| `feature.go` | A feature is one self-contained addition to the map (snowmen, street furniture, ...): it lives in its own file and registers what it needs from ini... |
+| `fronts.go` | A nonzero-life env_beam picks a random entity with its LightningEnd name on EACH strike (HL SDK CLightning::StrikeThink). |
+| `fun.go` | Animated and toggling textures (+0.. |
+| `funsound.go` | jukeboxTune is 16 bars of a 50s-style shuffle at 120 bpm (8 s a loop... |
+| `grid.go` | Use the same calibrated RGB values as the ordinary texture lights. |
+| `hall.go` | pods are the LAN hall's eight four-seat pods. |
+| `hillpines.go` | hillPineModel is models/justincon_ue/hillpine<i>.mdl. |
+| `hills.go` | hillHeight is the terrain height at (x, y): 0 at the edge of the playable area, rising into rolling hills that reach 450 to 750 units at the outer ... |
+| `houses.go` | roofAccess are the ways up to the roofs that run past a house wall (x0, y0, x1, y1, world): the exterior stairs and the snowbank (roofs()) and the ... |
+| `landrop.go` | The west gate and the shaft share a straight, 96-unit lane north of the pine and flak gun. |
+| `main.go` | Layout constants (the street plan itself is in package layout). |
+| `names.go` | Texture names used in several places (constants, so a typo is a compile error). |
+| `period.go` | houseStyle is each house's style: true for Tudor, false for Colonial. |
+| `plane.go` | The cabin's inside: floor, ceiling and walls; the fuselage runs along x over the park. |
+| `porchsigns.go` |  |
+| `propmodel.go` | Bands of the props' texture (8 shades each, dark to bright; band 0 is unused). |
+| `rewind.go` | rewindTextures registers Rewind Video's textures. |
+| `rinkbench.go` | The seat and 44-unit backrest are solid to players and gunfire. |
+| `rinkcover.go` | bankHull is one lump of the bank, in its own frame (x along the bank, y across it), rotated into place: a wide base tapering to a rounded crest. |
+| `rinkhole.go` | rinkHole is the pit under the patch, its water, the breakable ice and the tank under the hall ceiling. |
+| `rinkloop.go` | Signs along the stage teleport, rooftop zip line and return path through the blue house. |
+| `rooftoplanding.go` | On the blue side of the eastern bridge, away from the fixed teleport arrival. |
+| `rotors.go` | Animate the whole blade silhouette across its swept area. |
+| `routes.go` | routes are the walks that must stay passable (make test MAP=justincon_ue walks them). |
+| `snow.go` | Keep every outdoor model and sprite under the experimental namespace. |
+| `snowmodel.go` | The snowman model's texture is 64 x 16 texels in bands: packed snow (32 shades, dark to bright), then coal, scarf, carrot and stick (8 shades each). |
+| `storetex.go` | shade multiplies a colour (k < 1 darkens). |
+| `streetsigns.go` | streetNames marks the junction of Flint Street and Neiman Road beside Old Ember. |
+| `suburb.go` | Brick textures of the house fronts. |
+| `tacograffiti.go` | Hand-drawn paint strokes for the two lines on the pickup lane's stucco. |
+| `tacotower.go` | The building's walls (outer faces), the tower and the lane. |
+| `textures.go` | drifts is broad wind-drift shading in 0..1 for an n x n tile: a few sine ridges with whole-number periods across the tile, so it repeats without se... |
+| `towerturret.go` | turretGun is the turret's brush model, centred on its trunnion at (x, y, z). |
+| `tunnel.go` | tunnelArrow is a neon arrow (pointing left when left is set) on a dark panel. |
+| `upstairs.go` | backWindow is the x span of the ground floor's back window: two-story houses move it off the stairs. |
+| `views.go` | views are the preview shots (name, eye, target); make views MAP=justincon_ue renders them. |
+| `watertower.go` | tankRing builds a solid section of the water tower: an n-sided ring of radius r0 at z0 and (for r1 > 0) r1 at z1; with r1 = 0 a point at z1. |
+| `world.go` | cellSig is the stack of solid earth in one grid cell, between the holes that pass through it. |
+| `xlightmodel.go` | Palette indices of the model's texture (the texel at x is palette entry x). |
+
+## maps/justincon_ue/layout
+
+Package layout is JustinCon's street plan: the playable extent, the houses and garages.
+
+| File | What it holds |
+|---|---|
+| `flight.go` | FlightNodes and the following dimensions define the shared aircraft path for the server and walkthrough. |
+| `layout.go` | The playable extent (west, east, south and north edges) and the height of the walkable roofs. |
+
+## maps/justincon_ue/video
+
+Command video renders JustinCon's walkthrough: it opens with a jump from the plane and the slow low-gravity float down, then the 'Restore the Power...
+
+| File | What it holds |
+|---|---|
+| `board.go` | matchBoard finds the two steady states of each stage display from its compiled brush face. |
+| `main.go` | segA: street -> breaker 3 -> transformer -> blue house -> reveal -> hall -> server room -> teleport pad. |
+
 ## maps/venicecanal
 
 Command venicecanal generates a stretch of Venice's Grand Canal for Half-Life deathmatch: a green canal lined with painted palazzi, five bridges (t...

@@ -10,6 +10,13 @@ full visibility and lighting, checked automatically, and ready to download and p
 <table>
 <tr>
 <td>
+<h3><a href="maps/justincon_2026/">JustinCon 2026</a></h3>
+<p>Three ways into a 32-PC LAN hall beneath a snowy prairie neighbourhood. Enter through Raymond&#39;s arcade, Brent&#39;s band room or the balcony in Justin&#39;s house. Includes the Restore the Power event.</p>
+<p>⬇ <b><a href="https://github.com/hachibu/ai-half-life-maps/releases/latest/download/justincon_2026.zip">Download</a></b> · <a href="maps/justincon_2026/">About this map</a></p>
+</td>
+</tr>
+<tr>
+<td>
 <h3><a href="maps/justincon_ue/">JustinCon Ultimate Edition (experimental)</a></h3>
 <p>A snowed-in LAN party with rolling blackouts, nine lived-in homes and four shopkeepers following a missing snowman. Separate experimental build.</p>
 <p><a href="maps/justincon_ue/#build-it">Build experimental map</a></p>
