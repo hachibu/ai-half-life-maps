@@ -136,5 +136,8 @@ func routes() []mapkit.Route {
 	rs = append(rs, rinkBenchRoutes()...)
 	rs = append(rs, rinkHoleRoutes()...)
 	rs = append(rs, lanDropRoutes()...)
+	for _, h := range layout.Houses {
+		rs = append(rs, r(h.Name+" kitchen appliance", 0, housePath(h.Name, 140, 30, 174, -30, 174, -173)))
+	}
 	return rs
 }
