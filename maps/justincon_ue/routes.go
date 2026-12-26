@@ -139,5 +139,12 @@ func routes() []mapkit.Route {
 	for _, h := range layout.Houses {
 		rs = append(rs, r(h.Name+" kitchen appliance", 0, housePath(h.Name, 140, 30, 174, -30, 174, -173)))
 	}
+	for _, s := range laboratories {
+		y := labY - s.side*112
+		rs = append(rs, r(s.id+" kitchen -> film", 0, housePath(s.id, 140, 30, 160, 160)),
+			r(s.id+" photo exit", labZ, p(labX-144, y, labX+128, y)),
+			r(s.id+" opposite exit", labZ, p(labX-144, y, labX-144, labY, labX-144, labY+s.side*112, labX+128, labY+s.side*112)),
+			r(s.id+" rear yard", 0, p(-384, s.side*1360, -280, s.side*1360)))
+	}
 	return rs
 }

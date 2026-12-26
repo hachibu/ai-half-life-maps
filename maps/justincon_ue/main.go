@@ -216,6 +216,9 @@ func generate(out string) error {
 }
 
 func (g *gen) write(out string) error {
+	// Some older servers stop packing entities when the packet is full.
+	// Emit supplies before scenery without disturbing target firing order.
+	pickups := len(g.ents)
 	for _, it := range g.items {
 		g.point(it.cls, mapkit.Round1(it.x), mapkit.Round1(it.y), it.z, "angles", fmt.Sprintf("0 %d 0", angle45(it.x, it.y)))
 	}
@@ -242,7 +245,7 @@ func (g *gen) write(out string) error {
 	// to corner.
 	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "skyname", name,
 		"message", "JustinCon Ultimate Edition", "MaxRange", 12288)
-	text := world + mapkit.DetailEntity(detail) + strings.Join(g.bents, "") + strings.Join(g.ents, "") + switchedTexlights(tl)
+	text := world + mapkit.DetailEntity(detail) + strings.Join(g.ents[pickups:], "") + strings.Join(g.bents, "") + strings.Join(g.ents[:pickups], "") + switchedTexlights(tl)
 	if err := mapkit.WriteMapFile(filepath.Join(out, name+".map"), text); err != nil {
 		return err
 	}

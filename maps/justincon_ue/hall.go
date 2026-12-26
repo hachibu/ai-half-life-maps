@@ -582,7 +582,7 @@ func (g *gen) weaponsAndSpawns() {
 	}
 	g.items = append(g.items,
 		item{weaponRevolver, -2000, 0, 10}, item{weaponMP5, -1400, -300, 10},
-		item{weaponHornetGun, 0, 620, 10}, item{weaponGrenade, 0, -620, 10},
+		item{weaponHornetGun, 224, 620, 10}, item{weaponGrenade, 0, -620, 10},
 		item{weaponSatchel, -1100, 0, 10}, item{weaponSnark, 500, 0, 10},
 		item{weaponTripmine, -500, 0, 10}, item{weaponShotgun, 1150, 0, 10},
 		// Bridges and open roofs, away from the spawns.
@@ -606,7 +606,7 @@ func (g *gen) weaponsAndSpawns() {
 		g.light(f.x, f.y, 140, [3]int{255, 214, 150}, 180)
 	}
 	g.item(weaponCrossbow, roofCrossbowX, roofCrossbowY, roof+10)
-	g.item(weaponSatchel, -384, -1200, roof+10)
+	g.item(weaponSatchel, -2352, 464, 12) // Elite Comics, off the main drag
 	for _, h := range layout.Houses {
 		x, y := layout.L2W(h, 140, 30) // kitchen side (past the dining table), across the room from the house's weapon
 		g.spawn(x, y, 0)
