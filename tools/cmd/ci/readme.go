@@ -27,6 +27,7 @@ var errNoMarkers = errors.New("README has no generated-block markers")
 type mapMeta struct {
 	dir, title, description string
 	order                   int
+	experimental            bool
 }
 
 // readToml reads the flat `key = "string"` / `key = true` lines map.toml uses.
@@ -65,7 +66,7 @@ func loadMaps(root string) ([]mapMeta, error) {
 		if err != nil {
 			return nil, err
 		}
-		m := mapMeta{dir: name, title: kv["title"], description: kv["description"]}
+		m := mapMeta{dir: name, title: kv["title"], description: kv["description"], experimental: kv["experimental"] == "true"}
 		m.order = 1000 // maps without an `order` key come last, alphabetically
 		if n, err := strconv.Atoi(kv["order"]); err == nil {
 			m.order = n
@@ -122,13 +123,17 @@ func mainBlock(repo string, ms []mapMeta) string {
 	esc := html.EscapeString
 	lines := []string{"<table>"}
 	for _, m := range ms {
+		action := fmt.Sprintf(`<p>⬇ <b><a href="%s">Download</a></b> · <a href="maps/%s/">About this map</a></p>`,
+			releaseURL(repo, m.dir+".zip"), m.dir)
+		if m.experimental {
+			action = fmt.Sprintf(`<p><a href="maps/%s/#build-it">Build experimental map</a></p>`, m.dir)
+		}
 		lines = append(lines,
 			"<tr>",
 			"<td>",
 			fmt.Sprintf(`<h3><a href="maps/%s/">%s</a></h3>`, m.dir, esc(m.title)),
 			"<p>"+esc(m.description)+"</p>",
-			fmt.Sprintf(`<p>⬇ <b><a href="%s">Download</a></b> · <a href="maps/%s/">About this map</a></p>`,
-				releaseURL(repo, m.dir+".zip"), m.dir),
+			action,
 			"</td>",
 			"</tr>")
 	}
