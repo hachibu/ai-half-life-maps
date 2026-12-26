@@ -33,11 +33,14 @@ func (g *gen) bypass() {
 		"channel", 4, "x", -1, "y", 0.17, "color", "255 193 100", "fadein", 0.2, "fadeout", 0.6, "holdtime", 4, "spawnflags", 1)
 	for _, id := range []string{"N2", "S2"} {
 		k := houseKit{g, houseNamed(id)}
-		k.s(backupButton, 56, -191, 42, 61, -141, 76, "e", &g.scratch, texMetal)
+		// The TV ends at x=40 through the thin partition. This cabinet
+		// puts a standing user at x>=108, beyond its 64-unit Use radius.
+		k.b(56, -191, 0, 88, -141, 92, texMetal, nil)
+		k.s(backupButton, 88, -191, 42, 93, -141, 76, "e", &g.scratch, texMetal)
 		g.bent("func_button", g.takeScratch(), "target", restoreRequest, "master", backupMaster, "spawnflags", 1, "sounds", 21, "wait", 1)
-		k.s("+0"+backupMeter, 56, -191, 76, 60, -141, 92, "e", &g.scratch, texMetal)
+		k.s("+0"+backupMeter, 88, -191, 76, 92, -141, 92, "e", &g.scratch, texMetal)
 		g.bent("func_wall", g.takeScratch(), "targetname", backupStatus)
-		x, y := layout.L2W(k.h, 95, -166)
+		x, y := layout.L2W(k.h, 124, -166)
 		// Independent pilot lamp: players can read the labels with both
 		// the mains and the kitchen light switch off.
 		g.light(x, y, 87, [3]int{217, 240, 255}, 96)
@@ -74,6 +77,6 @@ func init() {
 				add(s+backupMeter, plate("ON BATTERY", col{255, 187, 58}, col{93, 26, 10}, 18))
 			}
 		},
-		views: []mapkit.View{view("blueBypass", 518, 890, 67, 443, 890, 68), view("southBypass", 250, -890, 67, 325, -890, 68)},
+		views: []mapkit.View{view("blueBypass", 550, 890, 67, 476, 890, 68), view("southBypass", 218, -890, 67, 292, -890, 68)},
 	})
 }

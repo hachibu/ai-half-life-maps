@@ -95,7 +95,7 @@ func (g *gen) ttShell() {
 	// lights inside and out
 	for _, y := range []float64{-450, -560, -690} {
 		for _, x := range []float64{-2480, -2320} {
-			g.gridLight(x, y, ttH-20, [3]int{255, 220, 170}, 160)
+			g.gridLight(x, y, ttH-20, [3]int{255, 220, 170}, 119)
 		}
 	}
 	g.light(-2400, ttY1+60, 110, [3]int{255, 200, 120}, 140)

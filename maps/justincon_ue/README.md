@@ -1,6 +1,60 @@
 # JustinCon Ultimate Edition
 
-(Formerly Prairie Loop, then JustinCon; renamed so it never clashes with a friend's JustinCon map.)
+**An experimental second map for Half-Life deathmatch.** Extract the archive beside your Half-Life
+installation and copy its `valve` folder into `Half-Life`, keeping the directory structure. The finished
+file should be `Half-Life/valve/maps/justincon_ue.bsp`. Launch an Internet or LAN deathmatch and select
+`justincon_ue`, or enter `map justincon_ue` on the server console. Keep the included resource list with
+the BSP. No external WAD, custom game DLL, client script or server plugin is required. The 2026 release
+has separate resource names and can stay installed. For offline installs copy the entire tree on each machine.
+
+Use the current Steam version of Half-Life. Both editions can exceed the 256 packet entities available
+in pre-anniversary builds. The [25th Anniversary update](https://store.steampowered.com/news/app/70/view/6941797379568863069)
+raises the limit to 1,024. A compatible-engine run with scripted clients is useful for testing map logic,
+but cannot certify a particular Steam server, network or graphics card.
+
+## What's different tonight
+
+The snow never quite stops. The server draws a new weather pattern after each lull. A little flurry builds
+and falls away, a double gust brings extra snow, an ice storm throws lightning across the ridge, or the
+north sky turns green. Listen for three taps on the glass between storms. They have their own clock.
+
+A lightning strike can trip the same street cabinet that players can shoot. The **blue and white kitchens**
+have battery-backed bypass panels near the front wall. Use either one to bring the lights back early.
+If everyone is busy fighting, the grid resets itself after 30 seconds. The cabinet needs a total of
+31 seconds to re-arm, even after an early reset. Room switches remember their settings. The separate
+three-breaker armory challenge still works during an outage.
+
+Every home has a small story. Find the appliance marked **USE** at the end of its kitchen counter.
+Press your Use key (normally E) and look at the display. The fridge notes, hobbies and jokes are fictional.
+
+| Address | Look for | Try |
+| --- | --- | --- |
+| Raymond, northwest | Two-player fight stick | Coin sorter |
+| Greg, north two-storey | Telescope and ringed planet | Weather fax |
+| Justin, blue house | Tangled host desk and linked PCs | LAN router |
+| Northeast | A winter garden | Mist timer |
+| Duncan, southwest | Model aircraft | Tower radio |
+| Andy, south two-storey | Camera and drying prints | Film scanner |
+| White house | Iced gingerbread model | Toaster oven |
+| Southeast | Table hockey with the goalie pulled | Goal timer |
+| Brent, east | Record deck | Tape rewinder |
+
+<details>
+<summary>Secret guide for the missing guest</summary>
+
+- Three reboots of the blue kitchen router, at least five seconds apart, let someone join from outside.
+  Check the new stage sign above the match board. Everyone shares the counter for this map.
+- Try issue 33 at Elite Comics, the featured tape at Rewind, the Old Ember smoker and Taco Tower's
+  pickup intercom within a minute. Any order works. Play solo or share the run. The four timers
+  overlap once to light the marquee and reveal a lost tape behind Rewind's curtain for the rest of the map.
+- Step on frame 33 at the rear window of either two-storey kitchen during a power cut. The little
+  exhibition has two clearly marked exits to the back yards. Both stay open after power is restored.
+- The visitor has four favourite windows. Look behind the arcade house, the winter garden, Duncan's
+  or the white house. Each visit lasts eleven seconds. There's no collision and nothing to shoot.
+
+</details>
+
+## The neighbourhood
 
 A snowy prairie neighbourhood built around JustinCon, a 32-PC neon LAN hall where BattleAxe faces Crescent.
 Three houses lead underground. Raymond’s house has the pink ARCADE sign in the northwest. Brent’s house has the Boy Meets Moog flyer on its east-side porch. Justin’s house has the LAN Tonight handbill. Greg, Andy and Duncan also have named porch plaques.
@@ -36,9 +90,8 @@ Three houses lead underground. Raymond’s house has the pink ARCADE sign in the
 - Nine houses around Flint Street, Neiman Road running west past the shops, a slippery skating rink in the park
   ringed by lit Christmas trees with stars, and snowmen in top hats (outside Justin’s house, in the
   park and in Taco Tower's lot) that burst when you shoot or crowbar them.
-- Pale blue-white flakes fall across the streets, past the cabin windows and above the plane’s roof. The gusts follow JustinCon Compact's 32-second
-  cycle. The flakes brighten in steps from 5 to 11 seconds, stay at peak brightness until 18 seconds, then
-  dim in steps through 24 seconds. Snow keeps falling between gusts. Rooms and covered walkways stay clear.
+- Snow falls across the streets, past the cabin windows and above the plane’s roof.
+  Roofs, vents and covered walkways shelter players. Weather changes come 36 to 61 seconds apart.
 - Green pines on the hills beyond the fence have moonlit needles. A stormy sky has layered, lit cloud banks.
   Wind is heard outdoors and fades into computer-fan hum underground.
 - Playable rooftops: exterior stairs (NW house, east house), a walkable snowbank (SW house), and short
@@ -78,7 +131,7 @@ Three houses lead underground. Raymond’s house has the pink ARCADE sign in the
 - **Christmas lights** blink on every house; shoot the fuse box on the lamp post north of the park and they all go out. Use RESET below the fuse box to restore them.
 - **Light switches** by the front doors and in the arcade, band room and computer room work on every press. **TVs** switch off and on (five channels
   round town: news, cartoons, weather, a game show, static). Raymond’s house and Justin’s house play the BattleAxe animation on their living-room TVs.
-- **Street transformer.** Shoot the green cabinet at Flint Street and Neiman Road. Building mains and TVs go dark for 30 seconds. Dim red battery lights mark the basement stairs, LAN aisles and exits until the mains return. Power returns automatically, respects the position of each room switch, and the cabinet can be hit again.
+- **Street transformer.** Shoot the green cabinet at Flint Street and Neiman Road. Building mains and TVs go dark for up to 30 seconds. Dim red battery lights mark the basement stairs, LAN aisles and exits until the mains return. Power returns automatically, respects the position of each room switch, and the cabinet can be hit again.
 - **Shop windows** break, and set off the shop's alarm bell.
 - **Jukebox** in Taco Tower: press Use to play, stop, and restart the music. The band’s PLAY button works the same way.
 - **Rewind Video's back room**: through the bead curtain, a wall of tapes starring the JustinCon legends.
@@ -98,15 +151,17 @@ pad always returns you to the LAN floor. The breakers reset 45 seconds after the
 Also: breakable garage door and crates, a steam-vent updraft (jump in) behind a south-row house, a teleport
 pad on the stage to Justin’s roof, spinning ceiling fans and chasing-light marquees.
 
-Everyone spawns with a crowbar and pistol. Of the 24 starts, two are airborne and one is in the main LAN floor's centre aisle; none of the others can see another start (the open street has none). Other starts include the arcade street corner, Justin’s front room, band room and balcony approach.
+Everyone spawns with a crowbar and pistol. Among 24 starts, only the airborne pair see each other within
+2,048 units in the static check. Heat pumps screen the rooftop starts. The long roof-to-roof sightline
+is still possible. The LAN and Taco Tower starts now require movement to collect a weapon.
 
-Console: `map justincon_ue`
+
 
 ## Layout notes for agents
 - Ground `z = 0`; basements and tunnels floor `-176`; the hall floor `-464`; roofs `144`.
 - Loop road between the park `(+-896, +-448)` and `(+-1152, +-704)`; houses at `y = +-1056`; west street to `x = -3072`.
 - `crossing_snow.go` fits Prairie Crossing's animated flakes to this layout and keeps them clear of roofs and
-  awnings. `snow.go` places the models and controls the gust timing.
+  awnings. `snow.go` pairs nearby models. `fronts.go` controls weather and `visitor.go` controls the taps.
 - `routes.go` lists every route that must stay walkable; `views.go` the preview shots. The street plan
   (houses, garages) is in `layout/`, shared with the walkthrough video in `video/`.
 
@@ -120,4 +175,6 @@ The playable zip lands in `build/justincon_ue/justincon_ue.zip`.
 
 ## Walkthrough
 
-A 40 s reel, under Discord’s 10 MB upload limit. It opens with a jump from the rear cargo ramp, then follows the server-room unlock, the shops, the secret level and the northwest arcade. Releases don't include it; run `make video MAP=justincon_ue` to build it locally.
+The 40-second software-rendered reel opens with the cargo ramp jump, the armory challenge and the
+arcade passage. It then visits two shops, Justin's living room, the back window and the photo lab.
+It contains spoilers. Build it separately with the video target above.

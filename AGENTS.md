@@ -229,6 +229,7 @@ CI's checks name what's wrong, and they've been right every time so far.
 - A multisource only counts entities that target it; gate a teleport or trigger through a relay (justincon_2026; [details](docs/lessons/2026-12-05-multisource-needs-a-targeting-source.md))
 - A named game_player_equip still switches off the default spawn weapons; add an unnamed one for spawns (justincon_2026; [details](docs/lessons/2026-12-05-player-equip-replaces-default-weapons.md))
 - A func_train puts the centre of its bounding box on each path_corner; put the corners at the model's centre, not its corner (venicecanal; [details](docs/lessons/2026-12-09-func-train-centres-on-its-path-corner.md))
+- Separate Use targets even on opposite sides of a thin wall and test the actual Use key (justincon_ue; [details](docs/lessons/2026-12-26-aim-through-walls.md))
 
 **Content**
 
