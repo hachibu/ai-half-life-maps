@@ -33,11 +33,11 @@ func (g *gen) bypass() {
 		"channel", 4, "x", -1, "y", 0.17, "color", "255 193 100", "fadein", 0.2, "fadeout", 0.6, "holdtime", 4, "spawnflags", 1)
 	for _, id := range []string{"N2", "S2"} {
 		k := houseKit{g, houseNamed(id)}
-		k.s(backupButton, 56, -145, 42, 61, -95, 76, "e", &g.scratch, texMetal)
+		k.s(backupButton, 56, -191, 42, 61, -141, 76, "e", &g.scratch, texMetal)
 		g.bent("func_button", g.takeScratch(), "target", restoreRequest, "master", backupMaster, "spawnflags", 1, "sounds", 21, "wait", 1)
-		k.s("+0"+backupMeter, 56, -145, 76, 60, -95, 92, "e", &g.scratch, texMetal)
+		k.s("+0"+backupMeter, 56, -191, 76, 60, -141, 92, "e", &g.scratch, texMetal)
 		g.bent("func_wall", g.takeScratch(), "targetname", backupStatus)
-		x, y := layout.L2W(k.h, 95, -120)
+		x, y := layout.L2W(k.h, 95, -166)
 		// Independent pilot lamp: players can read the labels with both
 		// the mains and the kitchen light switch off.
 		g.light(x, y, 87, [3]int{217, 240, 255}, 96)
@@ -74,6 +74,6 @@ func init() {
 				add(s+backupMeter, plate("ON BATTERY", col{255, 187, 58}, col{93, 26, 10}, 18))
 			}
 		},
-		views: []mapkit.View{view("blueBypass", 535, 931, 68, 443, 936, 68), view("southBypass", 225, -920, 68, 325, -936, 68)},
+		views: []mapkit.View{view("blueBypass", 518, 890, 67, 443, 890, 68), view("southBypass", 250, -890, 67, 325, -890, 68)},
 	})
 }

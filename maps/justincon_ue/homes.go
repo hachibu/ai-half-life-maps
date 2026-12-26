@@ -190,7 +190,8 @@ func (g *gen) addressDetails() {
 		k.s(notePad+h.Name, 204, 12, 41, 206, 49, 71, "w", &g.decor, texTrim)
 		k.s(cabinetFront, 199, -200, 1, 200, 4, 36, "w", &g.decor, texStep)
 		// A warm cone over the coffee table, on the same circuit as the room.
-		k.lightNamed(-166, -65, 92, [3]int{255, 210, 154}, 88)
+		k.lightNamed(-166, -65, 80, [3]int{255, 210, 154}, 105)
+		k.lightNamed(-208, 7, 61, [3]int{255, 192, 119}, 87)
 		x, y := k.world(0, 0)
 		g.point("env_sprite", x, y, 36, "model", houseModelPath(h), "spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
 	}

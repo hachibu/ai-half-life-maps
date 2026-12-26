@@ -58,7 +58,7 @@ func (g *gen) exposure() {
 
 func (g *gen) filmPad(id string, side float64) {
 	k := houseKit{g, houseNamed(id)}
-	k.fitTop(124, 126, 0, 196, 198, 1, labFilm)
+	k.fitTop(124, 126, 0, 196, 198, 1, labFilm+id)
 	k.s("+0"+labSlide, 164, 203, 42, 236, 208, 93, "s", &g.scratch, texMetal)
 	g.bent("func_wall", g.takeScratch(), "targetname", backupStatus)
 	x, y := k.world(160, 160)
@@ -89,7 +89,7 @@ func filmCard(w, h int, small, big string, ink col) *paint.Canvas {
 
 func filmArt(add func(string, tx.Draw)) {
 	gold, teal := col{255, 182, 91}, col{113, 248, 238}
-	add(labFilm, func() *paint.Canvas {
+	frame := func() *paint.Canvas {
 		im := paint.NewCanvas(160, 160, col{17, 23, 40})
 		for a := 6.0; a < 160; a += 16 {
 			for _, u := range []float64{6, 145} {
@@ -99,7 +99,9 @@ func filmArt(add func(string, tx.Draw)) {
 		im.RectOutline(23, 8, 137, 152, gold, 2)
 		im.Text(80, 80, "33", gold, tx.Bold(80), "mm")
 		return im
-	})
+	}
+	add(labFilm+"N1", frame)
+	add(labFilm+"S1", func() *paint.Canvas { return frame().Rotate90().Rotate90() })
 	add(labEdge, func() *paint.Canvas { return filmCard(256, 64, "NEIMAN ROAD", "MODEL   NO. 33", gold) })
 	add(labSign, func() *paint.Canvas { return filmCard(512, 144, "JUSTINCON PHOTO LAB", "THE 33rd EXPOSURE", gold) })
 	for _, s := range laboratories {

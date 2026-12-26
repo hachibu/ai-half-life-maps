@@ -59,8 +59,8 @@ func routes() []mapkit.Route {
 		r("Rewind entrance to Slosh reward", 0, p(-1968, 60, -1968, 232, -2035, 300, -2035, 440, -2008, 480, -2008, 620)),
 		r("Arcade roof vent -> west stairs", roof, p(-1152, 1150, -1220, 1150, -1220, 1056, -1410, 1056)),
 		r("S3 vent -> bridge", roof, p(1152, -1150, 1232, -1150, 1232, -1056, 800, -1056)),
-		r("N2 kitchen -> bypass", 0, housePath("N2", 140, 30, 173, -28, 173, -154, 107, -154)),
-		r("S2 kitchen -> bypass", 0, housePath("S2", 140, 30, 173, -28, 173, -154, 107, -154)),
+		r("N2 kitchen -> bypass", 0, housePath("N2", 140, 30, 173, -28, 173, -166, 100, -166)),
+		r("S2 kitchen -> bypass", 0, housePath("S2", 140, 30, 173, -28, 173, -166, 100, -166)),
 		r("N1 desk stash", roof, p(-384, 1056, -320, 1060, -320, 1212)),
 		r("S1 desk stash", roof, p(-384, -1056, -448, -1060, -448, -1212)),
 

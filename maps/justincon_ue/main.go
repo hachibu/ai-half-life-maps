@@ -215,12 +215,39 @@ func generate(out string) error {
 	return g.write(out)
 }
 
+// Keep the large outdoor cuts first. Inside, let the BSP split along
+// room walls, and below grade along tunnel walls and landings too. In the
+// LAN hall a single missed cut can put almost the whole town in view.
+func (g *gen) visibilityWalls() (structural, detail []string) {
+	structural, candidates := mapkit.SplitDetail(g.w, 256)
+	structural = append(structural, g.water...)
+	for _, b := range candidates {
+		lo, hi := mapkit.BrushBBox(b)
+		span := 128.0
+		if lo[2]+hi[2] < 0 {
+			span = 32
+		}
+		faces := 0
+		for j := range 3 {
+			if hi[j]-lo[j] >= span {
+				faces++
+			}
+		}
+		if faces >= 2 {
+			structural = append(structural, b)
+		} else {
+			detail = append(detail, b)
+		}
+	}
+	return structural, detail
+}
+
 func (g *gen) write(out string) error {
 	// Some older servers stop packing entities when the packet is full.
 	// Emit supplies before scenery without disturbing target firing order.
-	pickups := len(g.ents)
+	var supplies strings.Builder
 	for _, it := range g.items {
-		g.point(it.cls, mapkit.Round1(it.x), mapkit.Round1(it.y), it.z, "angles", fmt.Sprintf("0 %d 0", angle45(it.x, it.y)))
+		supplies.WriteString(mapkit.Point(it.cls, mapkit.Round1(it.x), mapkit.Round1(it.y), it.z, "angles", fmt.Sprintf("0 %d 0", angle45(it.x, it.y))))
 	}
 	for _, s := range g.spawns {
 		g.point("info_player_deathmatch", mapkit.Round1(s.x), mapkit.Round1(s.y), s.z, "angles",
@@ -235,8 +262,7 @@ func (g *gen) write(out string) error {
 	for _, part := range mapkit.Chunks(g.decor, 2048) {
 		g.bent("func_illusionary", part, "zhlt_noclip", 1)
 	}
-	structural, detail := mapkit.SplitDetail(g.w, 256) // small brushes -> func_detail, so full VIS stays fast
-	structural = append(structural, g.water...)
+	structural, detail := g.visibilityWalls()
 	tl, err := mapkit.Texlights(filepath.Join(out, name+".wad"), emissive(), 2)
 	if err != nil {
 		return err
@@ -245,7 +271,7 @@ func (g *gen) write(out string) error {
 	// to corner.
 	world := mapkit.Worldspawn(structural, "mapversion", "220", "wad", name+".wad", "skyname", name,
 		"message", "JustinCon Ultimate Edition", "MaxRange", 12288)
-	text := world + mapkit.DetailEntity(detail) + strings.Join(g.ents[pickups:], "") + strings.Join(g.bents, "") + strings.Join(g.ents[:pickups], "") + switchedTexlights(tl)
+	text := world + mapkit.DetailEntity(detail) + supplies.String() + strings.Join(g.bents, "") + strings.Join(g.ents, "") + switchedTexlights(tl)
 	if err := mapkit.WriteMapFile(filepath.Join(out, name+".map"), text); err != nil {
 		return err
 	}

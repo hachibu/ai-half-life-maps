@@ -2,7 +2,8 @@
 // float down, then the 'Restore the Power' event in motion (fans, door, messages, alarm, teleport), then, after a
 // flash each, the west street's shops (Rewind Video, Elite Comics, Taco Tower and its drive-thru) and a two-story
 // house up to its bedroom and out across the roofs. The last shots cross a restored kitchen floor and follow the
-// two short passages from the LAN hall to the north-west arcade and east band room.
+// two short passages from the LAN hall to the north-west arcade and east band room. The Ultimate
+// reel also visits the guest trail, two homes and the photo lab.
 //
 //	go run ./maps/justincon_ue/video check     # camera never inside solid
 //	go run ./maps/justincon_ue/video render    # build/justincon_ue/video/chunk_*.mp4 (2 workers)
@@ -266,9 +267,37 @@ var (
 		{197.5, hv("E", -80, 20, 70), hv("E", -215, 80, 55)},
 		{198.5, hv("E", 60, -40, 72), hv("E", -240, -35, 90)},
 	}
+	// Hand-held passes through the two businesses and two homes, then a
+	// slow rise from the model neighbourhood to the developed photo.
+	segComics = []key{
+		{198.5, mapkit.V3{-2351, 364, 75}, mapkit.V3{-2440, 490, 57}},
+		{200.5, mapkit.V3{-2374, 420, 71}, mapkit.V3{-2425, 519, 61}},
+		{202.5, mapkit.V3{-2405, 457, 65}, mapkit.V3{-2428, 517, 61}},
+	}
+	segTape = []key{
+		{202.5, mapkit.V3{-2002, 371, 64}, mapkit.V3{-1897, 451, 63}},
+		{204.5, mapkit.V3{-1961, 368, 62}, mapkit.V3{-1892, 437, 61}},
+		{206.5, mapkit.V3{-1951, 424, 63}, mapkit.V3{-1895, 437, 62}},
+	}
+	segParlour = []key{
+		{206.5, mapkit.V3{396, 901, 67}, mapkit.V3{210, 1024, 46}},
+		{208.5, mapkit.V3{356, 948, 66}, mapkit.V3{238, 981, 53}},
+		{210.5, mapkit.V3{320, 1020, 66}, mapkit.V3{151, 1110, 73}},
+	}
+	segFilm = []key{
+		{210.5, mapkit.V3{-284, 1103, 68}, mapkit.V3{-213, 1255, 55}},
+		{212.5, mapkit.V3{-249, 1120, 61}, mapkit.V3{-199, 1255, 48}},
+		{214.5, mapkit.V3{-227, 1160, 63}, mapkit.V3{-209, 1242, 26}},
+	}
+	segExhibit = []key{
+		{214.5, mapkit.V3{-1786, -1109, -1140}, mapkit.V3{-1650, -993, -1191}},
+		{217, mapkit.V3{-1728, -1125, -1157}, mapkit.V3{-1667, -975, -1187}},
+		{219, mapkit.V3{-1680, -1143, -1165}, mapkit.V3{-1680, -826, -1150}},
+		{221, mapkit.V3{-1680, -1055, -1138}, mapkit.V3{-1680, -800, -1130}},
+	}
 	funSegs = [][]key{
 		segTacoTag, segFlak, segZip, segLights, segBack, segJuke, segArcade, segSecret, segTower, segHouses, segKitchen, segBBQ,
-		segRestoredFloor, segWestPassage, segArcadeRoom, segBandRoom,
+		segRestoredFloor, segWestPassage, segArcadeRoom, segBandRoom, segComics, segTape, segParlour, segFilm, segExhibit,
 	}
 )
 
@@ -297,7 +326,7 @@ var segs = append([][]key{segPlane, segA, segB, segC, segD}, funSegs...)
 
 // dur is the full-length film (the last segment's last key plus the opening drop: package vars are set before init
 // shifts the keys).
-var dur = func() float64 { return segBandRoom[len(segBandRoom)-1].t + intro }()
+var dur = func() float64 { return segExhibit[len(segExhibit)-1].t + intro }()
 
 // The plane flies its loop once you've jumped (as in the game: a func_tracktrain on an oval of 24 path_tracks,
 // plane.go): it waits at the start while the camera's in the cabin, then sets off at its start speed. Its yaw
@@ -743,19 +772,13 @@ func audio(p paths) error {
 	return mapkit.WriteWAV(filepath.Join(p.vid, "audio.wav"), mix, sr)
 }
 
-// reel is the walkthrough (40 s, Discord size): the coolest moments of the full-length film, at a calm pace (1x to
-// 1.5x, so the camera pans can be followed and text can be read, and few cuts): the jump, the blackout and its
-// restore, the server room, Old Ember Bar-B-Q, Rewind Video and Taco Tower, the secret arcade level, and the way into
-// the LAN hall (west landing to the north-west arcade, then cabinets and pinball). Times are the film's.
+// Follow the cargo jump and the server-room challenge with a few clues
+// to the uninvited guest. No new states are forced in these static rooms.
 var reel = []video.Clip{
-	{From: 0, To: 9, Speed: 1.5},               // walk out of the rear cargo ramp and float down
-	{From: tBoardFrom, To: tBoardTo, Speed: 1}, // the final breaker and server-armory status on the stage board
-	{From: 61, To: 63.5, Speed: 1},             // the server room and its HALL EXIT pad
-	{From: 181.3, To: 188, Speed: 1.25},        // Old Ember Bar-B-Q: the front, the order line and its neon sign, the dining room
-	{From: 103.5, To: 107.4, Speed: 1.25},      // Rewind Video: the aisles and the new releases
-	{From: 124.5, To: 128.8, Speed: 1.25},      // inside Taco Tower: the menu board and the counter
-	{From: 162.2, To: 167.3, Speed: 1.25},      // the arcade cabinet and the secret level
-	{From: 192, To: 204.5, Speed: 1.25},        // west landing to the north-west arcade, cabinets, pinball and neon carpet
+	{From: 0, To: 9, Speed: 1.5},
+	{From: tBoardFrom, To: tBoardTo, Speed: 1},
+	{From: 194, To: 201.5, Speed: 1.25},
+	{From: 198.5 + intro, To: 221 + intro, Speed: 1},
 }
 
 // jukeGain is the jukebox music's level: up while the camera's at Taco Tower's jukebox (segJuke).
