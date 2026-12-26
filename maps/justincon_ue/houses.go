@@ -104,8 +104,16 @@ func (k houseKit) windowAt(side string, a, b, z0, z1 float64, shutters bool) {
 	k.wallBox(side, a-4, b+4, 0, 2, z1, z1+5, texTrim, nil)
 	k.wallBox(side, a-7, b+7, 0, 4, z0-4, z0, texTrim, nil) // sill
 	m := (a + b) / 2
+	start := len(k.g.decor)
 	k.wallBox(side, m-1, m+1, -6, -5, z0, z1, texTrim, nil) // crossbars, just outside the glass
 	k.wallBox(side, a, b, -6, -5, (z0+z1)/2-1, (z0+z1)/2+1, texTrim, nil)
+	// Fold just the trim into the existing facade entity. Keep each
+	// pane independent so it can still break and leave a clear opening.
+	if k.g.sashes == nil {
+		k.g.sashes = make(map[string][]string)
+	}
+	k.g.sashes[k.h.Name] = append(k.g.sashes[k.h.Name], k.g.decor[start:]...)
+	k.g.decor = k.g.decor[:start]
 	if shutters {
 		k.wallBox(side, a-30, a-6, 0, 3, z0-2, z1+2, texShutter, nil)
 		k.wallBox(side, b+6, b+30, 0, 3, z0-2, z1+2, texShutter, nil)

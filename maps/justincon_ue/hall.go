@@ -559,18 +559,21 @@ func (g *gen) weaponsAndSpawns() {
 	g.item(weaponShotgun, 1404, -204, bf+10)
 	// Give each address its usual upstairs weapon regardless of how many pickups the passages contain.
 	for _, loadout := range []struct{ house, weapon, basementAmmo string }{
-		{"N0", weaponTripmine, crossbowAmmo},
+		{"N0", weaponShotgun, crossbowAmmo},
 		{"N1", weaponMP5, ""},
 		{"N2", weaponRevolver, "item_battery"},
 		{"N3", weaponShotgun, ""},
 		{"S0", weaponHornetGun, ""},
-		{"S1", weaponSatchel, ""},
-		{"S2", weaponTripmine, ""},
+		{"S1", weaponMP5, ""},
+		{"S2", weaponRevolver, ""},
 		{"S3", weaponMP5, ""},
 		{"E", weaponRevolver, "ammo_9mmAR"},
 	} {
 		h := houseNamed(loadout.house)
 		x, y := layout.L2W(h, -120, -160)
+		if h.Blue { // around the coffee table, clear of the second start
+			x, y = layout.L2W(h, -120, -26)
+		}
 		g.item(loadout.weapon, x, y, 10)
 		if loadout.basementAmmo != "" {
 			x, y = layout.L2W(h, 100, -100)
@@ -586,6 +589,12 @@ func (g *gen) weaponsAndSpawns() {
 		item{weaponMP5, -768, 1056, roof + 10}, item{weaponRevolver, -384, 1150, roof + 10},
 		item{weaponShotgun, 768, -1056, roof + 10}, item{weaponRPG, -1152, -1150, roof + 10},
 		item{weaponHornetGun, 1440, 352, roof + 10})
+	// Give the two upstairs nooks the displaced mines. The Rewind
+	// rental counter now hides a satchel behind its beaded curtain.
+	g.item(weaponTripmine, -320, 1212, roof+10)
+	g.item(weaponTripmine, -448, -1212, roof+10)
+	g.item(weaponSatchel, -1942, 632, 12)
+	g.item(weaponRevolver, -1286, 1080, bf+10)
 	g.item(weaponMP5, -192, -144, 2+10) // on the ice, inside the south boards
 	// Out in the open fields at the west edge: four seconds and more from every spawn and in view of everything
 	// around them, each under a lamp so it can be seen at night.
@@ -609,7 +618,7 @@ func (g *gen) weaponsAndSpawns() {
 	// Two starts on the LAN approaches have solid walls between them and the open floor.
 	g.spawnFacing(1404, -90, bf, 90)   // band room, looking along the aisle to the stage
 	g.spawnFacing(512, 520, -320, 270) // blue passage, looking toward the balcony
-	// No two starts see each other (the gameplay report checks): the open street has none, the hall one in the
+	// Only the two sky drops see one another: the open street has none, the hall one in the
 	// centre aisle (out of sight of the band room and the balcony), and the basement tunnel and the roofs one per
 	// stretch. Never in the server room: that is the armory, behind its door.
 	for _, s := range []struct {
@@ -617,11 +626,12 @@ func (g *gen) weaponsAndSpawns() {
 		pts [][2]float64
 	}{
 		{bf, [][2]float64{{-1296, 928}, {-1152, 284}, {944, 0}}},
-		{hf, [][2]float64{{160, 0}}},
-		{roof, [][2]float64{{-1152, 1150}, {1152, -1150}}},
+		{hf, [][2]float64{{320, 0}}},
 	} {
 		for _, p := range s.pts {
 			g.spawn(p[0], p[1], s.z)
 		}
 	}
+	g.spawnFacing(-1152, 1150, roof, 205)
+	g.spawnFacing(1152, -1150, roof, 25)
 }

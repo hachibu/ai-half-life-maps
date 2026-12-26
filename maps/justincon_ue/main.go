@@ -76,6 +76,8 @@ type gen struct {
 	shopGlass       []shopPane // shop windows: breakable, and they ring the shop's alarm
 	terrain         []string   // the hills around the town: scenery behind the clip walls (func_illusionary)
 	snowModels      []crossingSnowCell
+	sashes          map[string][]string // world-space window crossbars converted to studio mesh
+	groves          [8][]groveTree
 	ents, bents     []string
 	items           []item
 	spawns          []spawnPoint
@@ -264,6 +266,12 @@ func (g *gen) write(out string) error {
 		return err
 	}
 	if err := writeFeatureModels(valve); err != nil {
+		return err
+	}
+	if err := g.writeFacades(valve); err != nil {
+		return err
+	}
+	if err := g.writeGroves(valve); err != nil {
 		return err
 	}
 	if err := g.writeSnow(valve); err != nil {

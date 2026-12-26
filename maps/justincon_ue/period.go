@@ -183,14 +183,40 @@ func periodBuild(key string) func(m *smMesh) {
 	}
 }
 
-func writePeriodModels(valve string) error {
-	dir := filepath.Join(valve, "models", "justincon_ue")
-	for _, f := range []string{"s", "n", "w"} {
-		for _, key := range []string{"tu", "tu2", "co", "co2"} {
-			name := fmt.Sprintf("period_%s_%s.mdl", key, f)
-			if err := suburbModel(name, f, periodBuild(key)).WriteMDL(filepath.Join(dir, name)); err != nil {
-				return err
+// appendStatic joins meshes which share a palette and stationary bone.
+// Vertices are relative to the target origin. All inputs are newly built.
+func appendStatic(dst, src *mapkit.StudioModel, offset mapkit.V3) {
+	for _, part := range src.Parts {
+		for _, strip := range part {
+			for i := range strip {
+				strip[i].Pos = strip[i].Pos.Add(offset)
 			}
+		}
+		dst.Parts = append(dst.Parts, part)
+	}
+}
+
+func facadePath(h layout.House) string { return fmt.Sprintf("%s/porch_%s.mdl", snowDir, h.Name) }
+
+// One instance per address carries the porch, its mailbox and all narrow
+// mullions. These pieces cost neither separate packet entries nor BSP leafs.
+func (g *gen) writeFacades(valve string) error {
+	for _, h := range layout.Houses {
+		facing := frontFacing(h)
+		file := facadePath(h)
+		model := suburbModel(filepath.Base(file), facing, periodBuild(periodKey(h)))
+		px, py := layout.L2W(h, 0, -224)
+		x, y := layout.L2W(h, 118, -340)
+		appendStatic(model, suburbModel("mail", facing, buildMailbox), mapkit.V3{x - px, y - py, 0})
+		trim := suburbModel("sash", "s", func(m *smMesh) {
+			for _, b := range g.sashes[h.Name] {
+				lo, hi := mapkit.BrushBBox(b)
+				m.sbox(lo[0]-px, hi[0]-px, lo[1]-py, hi[1]-py, lo[2], hi[2], sbCream)
+			}
+		})
+		appendStatic(model, trim, mapkit.V3{})
+		if err := model.WriteMDL(filepath.Join(valve, file)); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -203,7 +229,7 @@ func (g *gen) buildPeriod() {
 			continue
 		}
 		x, y := layout.L2W(h, 0, -224)
-		g.point("env_sprite", x, y, 0, "model", fmt.Sprintf("models/justincon_ue/period_%s_%s.mdl", periodKey(h), frontFacing(h)),
+		g.point("env_sprite", x, y, 0, "model", facadePath(h),
 			"spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
 	}
 }
@@ -215,8 +241,8 @@ func init() {
 			add(texTudor, tudorWall)
 			add(texTudorBase, tx.Bricks("tudorbase", paint.Col{96, 84, 76}, paint.Col{150, 134, 120}, paint.Col{176, 170, 158}))
 		},
-		models: writePeriodModels,
-		build:  (*gen).buildPeriod,
+
+		build: (*gen).buildPeriod,
 		views: []mapkit.View{
 			view("tudorBayIn", -210, -720, 62, -242, -1035, 55),
 			view("tudorBayOut", -230, -977, 68, -221, -635, 62),

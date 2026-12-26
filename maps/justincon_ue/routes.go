@@ -52,6 +52,18 @@ func routes() []mapkit.Route {
 		return out
 	}
 	rs := []mapkit.Route{
+		r("Elite Comics entrance to Slosh 33", 0, p(-2348, 60, -2348, 232, -2350, 482, -2428, 484)),
+		r("Rewind entrance to tape 33", 0, p(-1968, 60, -1968, 296, -1936, 370, -1936, 438)),
+		r("Old Ember entrance to smoker", 0, p(-1472, 60, -1472, 255, -1472, 512, -1270, 512, -1270, 649, -1745, 649)),
+		r("Taco Tower entrance to intercom", 0, p(-2388, -80, -2388, -479, -2302, -533, -2302, -600)),
+		r("Rewind entrance to Slosh reward", 0, p(-1968, 60, -1968, 232, -2035, 300, -2035, 440, -2008, 480, -2008, 620)),
+		r("Arcade roof vent -> west stairs", roof, p(-1152, 1150, -1220, 1150, -1220, 1056, -1410, 1056)),
+		r("S3 vent -> bridge", roof, p(1152, -1150, 1232, -1150, 1232, -1056, 800, -1056)),
+		r("N2 kitchen -> bypass", 0, housePath("N2", 140, 30, 173, -28, 173, -154, 107, -154)),
+		r("S2 kitchen -> bypass", 0, housePath("S2", 140, 30, 173, -28, 173, -154, 107, -154)),
+		r("N1 desk stash", roof, p(-384, 1056, -320, 1060, -320, 1212)),
+		r("S1 desk stash", roof, p(-384, -1056, -448, -1060, -448, -1212)),
+
 		r("water tower hatch -> turret operator station", wtRoofTop, p(1801, 1150, 1804, 1182, 1813, 1233)),
 		r("west end of Neiman Road across the former bank", 0, p(-3000, -72, -2660, -72)),
 		r("street -> arcade -> BattleAxe stairs -> LAN hall -> Crescent stairs -> band room -> street", 0, arcade, toStreet(band)),

@@ -284,9 +284,6 @@ func writeSuburbModels(valve string) error {
 		}
 	}
 	for _, f := range propFacings {
-		if err := suburbModel(propFile("mailbox", f), f, buildMailbox).WriteMDL(filepath.Join(dir, propFile("mailbox", f))); err != nil {
-			return err
-		}
 		if err := suburbModel(propFile("hoop", f), f, buildHoop).WriteMDL(filepath.Join(dir, propFile("hoop", f))); err != nil {
 			return err
 		}
@@ -297,7 +294,7 @@ func writeSuburbModels(valve string) error {
 // hoopAt is the driveway goal by the first garage: its pole beside the door, the court towards the road (west).
 var hoopAt = [2]float64{1266, 470}
 
-// buildSuburb places each house's front features and mailbox, and the hoop.
+// buildSuburb places each house's front features and the hoop. The mailbox is part of the porch model.
 func (g *gen) buildSuburb() {
 	const model = "models/justincon_ue/"
 	place := func(file string, x, y float64) {
@@ -313,8 +310,7 @@ func (g *gen) buildSuburb() {
 			x, y := layout.L2W(h, 0, -224)
 			place(facadeFile(facadeKey(h, v), facing), x, y)
 		}
-		mx, my := layout.L2W(h, 118, -340) // at the curb, just off the road
-		place(propFile("mailbox", facing), mx, my)
+
 	}
 	place(propFile("hoop", "w"), hoopAt[0], hoopAt[1])
 	g.bent("func_wall", []string{g.box(hoopAt[0]-3, hoopAt[1]-3, 0, hoopAt[0]+3, hoopAt[1]+3, 124, texMetal)}, "rendermode", 2, "renderamt", 0)

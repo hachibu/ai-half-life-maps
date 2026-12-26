@@ -108,6 +108,7 @@ func (g *gen) hills() {
 		}
 		g.hillPine(x, y, z, 1+0.6*r.Float64())
 	}
+	g.placeGroves()
 	// fence across the west end, and player clip all around the playable area up to the sky
 	g.w = append(g.w, g.box(xw+32, ys+40, 0, xw+40, yn-40, 96, texWoodfence))
 	for _, b := range [][4]float64{{xw - 16, ys - 16, xw, yn + 16}, {xe, ys - 16, xe + 16, yn + 16}, {xw, ys - 16, xe, ys}, {xw, yn, xe, yn + 16}} {

@@ -15,19 +15,44 @@ import (
 
 var hillPineSizes = []float64{1.0, 1.3, 1.6}
 
-// hillPineModel is models/justincon_ue/hillpine<i>.mdl.
-func hillPineModel(i int) string { return fmt.Sprintf("models/justincon_ue/hillpine%d.mdl", i) }
+type groveTree struct {
+	origin mapkit.V3
+	scale  float64
+}
 
-// hillPine places the size nearest s, standing on the slope at height z (its trunk sunk 24 so it never floats).
+// Keep small groups around the perimeter. The westernmost trees used
+// to have origins beyond the signed coordinate range of older clients.
 func (g *gen) hillPine(x, y, z, s float64) {
-	best := 0
-	for i, size := range hillPineSizes {
-		if math.Abs(size-s) < math.Abs(hillPineSizes[best]-s) {
-			best = i
+	scale := hillPineSizes[0]
+	for _, size := range hillPineSizes[1:] {
+		if math.Abs(size-s) < math.Abs(scale-s) {
+			scale = size
 		}
 	}
-	g.point("env_sprite", mapkit.Round(x), mapkit.Round(y), mapkit.Round(z), "model", hillPineModel(best),
-		"spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
+	a := math.Atan2(y, x-(xw+xe)/2)
+	i := int((a+math.Pi)*4/math.Pi) % len(g.groves)
+	g.groves[i] = append(g.groves[i], groveTree{mapkit.V3{math.Round(x), math.Round(y), math.Round(z)}, scale})
+}
+
+func groveFile(i int) string { return fmt.Sprintf("%s/grove%d.mdl", snowDir, i) }
+
+func groveCenter(trees []groveTree) mapkit.V3 {
+	var c mapkit.V3
+	for _, t := range trees {
+		c = c.Add(t.origin)
+	}
+	c = c.Div(float64(len(trees)))
+	return mapkit.V3{max(-3980, math.Round(c[0])), math.Round(c[1]), 675}
+}
+
+func (g *gen) placeGroves() {
+	for i, trees := range g.groves {
+		if len(trees) == 0 {
+			continue
+		}
+		c := groveCenter(trees)
+		g.point("env_sprite", c[0], c[1], c[2], "model", groveFile(i), "spawnflags", 1, "rendermode", 0, "renderamt", 255, "framerate", 1)
+	}
 }
 
 // Bands of the pine's palette: needles (shaded by the light), bark.
@@ -97,9 +122,19 @@ func hillPineMDL(s float64) *mapkit.StudioModel {
 	}
 }
 
-func writeHillPines(valve string) error {
-	for i, s := range hillPineSizes {
-		if err := hillPineMDL(s).WriteMDL(filepath.Join(valve, hillPineModel(i))); err != nil {
+func (g *gen) writeGroves(valve string) error {
+	for i, trees := range g.groves {
+		if len(trees) == 0 {
+			continue
+		}
+		c := groveCenter(trees)
+		mdl := hillPineMDL(trees[0].scale)
+		mdl.Parts = nil
+		mdl.Name = filepath.Base(groveFile(i))
+		for _, t := range trees {
+			appendStatic(mdl, hillPineMDL(t.scale), t.origin.Sub(c))
+		}
+		if err := mdl.WriteMDL(filepath.Join(valve, groveFile(i))); err != nil {
 			return err
 		}
 	}
@@ -108,8 +143,8 @@ func writeHillPines(valve string) error {
 
 func init() {
 	register(feature{
-		name:   "hillpines",
-		models: writeHillPines,
-		views:  []mapkit.View{view("hillpines", -1900, 0, 220, -2600, 700, 300)},
+		name: "hillpines",
+
+		views: []mapkit.View{view("hillpines", -1900, 0, 220, -2600, 700, 300)},
 	})
 }

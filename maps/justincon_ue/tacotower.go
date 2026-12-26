@@ -148,7 +148,7 @@ func (g *gen) ttInside() {
 				g.box(min(bx0+s*12, bx0+s*16), y1-74, 18, max(bx0+s*12, bx0+s*16), y1-16, 44, texBooth))
 		}
 	}
-	g.spawn(-2390, -440, 2)
+	g.spawnFacing(-2390, -590, 2, 90)
 	g.item(weaponShotgun, -2390, -470, 4) // keep the spawn pickup close-range
 }
 

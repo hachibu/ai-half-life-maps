@@ -445,7 +445,6 @@ func (g *gen) garageDoor() string {
 func (g *gen) bridge(x0, y0, x1, y1 float64) {
 	g.w = append(g.w, g.box(x0, y0, roof-16, x1, y1, roof, texPlank, mapkit.Sides{Top: mapkit.T(texRoofsnow)}))
 	if x1-x0 > y1-y0 {
-		g.decor = append(g.decor, g.box(x0, y0, roof, x1, y0+4, roof+32, texPlank), g.box(x0, y1-4, roof, x1, y1, roof+32, texPlank))
 		g.w = append(g.w, g.box(x0, y0, roof, x1, y0+4, roof+32, texPlank), g.box(x0, y1-4, roof, x1, y1, roof+32, texPlank))
 	} else {
 		g.w = append(g.w, g.box(x0, y0, roof, x0+4, y1, roof+32, texPlank), g.box(x1-4, y0, roof, x1, y1, roof+32, texPlank))
