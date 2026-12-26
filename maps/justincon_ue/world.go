@@ -327,7 +327,7 @@ func (g *gen) houseWalls(k houseKit) {
 	const gh = 128.0
 	sd := sideTex(k.h)
 	wallLocal := func(x0, x1, y0, y1 float64, openings [][4]float64, inner, sd string) {
-		f := faces{inner: texWallpaper}
+		f := faces{inner: wallPattern + k.h.Name}
 		cur := x0
 		for _, o := range sortedOpenings(openings) {
 			a, b, z0, z1 := o[0], o[1], o[2], o[3]
@@ -349,7 +349,7 @@ func (g *gen) houseWalls(k houseKit) {
 	bw := backWindow(k.h)
 	wallLocal(-256, 256, 208, 224, [][4]float64{{bw[0], bw[1], 40, 100}}, "s", sd)
 	sideWall := func(x0, x1 float64, inner string) {
-		f := faces{inner: texWallpaper}
+		f := faces{inner: wallPattern + k.h.Name}
 		k.b(x0, -208, 0, x1, -120, gh, sd, f)
 		k.b(x0, -120, 0, x1, -24, 40, sd, f)
 		k.b(x0, -120, 100, x1, -24, gh, sd, f)
@@ -388,7 +388,7 @@ func (g *gen) houseWalls(k houseKit) {
 func (g *gen) houseInterior(k houseKit) {
 	const gh = 128.0
 	// partition, living room, kitchen
-	k.b(40, -208, 0, 56, -20, gh, texWallpaper, nil)
+	k.b(40, -208, 0, 56, -20, gh, wallPattern+k.h.Name, nil)
 	k.b(200, -200, 0, 240, 4, 36, texTrim, faces{sideTop: "COUNTER"})
 	g.livingRoom(k)
 	g.kitchen(k)

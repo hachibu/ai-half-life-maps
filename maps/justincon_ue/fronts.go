@@ -74,7 +74,7 @@ func (g *gen) fronts() {
 		g.point("multi_manager", x, 120, z, append(keys, f.events...)...)
 	}
 	// env_render flag 13 changes only opacity. Use explicit on/off for
-	// the second band so the extra 12 models disappear between storms.
+	// the second band so the six extra paired models disappear between storms.
 	for _, v := range []struct {
 		event, group string
 		alpha        int

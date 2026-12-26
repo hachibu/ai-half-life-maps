@@ -40,7 +40,7 @@ func (g *gen) bypass() {
 		x, y := layout.L2W(k.h, 95, -120)
 		// Independent pilot lamp: players can read the labels with both
 		// the mains and the kitchen light switch off.
-		g.light(x, y, 87, [3]int{217, 240, 255}, 47)
+		g.light(x, y, 87, [3]int{217, 240, 255}, 96)
 	}
 }
 

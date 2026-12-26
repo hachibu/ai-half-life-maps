@@ -31,9 +31,22 @@ type shelter struct {
 	top float64
 }
 
+// The two L-shaped heat-pump screens extend above the roof masks. Share
+// their footprints with roofScreens so the return vents catch falling snow.
+func heatPumpShelters() []shelter {
+	var out []shelter
+	for _, s := range []float64{-1, 1} {
+		for _, r := range [][4]float64{{-1168, 1088, -1088, 1108}, {-1110, 1108, -1088, 1168}} {
+			x0, y0, x1, y1 := s*r[0], s*r[1], s*r[2], s*r[3]
+			out = append(out, shelter{[4]float64{min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)}, 240})
+		}
+	}
+	return out
+}
+
 // shelters lists the roofs, porches, awnings and bridges that keep flakes out of covered areas.
 func shelters() []shelter {
-	var out []shelter
+	out := heatPumpShelters()
 	for _, h := range layout.Houses {
 		t := layout.Top(h)
 		out = append(out, shelter{layout.Footprint(h), t})
@@ -107,32 +120,57 @@ type crossingSnowCell struct {
 	data []byte
 }
 
+// One original cell on the 8 x 4 grid. The seed and masks are local to
+// this cell, even though its model and network entity span two neighbours.
+type snowPatch struct {
+	origin              mapkit.V3
+	dx, dy, bottom, top float64
+	seed                uint64
+	cover               snowCover
+}
+
+type snowBand struct {
+	prefix                   string
+	firstCol, firstRow, rows int
+	z, bottom, top           float64
+	offset                   uint64
+	cover                    snowCover
+}
+
+func snowBands() []snowBand {
+	streets := snowCover{regions: shelters()}
+	return []snowBand{
+		{"c", 0, 0, 4, 496, 3, 634, 0, streets},
+		// Columns 2..7 are those crossing the flight path at x=-1660..1660.
+		{"air", 2, 0, 4, 890, 626, hillSky - 6, 12000, flightCabinCover()},
+		// Extra, faster drifts over the park and shop street only.
+		{"d", 1, 1, 2, 496, 3, 634, 20300, streets},
+	}
+}
+
+func (band snowBand) patch(col, row int) snowPatch {
+	const dx, dy = (xe - xw) / 8, (yn - ys) / 4
+	origin := mapkit.V3{xw + (float64(col)+0.5)*dx, ys + (float64(row)+0.5)*dy, band.z}
+	seed := 410111 + 59*uint64(col) + uint64(row) + band.offset //nolint:gosec // Grid indices 0..7.
+	return snowPatch{origin, dx, dy, band.bottom, band.top, seed, band.cover}
+}
+
 func (g *gen) weatherSnow() error {
 	if err := checkCrossingRig(); err != nil {
 		return err
 	}
-	streets := snowCover{regions: shelters()}
-	flight := flightCabinCover()
-	const (
-		cols, rows = 8, 4
-		dx, dy     = (xe - xw) / cols, (yn - ys) / rows
-	)
-	for col := range uint64(cols) {
-		for row := range uint64(rows) {
-			origin := mapkit.V3{xw + (float64(col)+0.5)*dx, ys + (float64(row)+0.5)*dy, 496}
-			modelName := fmt.Sprintf("c%d%d.mdl", col, row)
-			seed := 410111 + 59*col + row
-			g.placeSnowCell(modelName, origin, dx, dy, 3, 634, seed, streets)
-			// Faster, independent drifts above the shopping street and the
-			// park. Rebuild the swept roof masks for this second pass too.
-			if (row == 1 || row == 2) && col >= 1 && col <= 6 {
-				g.placeDrift(fmt.Sprintf("d%d%d.mdl", col, row), origin, dx, dy, seed+20300, streets)
-			}
-			// Keep the street flakes at their original density. The second band covers
-			// the entire park flight path, including the forward view from the roof.
-			if origin[0]+dx/2 > -1660 && origin[0]-dx/2 < 1660 {
-				origin[2] = 890
-				g.placeSnowCell(fmt.Sprintf("air%d%d.mdl", col, row), origin, dx, dy, 626, hillSky-6, seed+12000, flight)
+	for _, band := range snowBands() {
+		for col := band.firstCol; col+1 < 8; col += 2 {
+			for row := band.firstRow; row < band.firstRow+band.rows; row++ {
+				left, right := band.patch(col, row), band.patch(col+1, row)
+				origin := left.origin.Add(right.origin).Mul(0.5)
+				model := fmt.Sprintf("pair_%s%d%d.mdl", band.prefix, col, row)
+				data, err := crossingPair(model, left, right, origin)
+				if err != nil {
+					return fmt.Errorf("pairing %s: %w", model, err)
+				}
+				g.snowModels = append(g.snowModels, crossingSnowCell{model, data})
+				g.placeSnowPair(model, origin, band.prefix == "d")
 			}
 		}
 	}
@@ -140,20 +178,13 @@ func (g *gen) weatherSnow() error {
 	return nil
 }
 
-func (g *gen) placeDrift(model string, origin mapkit.V3, dx, dy float64, seed uint64, masks snowCover) {
-	data := crossingCell(model, origin, dx, dy, 3, 634, seed, masks)
-	g.snowModels = append(g.snowModels, crossingSnowCell{model, data})
+func (g *gen) placeSnowPair(model string, origin mapkit.V3, drift bool) {
+	group, rate, alpha, color, on := flakeGroup, 1.0, 132, "237 246 255", 1
+	if drift {
+		group, rate, alpha, color, on = driftGroup, 1.67, 185, "186 218 248", 0
+	}
 	g.point("env_sprite", origin[0], origin[1], origin[2], "model", snowDir+"/"+model,
-		"targetname", driftGroup, "framerate", 1.67, "rendermode", 5, "renderamt", 185,
-		"rendercolor", "186 218 248", "spawnflags", 0)
-}
-
-func (g *gen) placeSnowCell(model string, origin mapkit.V3, dx, dy, bottom, top float64, seed uint64, masks snowCover) {
-	data := crossingCell(model, origin, dx, dy, bottom, top, seed, masks)
-	g.snowModels = append(g.snowModels, crossingSnowCell{model, data})
-	g.point("env_sprite", origin[0], origin[1], origin[2], "model", snowDir+"/"+model,
-		"targetname", flakeGroup, "framerate", 1, "rendermode", 5, "renderamt", 132,
-		"rendercolor", "237 246 255", "spawnflags", 1)
+		"targetname", group, "framerate", rate, "rendermode", 5, "renderamt", alpha, "rendercolor", color, "spawnflags", on)
 }
 
 func (g *gen) writeSnow(valve string) error {
@@ -164,7 +195,7 @@ func (g *gen) writeSnow(valve string) error {
 	}
 	// Packaging includes every asset under valve/. Clear the previous generator's
 	// numbered flake models when rebuilding in place, keeping snowmen and props.
-	for _, pattern := range []string{"snow[0-9][0-9].mdl", "hillpine_[0-9][0-9].mdl"} {
+	for _, pattern := range []string{"snow[0-9][0-9].mdl", "hillpine_[0-9][0-9].mdl", "c[0-9][0-9].mdl", "air[0-9][0-9].mdl", "d[0-9][0-9].mdl"} {
 		oldModels, err := filepath.Glob(filepath.Join(valve, snowDir, pattern))
 		if err != nil {
 			return err

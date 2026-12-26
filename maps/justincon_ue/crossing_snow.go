@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"crypto/sha256"
 	_ "embed"
 	"encoding/binary"
@@ -54,40 +53,40 @@ func snowF32(b []byte, off int) float64 {
 	return float64(math.Float32frombits(binary.LittleEndian.Uint32(b[off:])))
 }
 
-func putSnowF32(b []byte, off int, value float64) {
-	binary.LittleEndian.PutUint32(b[off:], math.Float32bits(float32(value)))
-}
-
-// Each bone in this particular rig translates independently under a stationary
-// root. Offset its phase per cell and bound the entire interpolated trajectory.
-func crossingMotion(data []byte, rng *rand.Rand, seq int) []snowBounds {
-	n, start := snowI32(data, 140), snowI32(data, 144)
+// The rig's bones translate independently under a fixed identity root.
+// Decode one seed per original cell so its phases and subsequent placement
+// draws are identical before and after pairing. Linear interpolation never
+// leaves the box enclosing the keyframes.
+func crossingMotion(rng *rand.Rand) ([][]mapkit.V3, []snowBounds) {
+	data := crossingRig
+	n, start, seq := snowI32(data, 140), snowI32(data, 144), snowI32(data, 168)
 	frames, anim := snowI32(data, seq+56), snowI32(data, seq+124)
+	tracks := make([][]mapkit.V3, n)
 	result := make([]snowBounds, n)
 	for i := range n {
-		bone := start + i*112
+		bone, table := start+i*112, anim+i*12
 		phase := rng.IntN(frames - 1)
+		tracks[i] = make([]mapkit.V3, frames)
 		for d := range 3 {
 			base, scale := snowF32(data, bone+64+4*d), snowF32(data, bone+88+4*d)
-			lo, hi := base, base
-			table := anim + i*12
 			offset := int(binary.LittleEndian.Uint16(data[table+2*d:]))
-			if offset != 0 {
-				first := table + offset + 2
-				// Full run of uncompressed short keyframes; the last repeats the first.
-				lo, hi = math.Inf(1), math.Inf(-1)
-				for f := range frames {
-					index := first + 2*((f+phase)%(frames-1))
-					v := binary.LittleEndian.Uint16(crossingRig[index:])
-					binary.LittleEndian.PutUint16(data[first+2*f:], v)
-					pos := base + float64(int16(v))*scale //nolint:gosec // GoldSrc stores signed 16-bit keyframes.
-					lo, hi = min(lo, pos), max(hi, pos)
+			for f := range frames {
+				v := base
+				if offset != 0 {
+					// Full run of uncompressed shorts. Last frame repeats the first.
+					at := table + offset + 2 + 2*((f+phase)%(frames-1))
+					steps := int16(binary.LittleEndian.Uint16(data[at:])) //nolint:gosec // GoldSrc animation keys are signed shorts.
+					v += float64(steps) * scale
 				}
+				tracks[i][f][d] = v
 			}
-			result[i].lo[d], result[i].hi[d] = lo, hi
+		}
+		result[i] = emptySnowBounds()
+		for _, p := range tracks[i] {
+			result[i].add(p)
 		}
 	}
-	return result
+	return tracks, result
 }
 
 func touchesSnowShelter(b snowBounds, origin mapkit.V3, masks snowCover) bool {
@@ -104,7 +103,7 @@ func touchesSnowShelter(b snowBounds, origin mapkit.V3, masks snowCover) bool {
 	return false
 }
 
-func placeCrossingFlake(data []byte, off int, motion snowBounds, origin mapkit.V3, dx, dy, bottom, top float64, rng *rand.Rand, masks snowCover) snowBounds {
+func placeCrossingFlake(off int, motion snowBounds, origin mapkit.V3, dx, dy, bottom, top float64, rng *rand.Rand, masks snowCover) ([5]mapkit.V3, bool) {
 	var shape [5]mapkit.V3
 	var center mapkit.V3
 	for i := range shape {
@@ -129,45 +128,90 @@ func placeCrossingFlake(data []byte, off int, motion snowBounds, origin mapkit.V
 	}
 	shift := middle.Sub(swept.lo.Add(swept.hi).Mul(0.5))
 	swept.lo, swept.hi = swept.lo.Add(shift), swept.hi.Add(shift)
-	masked := rng.Float64() > dx*dy/(640*864) || touchesSnowShelter(swept, origin, masks)
-	for i, p := range shape {
-		if masked {
-			p = shape[0] // Collapse the flake while keeping the original mesh indices.
-		}
-		for d, v := range p.Add(shift) {
-			putSnowF32(data, off+(i*3+d)*4, v)
-		}
+	if rng.Float64() > dx*dy/(640*864) || touchesSnowShelter(swept, origin, masks) {
+		return shape, false
 	}
-	return swept
+	for i := range shape {
+		shape[i] = shape[i].Add(shift)
+	}
+	return shape, true
 }
 
-func crossingCell(name string, origin mapkit.V3, dx, dy, bottom, top float64, seed uint64, masks snowCover) []byte {
-	data := bytes.Clone(crossingRig)
-	clear(data[8:72])
-	copy(data[8:72], name)
-	rng := rand.New(rand.NewPCG(seed, 7)) //nolint:gosec // Deterministic weather, not security.
-	seq := snowI32(data, 168)
-	motion := crossingMotion(data, rng, seq)
-	bounds := emptySnowBounds()
-	parts, start := snowI32(data, 204), snowI32(data, 208)
-	for i := range parts {
-		part := start + 76*i
-		models, first := snowI32(data, part+64), snowI32(data, part+72)
-		for j := range models {
-			model := first + j*112
-			count, bones, vertex := snowI32(data, model+80), snowI32(data, model+84), snowI32(data, model+88)
-			for k := 0; k < count; k += 5 {
-				sweep := placeCrossingFlake(data, vertex+12*k, motion[data[bones+k]], origin, dx, dy, bottom, top, rng, masks)
-				bounds.add(sweep.lo)
-				bounds.add(sweep.hi)
+// Keep the original fullbright ramp, including each flake's UVs. The pinned
+// model has one mesh per part and a strip per 14 flakes, with eight corners
+// per flake and two degenerate vertices between neighbours.
+func crossingTexture() mapkit.MDLTexture {
+	data := crossingRig
+	header := snowI32(data, 184)
+	w, h, at := snowI32(data, header+68), snowI32(data, header+72), snowI32(data, header+76)
+	tex := mapkit.MDLTexture{Name: "snow illumination", Flags: snowI32(data, header+64), W: w, H: h, Pix: data[at : at+w*h]}
+	palette := data[at+w*h:]
+	for i := range tex.Pal {
+		copy(tex.Pal[i][:], palette[3*i:3*i+3])
+	}
+	return tex
+}
+
+// Empty flakes no longer tax the client. Chain the remaining triangles into
+// strips of up to 64 flakes like mapkit.Snowfall, preserving winding and the
+// original order, normal (+Z), bone assignment and texture coordinates.
+func appendCrossingFlake(part mapkit.MDLPart, points [5]mapkit.V3, bone, commands, index int, delta mapkit.V3) mapkit.MDLPart {
+	const flakeCorners, bridge, perStrip = 8, 2, 14
+	const stride = flakeCorners + bridge
+	const stripBytes = 2 + 8*(perStrip*stride-bridge)
+	start := commands + (index/perStrip)*stripBytes + 2 + (index%perStrip)*stride*8
+	if len(part) == 0 || len(part[len(part)-1]) >= 64*stride-bridge {
+		part = append(part, make(mapkit.MDLStrip, 0, 64*stride-bridge))
+	}
+	out := part[len(part)-1]
+	for i := range flakeCorners {
+		c := crossingRig[start+i*8:]
+		v := mapkit.MDLVert{
+			Bone: bone, Pos: points[int(binary.LittleEndian.Uint16(c))%5].Add(delta),
+			S: int(binary.LittleEndian.Uint16(c[4:])), T: int(binary.LittleEndian.Uint16(c[6:])),
+		}
+		if i == 0 && len(out) > 0 {
+			out = append(out, out[len(out)-1], v)
+		}
+		out = append(out, v)
+	}
+	part[len(part)-1] = out
+	return part
+}
+
+func (cell snowPatch) add(m *mapkit.StudioModel, center mapkit.V3) {
+	rng := rand.New(rand.NewPCG(cell.seed, 7)) //nolint:gosec // Deterministic weather.
+	tracks, bounds := crossingMotion(rng)
+	firstBone := len(m.Bones)
+	m.Bones = append(m.Bones, tracks...)
+	delta := cell.origin.Sub(center)
+	data := crossingRig
+	for i := range snowI32(data, 204) {
+		body := snowI32(data, 208) + 76*i
+		model := snowI32(data, body+72)
+		commands := snowI32(data, snowI32(data, model+76)+4)
+		count, bones, vertex := snowI32(data, model+80), snowI32(data, model+84), snowI32(data, model+88)
+		var part mapkit.MDLPart
+		for k := 0; k < count; k += 5 {
+			bone := int(data[bones+k])
+			shape, visible := placeCrossingFlake(vertex+12*k, bounds[bone], cell.origin, cell.dx, cell.dy, cell.bottom, cell.top, rng, cell.cover)
+			if visible {
+				part = appendCrossingFlake(part, shape, firstBone+bone, commands, k/5, delta)
 			}
 		}
-	}
-	for _, off := range []int{88, 112, seq + 96} {
-		for d := range 3 {
-			putSnowF32(data, off+4*d, bounds.lo[d]-4)
-			putSnowF32(data, off+12+4*d, bounds.hi[d]+4)
+		if len(part) > 0 {
+			m.Parts = append(m.Parts, part)
 		}
 	}
-	return data
+}
+
+// Two adjacent 59-bone rigs fit under GoldSrc's 128-bone cap. No bones
+// or random streams are shared. Keep the original four submodels separate
+// so even completely unmasked cells stay at 2,030 vertices per submodel.
+func crossingPair(model string, left, right snowPatch, center mapkit.V3) ([]byte, error) {
+	seq := snowI32(crossingRig, 168)
+	m := &mapkit.StudioModel{Name: model, FPS: snowF32(crossingRig, seq+32), Frames: snowI32(crossingRig, seq+56), Tex: crossingTexture()}
+	left.add(m, center)
+	right.add(m, center)
+	return m.Encode()
 }

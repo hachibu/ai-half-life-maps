@@ -186,15 +186,15 @@ func (g *gen) bedroom(k houseKit) {
 // stand, a picture. Kept to a few brushes: every house has one, and each brush costs BSP leafs nine times over.
 // The way from the door to the kitchen and the stairs stays clear.
 func (g *gen) livingRoom(k houseKit) {
-	k.b(-236, -150, 0, -200, -30, 16, texCouch, nil)  // seat
-	k.b(-240, -156, 0, -228, -24, 44, texCouch, nil)  // back
-	k.b(-228, -156, 0, -204, -150, 28, texCouch, nil) // arms
-	k.b(-228, -30, 0, -204, -24, 28, texCouch, nil)
+	k.b(-236, -150, 0, -200, -30, 16, seatCloth+k.h.Name, nil)  // seat
+	k.b(-240, -156, 0, -228, -24, 44, seatCloth+k.h.Name, nil)  // back
+	k.b(-228, -156, 0, -204, -150, 28, seatCloth+k.h.Name, nil) // arms
+	k.b(-228, -30, 0, -204, -24, 28, seatCloth+k.h.Name, nil)
 	k.b(-150, -116, 0, -94, -64, 16, texStep, faces{"n": texShelf, "s": texShelf, "e": texShelf, "w": texShelf}) // coffee table
 	k.b(24, -150, 0, 40, -70, 32, texStep, nil)                                                                  // TV stand
-	k.b(-150, 10, 0, -112, 46, 16, texCouch, nil)                                                                // armchair facing the TV
-	k.b(-156, 6, 0, -150, 50, 40, texCouch, nil)
-	k.s(texPicture, 37, -120, 60, 39, -60, 96, "w", &k.g.decor, texStep)
+	k.b(-150, 10, 0, -112, 46, 16, seatCloth+k.h.Name, nil)                                                      // armchair facing the TV
+	k.b(-156, 6, 0, -150, 50, 40, seatCloth+k.h.Name, nil)
+	k.s(texPicture, 37, -140, 84, 39, -80, 120, "w", &k.g.decor, texStep)
 }
 
 // kitchen: a stove and a sink set into the counter, a dining table with a bench each side.

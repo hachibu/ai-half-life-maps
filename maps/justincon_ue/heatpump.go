@@ -14,18 +14,17 @@ const pumpPlate = "UE_RETURN"
 // The two open sides let the player run straight out. Use world brushes so
 // both bullets and the walker's visibility tests see the same cover.
 func (g *gen) roofScreens() {
-	for _, s := range []float64{-1, 1} {
-		for _, r := range [][4]float64{{-1168, 1088, -1088, 1108}, {-1110, 1108, -1088, 1168}} {
-			x0, y0, x1, y1 := s*r[0], s*r[1], s*r[2], s*r[3]
-			sides := mapkit.Sides{Top: mapkit.T(texRoofsnow)}
-			for _, f := range []string{"s", "n", "w", "e"} {
-				wide := (f == "s" || f == "n") == (r[2]-r[0] > r[3]-r[1])
-				if wide {
-					sides = mapkit.SetSide(sides, f, g.FitBox(pumpPlate, f, x0, y0, x1, y1, roof, 240))
-				}
+	for _, shield := range heatPumpShelters() {
+		r := shield.r
+		x0, y0, x1, y1 := r[0], r[1], r[2], r[3]
+		sides := mapkit.Sides{Top: mapkit.T(texRoofsnow)}
+		for _, f := range []string{"s", "n", "w", "e"} {
+			wide := (f == "s" || f == "n") == (x1-x0 > y1-y0)
+			if wide {
+				sides = mapkit.SetSide(sides, f, g.FitBox(pumpPlate, f, x0, y0, x1, y1, roof, shield.top))
 			}
-			g.w = append(g.w, g.box(min(x0, x1), min(y0, y1), roof, max(x0, x1), max(y0, y1), 240, texMetal, sides))
 		}
+		g.w = append(g.w, g.box(x0, y0, roof, x1, y1, shield.top, texMetal, sides))
 	}
 }
 

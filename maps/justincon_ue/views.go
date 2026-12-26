@@ -61,7 +61,7 @@ func views() []mapkit.View {
 		v("arcadeSpawn", -1296, 928, bf+64, -1152, 833, bf+48),
 		v("arcadeStreetSpawn", -1320, 764, 65, -1000, 834, 81),
 		v("blueHouseSpawn", 320, 896, 65, 384, 1000, 76), // the porch start, moved just inside the blue house
-		v("hallSpawn", 320, 0, hf+65, 160, 300, hf+40),   // the one hall start, in the centre aisle
+		v("hallSpawn", 352, 64, hf+65, 160, 300, hf+40),  // the one hall start, in the centre aisle
 		v("bandRoomSpawn", 1404, -90, bf+65, 1404, 100, bf+55),
 		v("bluePassageSpawn", 512, 520, -255, 512, 320, -266),
 		v("southwestSkyDrop", -550, -300, 748, 0, 0, 10),

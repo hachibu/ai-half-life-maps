@@ -626,7 +626,7 @@ func (g *gen) weaponsAndSpawns() {
 		pts [][2]float64
 	}{
 		{bf, [][2]float64{{-1296, 928}, {-1152, 284}, {944, 0}}},
-		{hf, [][2]float64{{320, 0}}},
+		{hf, [][2]float64{{352, 64}}},
 	} {
 		for _, p := range s.pts {
 			g.spawn(p[0], p[1], s.z)

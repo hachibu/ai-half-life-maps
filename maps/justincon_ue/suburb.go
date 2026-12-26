@@ -310,7 +310,6 @@ func (g *gen) buildSuburb() {
 			x, y := layout.L2W(h, 0, -224)
 			place(facadeFile(facadeKey(h, v), facing), x, y)
 		}
-
 	}
 	place(propFile("hoop", "w"), hoopAt[0], hoopAt[1])
 	g.bent("func_wall", []string{g.box(hoopAt[0]-3, hoopAt[1]-3, 0, hoopAt[0]+3, hoopAt[1]+3, 124, texMetal)}, "rendermode", 2, "renderamt", 0)
